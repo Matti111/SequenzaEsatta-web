@@ -750,7 +750,7 @@ let playerName = "", token = "", currentGameId = "", sequence = 0, pending = nul
 let socket = null, reconnectTimer = null, handshakeTimer = null, retryDelay = 1000;
 let active = false, ready = false, synchronized = false, lastHostReply = 0;
 let selectedTile = null, compareMode = false, detailsOpen = false;
-let view = null, lobby = null, screen = "entry", autoCross = true, opponentsOpen = false;
+let view = null, lobby = null, screen = "entry", autoCross = true;
 let notes = [], crossedByHand = new Set(), excludedSymbols = [];
 let dialogState = null, declarationQueue = [], seenDeclarations = new Set(), finalShown = false;
 let history = [], historyKeys = new Set();
@@ -896,8 +896,42 @@ function scheduleReconnect() {
   }, retryDelay);
   retryDelay = Math.min(retryDelay * 2, 10000);
 }
-function connect() {
+// Sul piano gratuito di Render il relay si addormenta dopo 15 minuti senza traffico e alla prima
+// richiesta impiega 30-60 secondi a ripartire. Prima di aprire il WebSocket lo si sveglia con una
+// richiesta HTTP, così il primo collegamento non scade e non sembra un errore.
+let relayAwakeUntil = 0, waking = null;
+function healthUrl() {
+  const endpoint = new URL(relayUrl);
+  endpoint.protocol = endpoint.protocol === "wss:" ? "https:" : "http:";
+  endpoint.pathname = endpoint.pathname.replace(/\/relay$/, "") + "/health";
+  endpoint.search = "";
+  return endpoint.href;
+}
+function wakeRelay() {
+  if (Date.now() < relayAwakeUntil) return Promise.resolve();
+  if (waking) return waking;
+  connection("Risveglio del server di gioco… può volerci fino a un minuto.");
+  waking = (async () => {
+    for (let attempt = 0; attempt < 3; attempt++) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 70000);
+      try {
+        // no-cors: basta sapere che il server ha risposto, non serve leggere il contenuto.
+        await fetch(healthUrl(), { mode: "no-cors", cache: "no-store", signal: controller.signal });
+        relayAwakeUntil = Date.now() + 10 * 60 * 1000;
+        return;
+      } catch { /* si riprova; dopo tre tentativi si prova comunque il WebSocket */ }
+      finally { clearTimeout(timer); }
+    }
+  })().finally(() => { waking = null; });
+  return waking;
+}
+async function connect() {
   if (!active) return;
+  const slept = Date.now() >= relayAwakeUntil;
+  await wakeRelay();
+  if (!active || reconnectTimer) return;
+  if (slept) connection("Collegamento alla stanza in corso…");
   detachSocket();
   let current;
   try { current = new WebSocket(relayUrl); } catch { leave("Indirizzo del relay non valido."); return; }
@@ -1009,7 +1043,6 @@ function receiveHost(payload) {
   } else {
     view = decoded.view; screen = "game";
     if (changed || firstView) restoreNotes(changed);
-    if (dialogState?.type === "clue" && (!isMyTurn() || view.phase !== 1 || !view.pool.includes(dialogState.tile))) dialogState = null;
     if (me().eliminated && ["picker", "confirm", "giveup"].includes(dialogState?.type)) dialogState = null;
     recordHistory(decoded.event);
     if (decoded.event?.type === "D") {
@@ -1283,10 +1316,6 @@ function renderDialog() {
       body = `<p class="muted">Annota il numero che hai dedotto. Tocca un simbolo per escluderlo o ripristinarlo.</p><div class="symbols picker-symbols">${Array.from({ length: view.symbols }, (_, symbol) => `<button class="symbol-toggle ${excludedSymbols[position].has(symbol) ? "excluded" : ""}" data-act="symbol" data-pos="${position}" data-value="${symbol}" aria-label="Escludi ${SYMBOL_NAMES[symbol]} dalla casella ${position + 1}" aria-pressed="${excludedSymbols[position].has(symbol)}">${symbolSvg(symbol)}</button>`).join("")}</div><div class="picker">${candidates.map(number => tile(number, { action: "note" })).join("") || '<p class="empty">Nessun candidato. Controlla le barrature e i simboli esclusi.</p>'}</div><button data-act="clear-note">Cancella appunto</button>`;
       break;
     }
-    case "clue":
-      title = `Tessera ${dialogState.tile}`;
-      body = `<div class="tiles">${tile(dialogState.tile)}</div><div class="dialog-actions"><button class="primary" data-act="sort" ${usable ? "" : "disabled"}>Inserisci nella sequenza</button><button data-act="compare-mode" ${usable ? "" : "disabled"}>Confronta simbolo</button></div>${dialogState.compare ? `<p class="muted">Scegli la casella da confrontare.</p><div class="compare-targets">${me().handColors.map((color, index) => `<button data-act="compare" data-value="${index}" style="border-color:${TILE_COLORS[color]}" ${usable ? "" : "disabled"}>Casella ${index + 1}</button>`).join("")}</div>` : ""}`;
-      break;
     case "confirm":
       title = "Dichiara combinazione";
       body = `<div class="tiles">${notes.map(number => tile(number)).join("")}</div><p class="muted">Hai un solo tentativo. Con un errore esci dalla gara.</p><div class="dialog-actions"><button class="primary" data-act="confirm-declare" ${canDeclare() ? "" : "disabled"}>CONFERMA DICHIARAZIONE</button></div>`;
@@ -1323,7 +1352,6 @@ function handleAction(event) {
     case "history": dialogState = { type: "history" }; break;
     case "leave": leave(); return;
     case "close-dialog": closeDialog(); return;
-    case "opponents": opponentsOpen = !opponentsOpen; break;
     case "reveal": if (canAct() && isMyTurn() && view.phase === 0 && view.supplyCounts[value] > 0) sendMove("R," + value); return;
     case "clue":
       if (canAct() && isMyTurn() && view.phase === 1 && view.pool.includes(value)) {
