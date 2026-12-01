@@ -18,6 +18,7 @@
   --violet:#7B5CFF;
   --teal:#17D9C6;
   --ink:#1B2A41;
+  --good:#2FB36B;
   --bad:#E5383B
 }
 *{
@@ -612,8 +613,8 @@ dialog::backdrop{
 @keyframes pile-glow{0%,100%{box-shadow:0 0 0 0 #FFE45C00}50%{box-shadow:0 0 0 4px #FFE45Ca6}}
 .g-guide{font-size:clamp(11px,1vw,16px);font-weight:800;color:#FFE45C;line-height:1.1}
 .g-section.dim{opacity:.45;pointer-events:none}
-.g-rev .g-cell.glow{box-shadow:0 0 0 3px #FFE45C66}
-.g-rev .g-cell.glow:hover{box-shadow:0 0 0 3px #FFE45Ccc}
+.g-rev .g-cell.glow{outline:2px solid #fff;outline-offset:2px;animation:pick-blink .9s ease-in-out infinite alternate}
+@keyframes pick-blink{from{outline-color:#fff6}to{outline-color:#fff}}
 .g-pile:disabled i{opacity:.55}
 .g-pile.empty i{background:transparent;border-style:dashed;border-color:var(--tile)}
 .g-sep{height:2px;background:#2C3A5A;border:0;margin:0}
@@ -696,6 +697,10 @@ dialog::backdrop{
 .g-sym button svg g{fill:#1A2236}
 .g-sym button.only svg g{fill:var(--slot)}
 .g-sym button.excluded svg g,.g-sym button.impossible svg g{fill:#D3DAE5}
+.g-sym button.right svg g{fill:var(--good)}
+.g-sym button.wrong svg g{fill:var(--bad)}
+.g-slot.pulse{animation:slot-pulse .3s ease-in-out}
+@keyframes slot-pulse{50%{transform:scale(1.15)}}
 .g-sym button:disabled{opacity:1}
 .g-badges{position:absolute;left:3px;right:24%;bottom:3px;display:flex;flex-wrap:wrap;gap:2px;justify-content:center}
 .g-badges span{border-radius:3px;padding:0 3px;font-size:1.25cqw;font-weight:800;line-height:1.2;background:var(--b)}
@@ -918,7 +923,7 @@ function leave(error = "", forget = false) {
     catch { message("Impossibile aggiornare la sessione salvata.", true); }
   }
   view = null; lobby = null; dialogState = null; declarationQueue = [];
-  hostQueue.length = 0; pendingDraw = null;
+  hostQueue.length = 0; pendingDraw = null; pendingCompare = null; pulseSlot = null;
   screen = "entry";
   connection();
   message(error, Boolean(error));
@@ -1086,13 +1091,17 @@ function receiveHost(payload) {
     // Solo la pescata del giocatore si anima; quelle degli avversari compaiono subito.
     const animate = event?.type === "R" && event.player === view?.viewer && !changed && !firstView && screen === "game" && motionOn();
     const drawFrom = animate ? drawOrigin(event) : null;
+    const compareFrom = event?.type === "C" && event.player === view?.viewer && !changed && !firstView && screen === "game" && motionOn()
+      ? app.querySelector(`.g-rev [data-value="${event.tile}"]`)?.getBoundingClientRect() || null : undefined;
     view = decoded.view; screen = "game";
     if (changed || firstView) restoreNotes(changed);
     if (me().eliminated && ["picker", "confirm", "giveup"].includes(dialogState?.type)) dialogState = null;
     recordHistory(decoded.event);
-    // Con l'animazione la tessera viene scelta quando si posa; senza, subito.
+    // Con l'animazione la scelta si azzera quando la tessera si posa; senza, subito.
     if (animate) pendingDraw = { event, from: drawFrom };
     else selectRevealed(decoded.event);
+    // Mio confronto: la tessera vola sulla casella, che poi pulsa una volta.
+    if (compareFrom !== undefined) pendingCompare = { event, from: compareFrom };
     if (decoded.event?.type === "D") {
       const key = JSON.stringify(decoded.event);
       if (!seenDeclarations.has(key)) {
@@ -1110,8 +1119,33 @@ function receiveHost(payload) {
     pendingDraw = null;
     playDraw(draw.event, draw.from);
   }
+  if (pendingCompare) {
+    const compare = pendingCompare;
+    pendingCompare = null;
+    playCompare(compare.event, compare.from);
+  }
 }
-let drawing = false, pendingDraw = null;
+let drawing = false, pendingDraw = null, pendingCompare = null, pulseSlot = null;
+/** Mio confronto: la tessera vola dalle rivelate alla casella scelta, poi la casella pulsa una volta. */
+async function playCompare(event, from) {
+  const slot = () => app.querySelector(`.g-slot[data-slot="${event.position}"]`);
+  const end = slot()?.getBoundingClientRect();
+  if (from && end) {
+    const layer = document.createElement("div");
+    layer.className = "fx-layer";
+    layer.setAttribute("aria-hidden", "true");
+    layer.innerHTML = `<div class="fx-card"><div class="fx-inner"><div class="fx-face">${cell(event.tile)}</div></div></div>`;
+    document.body.append(layer);
+    const card = layer.querySelector(".fx-card");
+    const box = r => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
+    const to = { left: end.left + end.width / 2 - from.width / 2, top: end.top + end.height / 2 - from.height / 2, width: from.width, height: from.height };
+    try { await card.animate([box(from), box(to)], { duration: 300, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).finished; } catch { /* animazione interrotta */ }
+    layer.remove();
+  }
+  pulseSlot = event.position;
+  slot()?.classList.add("pulse");
+  setTimeout(() => { pulseSlot = null; slot()?.classList.remove("pulse"); }, 320);
+}
 const hostQueue = [];
 function motionOn() {
   return typeof window.matchMedia === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -1310,10 +1344,10 @@ function rulesExample() {
 function renderLobby() {
   return `<section class="entry stack"><p class="brand">Sequenza Esatta</p><div class="row spread"><h1>Stanza ${escapeHtml(roomCode)}</h1><button class="small ghost" data-act="leave">Esci</button></div><div class="panel stack"><h2>Giocatori collegati</h2><ul class="players">${lobby.names.map((name, index) => `<li class="player ${index === lobby.seat ? "me" : ""}"><span class="avatar" style="background:${PLAYER_COLORS[index % PLAYER_COLORS.length]}">${escapeHtml(name.slice(0, 1).toUpperCase())}</span><span class="player-name">${escapeHtml(name)}</span>${index === lobby.seat ? '<span class="chip">Tu</span>' : ""}${index === 0 ? '<span class="chip">Host</span>' : ""}</li>`).join("")}</ul><p class="muted">In attesa che l’host avvii la partita…</p><button class="rules-link" data-act="rules">? Regole: come si gioca</button></div></section>`;
 }
-/** La tessera appena pescata da me è già scelta: si passa subito a Inserisci o Confronta. */
+/** Dopo la mia pescata nessuna tessera è scelta: il giocatore sceglie tra le rivelate. */
 function selectRevealed(event) {
-  if (event?.type !== "R" || event.player !== view?.viewer || !isMyTurn() || view.phase !== 1 || !view.pool.includes(event.tile)) return;
-  selectedTile = event.tile;
+  if (event?.type !== "R" || event.player !== view?.viewer) return;
+  selectedTile = null;
   compareMode = false;
 }
 /** Una casella come nell'app: colore pieno e forma bianca con il numero dentro. */
@@ -1396,12 +1430,16 @@ function renderBoard(visible) {
     const possible = new Set();
     for (let n = color + 1; n <= total; n += view.colors) if (!isCrossed(n, visible)) possible.add(symbolOf(n));
     const open = Array.from({ length: view.symbols }, (_, symbol) => symbol).filter(symbol => possible.has(symbol) && !excludedSymbols[position].has(symbol));
+    // Esito dei miei confronti su questa casella: simbolo confrontato verde se giusto, rosso se sbagliato.
+    const compared = mine.clues.filter(clue => clue.type === "C" && clue.position === position);
+    const right = new Set(compared.filter(clue => clue.same).map(clue => symbolOf(clue.tile)));
+    const wrong = new Set(compared.filter(clue => !clue.same).map(clue => symbolOf(clue.tile)));
     const symbols = view.symbols > 1 ? `<div class="g-sym">${Array.from({ length: view.symbols }, (_, symbol) => {
-      const state = (excludedSymbols[position].has(symbol) ? " excluded" : !possible.has(symbol) ? " impossible" : open.length === 1 ? " only" : "") + (symbol === probe ? " probe" : "");
+      const state = (right.has(symbol) ? " right" : wrong.has(symbol) ? " wrong" : excludedSymbols[position].has(symbol) ? " excluded" : !possible.has(symbol) ? " impossible" : open.length === 1 ? " only" : "") + (symbol === probe ? " probe" : "");
       return `<button class="${state.trim()}" data-act="symbol" data-pos="${position}" data-value="${symbol}" aria-label="Escludi ${SYMBOL_NAMES[symbol]} dalla casella ${position + 1}" aria-pressed="${excludedSymbols[position].has(symbol)}" ${locked ? "disabled" : ""}>${symbolSvg(symbol)}</button>`;
     }).join("")}</div>` : "";
     const badges = mine.clues.filter(clue => clue.type === "C" && clue.position === position).map(clue => `<span class="${clue.same ? "" : "no"}" style="--b:${TILE_COLORS[colorOf(clue.tile)]}" title="${escapeHtml(clueText(clue))}">${clue.tile}</span>`).join("");
-    slots += `<div class="g-slot" style="--slot:${TILE_COLORS[color]}"><button class="g-note" data-act="pick" data-value="${position}" aria-label="Casella ${position + 1}${number ? `, numero ${number}` : ", scegli un numero"}" ${locked ? "disabled" : ""}>${number ?? ""}</button>${symbols}<div class="g-badges">${badges}</div></div>`;
+    slots += `<div class="g-slot${pulseSlot === position ? " pulse" : ""}" data-slot="${position}" style="--slot:${TILE_COLORS[color]}"><button class="g-note" data-act="pick" data-value="${position}" aria-label="Casella ${position + 1}${number ? `, numero ${number}` : ", scegli un numero"}" ${locked ? "disabled" : ""}>${number ?? ""}</button>${symbols}<div class="g-badges">${badges}</div></div>`;
   }
   let grid = "";
   for (let color = 0; color < view.colors; color++) {
