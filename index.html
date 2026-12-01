@@ -1083,7 +1083,8 @@ function receiveHost(payload) {
   } else {
     const event = decoded.event;
     // La pescata si anima solo a partita già aperta: serve sapere da dove parte la tessera.
-    const animate = event?.type === "R" && !changed && !firstView && screen === "game" && motionOn();
+    // Solo la pescata del giocatore si anima; quelle degli avversari compaiono subito.
+    const animate = event?.type === "R" && event.player === view?.viewer && !changed && !firstView && screen === "game" && motionOn();
     const drawFrom = animate ? drawOrigin(event) : null;
     view = decoded.view; screen = "game";
     if (changed || firstView) restoreNotes(changed);
@@ -1115,23 +1116,19 @@ const hostQueue = [];
 function motionOn() {
   return typeof window.matchMedia === "function" && !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
-/** Da dove parte la tessera pescata: la pila del suo colore se è in vista, altrimenti l'intestazione del pannello. */
+/** Da dove parte la tessera pescata: la pila del suo colore se è in vista, altrimenti il centro. */
 function drawOrigin(event) {
-  const pile = app.querySelector(`.g-pile[data-value="${colorOf(event.tile)}"] i`);
-  if (pile && event.player === view?.viewer) return pile.getBoundingClientRect();
-  const header = app.querySelector(".g-who")?.getBoundingClientRect();
-  if (!header) return null;
-  return new DOMRect(header.left + header.width / 2 - header.height * 0.4, header.top, header.height * 0.8, header.height);
+  return app.querySelector(`.g-pile[data-value="${colorOf(event.tile)}"] i`)?.getBoundingClientRect() || null;
 }
 const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
 /**
  * Pescata animata: la tessera coperta esce dalla pila, si ingrandisce al centro, si gira mostrando il
- * numero, resta un attimo in vista e vola al suo posto tra le tessere rivelate. Per gli avversari è più rapida.
+ * numero, resta un attimo in vista e vola al suo posto tra le tessere rivelate. Solo per le pescate del giocatore.
  * Intanto un velo blocca i tocchi e gli aggiornamenti in arrivo restano in coda.
  */
 async function playDraw(event, from) {
-  const tile = event.tile, mine = event.player === view.viewer;
-  const [grow, flip, hold, land] = mine ? [350, 300, 450, 300] : [230, 200, 220, 250];
+  const tile = event.tile;
+  const [grow, flip, hold, land] = [350, 300, 450, 300];
   const target = () => app.querySelector(`.g-rev [data-value="${tile}"]`);
   drawing = true;
   const layer = document.createElement("div");
@@ -1156,7 +1153,7 @@ async function playDraw(event, from) {
   } catch { /* un'animazione interrotta non deve fermare la partita */ }
   layer.remove();
   drawing = false;
-  if (mine) selectRevealed(event);
+  selectRevealed(event);
   render();
   // Gli aggiornamenti arrivati nel frattempo, in ordine; uno di questi può avviare un'altra animazione.
   while (hostQueue.length && !drawing) {
