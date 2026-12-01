@@ -656,24 +656,63 @@ dialog::backdrop{
 .fx-back{border-radius:12%/10%;border:3px solid #fff;background:var(--tile);box-shadow:0 10px 30px #0008}
 .fx-front{transform:rotateY(180deg)}
 .fx-front .g-cell{width:100%;height:100%;aspect-ratio:auto;border:3px solid #fff;border-radius:12%/10%;box-shadow:0 10px 30px #0008}
-.r-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
-.r-tabs button{padding:6px 8px;font-size:.85rem;line-height:1.15;background:#1b2a41}
-.r-tabs button[aria-selected=true]{background:var(--violet);border-color:#c3b6ff}
-.r-steps{display:grid;gap:8px}
-.r-step{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:#F1F3FF;color:#1A2236;border-radius:14px;padding:8px 12px}
-.r-step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#8B5CF6,#4F3BD1);color:#fff;font-weight:800}
-.r-step strong{display:block;line-height:1.15}
-.r-step p{font-size:.85rem;color:#4A5578;line-height:1.3}
-.r-pic{display:flex;gap:4px;align-items:center}
-.r-pic .g-cell{width:32px;border:2px solid #fff}
-.r-pic .g-cell.off{border-color:#9AA6B8}
-.r-mystery{width:30px;aspect-ratio:1/1.15;border-radius:7px;border:2px solid #fff;background:var(--tile);display:grid;place-items:center;color:#fff;font-weight:800}
-.r-pill{border-radius:999px;padding:2px 10px;color:#fff;font-weight:800;font-size:.8rem;white-space:nowrap}
-.r-example{margin-top:12px;background:#F1F3FF;color:#1A2236;border-radius:14px;padding:10px 12px;display:grid;gap:6px}
-.r-example .row{flex-wrap:nowrap}
-.r-example .row>b{width:80px;flex-shrink:0}
-.r-example .g-cell{width:32px;border:2px solid #fff;flex-shrink:0}
-.r-tips{margin:8px 0 0;padding-left:18px;color:#c8d4e5;font-size:.86rem}
+/* --- tutorial "Come si gioca" (porting di design/tutorial.html) --- */
+#tutorial{width:min(96vw,900px);max-height:98dvh;padding:10px 14px 12px;background:var(--bg);overflow:hidden}
+#tutorial *,#tutorial *::before,#tutorial *::after{box-sizing:border-box}
+#tutorial .tu-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:6px}
+#tutorial .tu-head span{font-weight:800;letter-spacing:1px;font-size:.95rem}
+#tutorial .tu-head button{padding:2px 12px}
+#tutorial .tu-stage{width:100%;display:flex;justify-content:center}
+#tutorial{--bg:#111B2C; --panel:#1B2A41; --board:#E6ECF5; --ink:#1B2A41; --text:#FFFFFF; --muted:#B9C6DA; --line:#2C3F5F; --ph:#3A4C69; --accent:#7B5CFF; --accent-dk:#4F37B8; --ok:#2FB36B; --ko:#E5383B; --hi:#F2E04A; --touch:#3FA9FF; --font:'Baloo 2', 'Trebuchet MS', system-ui, sans-serif;}
+#tutorial .tu-stage{width:100%;max-width:800px;display:flex;justify-content:center}
+#tutorial .tu-fit{position:relative;width:800px;height:360px}
+#tutorial .tu-device{position:absolute;left:0;top:0;width:800px;height:360px;transform-origin:0 0;border-radius:28px;overflow:hidden; background:var(--bg);box-shadow:0 0 0 8px #0A1220,0 0 0 10px var(--line),0 24px 60px rgba(0,0,0,.55)}
+#tutorial .tu-track{width:800px;height:360px;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory; overscroll-behavior-x:contain;scrollbar-width:none;user-select:none;-webkit-user-select:none;cursor:grab;touch-action:pan-x}
+#tutorial .tu-track::-webkit-scrollbar{display:none}
+#tutorial .tu-track.tu-grab{cursor:grabbing}
+#tutorial .tu-slide{flex:0 0 800px;height:360px;position:relative;scroll-snap-align:start;scroll-snap-stop:always}
+#tutorial .tu-hd{position:absolute;left:28px;right:28px;top:12px}
+#tutorial .tu-hd h2{margin:0;font-size:28px;font-weight:800;line-height:1.05;letter-spacing:.2px}
+#tutorial .tu-hd p{margin:3px 0 0;font-size:15.5px;font-weight:600;line-height:1.22;color:var(--muted)}
+#tutorial .tu-scene{position:absolute;left:16px;top:92px;width:768px;height:256px;background:var(--panel);border-radius:20px;overflow:hidden}
+#tutorial .tu-ctrl{display:flex;align-items:center;justify-content:center;gap:14px;margin-top:10px}
+#tutorial .tu-arw{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--panel);color:var(--text); font:800 30px/1 var(--font);display:flex;align-items:center;justify-content:center;padding:0 0 4px;cursor:pointer}
+#tutorial .tu-arw:disabled{opacity:.3;cursor:default}
+#tutorial .tu-dots{display:flex;align-items:center}
+#tutorial .tu-dot{min-width:24px;height:32px;padding:0 4px;border:0;background:none;cursor:pointer;display:flex;align-items:center;justify-content:center}
+#tutorial .tu-dot::before{content:"";width:9px;height:9px;border-radius:5px;background:var(--ph);transition:width .2s,background .2s}
+#tutorial .tu-dot[aria-current="true"]::before{width:24px;background:var(--accent)}
+#tutorial button:focus-visible{outline:3px solid var(--hi);outline-offset:2px}
+#tutorial .tu-tile{border:3px solid #fff;border-radius:12px;box-sizing:border-box;box-shadow:0 4px 0 rgba(0,0,0,.28)}
+#tutorial .tu-face{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px; color:#fff;font-weight:800;line-height:1;text-shadow:0 1px 0 rgba(27,42,65,.55),0 0 3px rgba(27,42,65,.45)}
+#tutorial .tu-face svg{filter:drop-shadow(0 1px 1px rgba(27,42,65,.45))}
+#tutorial .tu-back{position:absolute;inset:0}
+#tutorial .tu-back::after{content:"";position:absolute;inset:6px;border:2px solid rgba(255,255,255,.5);border-radius:7px}
+#tutorial .tu-slot{background:#fff;border:5px solid;border-radius:14px;box-sizing:border-box;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+#tutorial .tu-q{position:absolute;left:0;top:0;bottom:0;right:24px;display:flex;align-items:center;justify-content:center; font-size:34px;font-weight:800;color:var(--ink)}
+#tutorial .tu-col{position:absolute;right:0;top:0;bottom:0;width:24px;border-left:2px solid #D5DCE7;display:flex;flex-direction:column;padding:3px 0;box-sizing:border-box}
+#tutorial .tu-col>div{flex:1;position:relative;display:flex;align-items:center;justify-content:center}
+#tutorial .tu-ov{position:absolute;inset:0;display:flex;align-items:center;justify-content:center}
+#tutorial .tu-check{border-radius:50%;background:var(--ok);border:3px solid #fff;box-sizing:border-box;color:#fff; font-size:17px;font-weight:800;display:flex;align-items:center;justify-content:center;line-height:1}
+#tutorial .tu-board{background:var(--board);border-radius:18px}
+#tutorial .tu-bcell{border-radius:8px;display:flex;align-items:center;justify-content:center}
+#tutorial .tu-shape{position:relative;display:flex;align-items:center;justify-content:center;background:#fff;color:var(--ink);font-weight:800;font-size:15px;line-height:1}
+#tutorial .tu-shape.tu-sq{width:32px;height:32px;border-radius:6px}
+#tutorial .tu-shape.tu-ci{width:36px;height:36px;border-radius:50%}
+#tutorial .tu-shape.tu-tr{width:42px;height:36px;clip-path:polygon(50% 0,100% 100%,0 100%);align-items:flex-end;padding-bottom:4px;box-sizing:border-box;font-size:13px}
+#tutorial .tu-ph{border:3px dashed var(--ph);border-radius:12px;box-sizing:border-box}
+#tutorial .tu-finger{border-radius:50%;background:rgba(255,255,255,.92);border:4px solid var(--touch);box-sizing:border-box;z-index:8;box-shadow:0 6px 14px rgba(0,0,0,.35)}
+#tutorial .tu-ripple{border-radius:50%;border:4px solid var(--touch);box-sizing:border-box;z-index:7}
+#tutorial .tu-strike{background:var(--ko);border-radius:3px;z-index:3;box-shadow:0 0 0 2px #fff}
+#tutorial .tu-ring{border:4px solid var(--hi);border-radius:12px;box-sizing:border-box;z-index:3;box-shadow:0 0 14px rgba(242,224,74,.8)}
+#tutorial .tu-colring{border:4px solid var(--touch);border-radius:12px;box-sizing:border-box;z-index:4;box-shadow:0 0 14px rgba(63,169,255,.75)}
+#tutorial .tu-flynum{background:var(--hi);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:28px;font-weight:800;color:var(--ink);z-index:6;line-height:1}
+#tutorial .tu-cmp-sign{display:flex;align-items:center;justify-content:center;font-size:30px;font-weight:800;color:var(--hi);text-shadow:0 2px 0 #0B1220;z-index:5}
+#tutorial .tu-pill-tag{border-radius:999px;background:var(--ko);border:2px solid #fff;color:#fff;font-size:13px;font-weight:800;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 10px rgba(0,0,0,.4);z-index:9}
+#tutorial .tu-pill-info{border-radius:999px;background:#263D5F;border:2px solid var(--line);color:var(--muted);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center}
+#tutorial .tu-win{display:flex;align-items:center;justify-content:center;font-size:54px;font-weight:800;line-height:1;color:var(--hi);text-shadow:0 3px 0 #0B1220}
+#tutorial .tu-play{background:var(--accent);color:#fff;border:3px solid #fff;border-radius:16px;font:800 26px/1 var(--font);letter-spacing:2px; cursor:pointer;box-shadow:0 5px 0 var(--accent-dk);z-index:5}
+#tutorial .tu-play:active{filter:brightness(.88)}
 .entry .rules-link{justify-self:start}
 /* --- scheda --- */
 .g-board{min-width:0;min-height:0;background:#E3E8F1;border-radius:clamp(14px,1.7vw,28px);padding:clamp(6px,1.2vw,22px);container-type:size;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#1A2236}
@@ -749,6 +788,7 @@ button.g-cell:disabled{opacity:1}
   <div id="app"></div>
 </main>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
+<dialog id="tutorial" aria-label="Come si gioca"></dialog>
 <noscript>Attiva JavaScript per partecipare a Sequenza Esatta.</noscript>
 <script>
 "use strict";
@@ -1094,6 +1134,7 @@ function receiveHost(payload) {
     const compareFrom = event?.type === "C" && event.player === view?.viewer && !changed && !firstView && screen === "game" && motionOn()
       ? app.querySelector(`.g-rev [data-value="${event.tile}"]`)?.getBoundingClientRect() || null : undefined;
     view = decoded.view; screen = "game";
+    if (changed || firstView) maybeFirstTutorial();
     if (changed || firstView) restoreNotes(changed);
     if (me().eliminated && ["picker", "confirm", "giveup"].includes(dialogState?.type)) dialogState = null;
     recordHistory(decoded.event);
@@ -1312,34 +1353,533 @@ function appInviteLink() {
 function renderEntry() {
   return `<section class="entry"><header><div class="dots" aria-hidden="true">${TILE_COLORS.slice(0, 5).map(color => `<i style="background:${color}"></i>`).join("")}</div><p class="brand">Sequenza Esatta</p><h1>Trova la tua<br>sequenza.</h1><p class="muted">Inserisci il codice mostrato dall’host per giocare.</p></header><form id="join-form" class="panel stack"><label>Il tuo nome<input name="name" maxlength="16" autocomplete="nickname" value="${escapeHtml(playerName)}" placeholder="Giocatore"></label><label>Codice stanza<input name="room" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${escapeHtml(roomCode)}" placeholder="K7M9P" required></label><button class="primary wide" type="submit">ENTRA NEL BROWSER</button>${appInviteLink()}</form></section>`;
 }
-/** Tessera del tabellone d'esempio delle regole (5 colori, 3 simboli), indipendente dalla partita. */
-function ruleTile(number, off = false) {
-  return `<span class="g-cell${off ? " off" : ""}" style="--tile:${TILE_COLORS[(number - 1) % 5]}">${symbolSvg(Math.floor((number - 1) / 5) % 3, number)}</span>`;
-}
-function ruleMystery(color) { return `<span class="r-mystery" style="--tile:${TILE_COLORS[color]}">?</span>`; }
-function rulePill(text, color) { return `<span class="r-pill" style="background:${color}">${text}</span>`; }
-const RULES = [
-  { title: "Scopo e turno", steps: [
-    ["La tua sequenza è nascosta", "Hai una tessera per colore, in ordine crescente da sinistra a destra. Tu vedi solo i colori: i numeri li vedono gli avversari.", () => [0, 4, 1].map(ruleMystery).join("")],
-    ["Leggi il tabellone", "Ogni riga è un colore. Lungo la riga i simboli si ripetono a rotazione: triangolo, quadrato, cerchio.", () => [1, 6, 11].map(n => ruleTile(n)).join("")],
-    ["Pesca, poi chiedi un indizio", "Nel tuo turno scopri una tessera da una pila, poi scegli una delle tessere rivelate e decidi come usarla.", () => `<span class="r-mystery" style="--tile:${TILE_COLORS[3]}"></span><b>→</b>${ruleTile(29)}`],
-    ["Vince chi la ricostruisce per primo", "Gli avversari fanno lo stesso con la loro sequenza. Tu vedi i loro numeri e gli indizi che ricevono.", () => [5, 9, 12].map(n => ruleTile(n)).join("")],
-  ] },
-  { title: "I due indizi", steps: [
-    ["Inserisci nella sequenza", "La tessera viene messa al suo posto tra le tue: quelle alla sua sinistra sono più basse, quelle alla sua destra più alte.", () => ruleMystery(0) + ruleTile(29) + ruleMystery(1)],
-    ["Confronta il simbolo", "Scegli una tua casella e scopri se ha lo stesso simbolo della tessera. La risposta è solo sì o no.", () => ruleTile(12) + rulePill("✓ Sì", "#2E9E5B")],
-    ["Un indizio per turno", "La tessera usata resta sul tavolo, visibile a tutti. Poi tocca al giocatore successivo.", () => rulePill("Turno 4", "#7B5CFF")],
-    ["Incrocia colore, ordine e simbolo", "Il colore dice la riga, l'ordine restringe l'intervallo, il simbolo lascia pochi numeri possibili.", () => ruleTile(42) + ruleTile(57)],
-  ] },
-  { title: "Appunti e dichiarazione", steps: [
-    ["Barra i numeri esclusi", "Tocca un numero sul tabellone per barrarlo e toccalo di nuovo per ripristinarlo. Ciò che vedi sul tavolo non può essere tuo.", () => ruleTile(7) + ruleTile(12, true)],
-    ["Escludi i simboli", "Accanto a ogni casella ci sono i simboli possibili: tocca quelli che hai escluso per spegnerli.", () => `<span style="opacity:.35;display:flex;gap:4px">${symbolSvg(0)}${symbolSvg(1)}</span>${symbolSvg(2)}`.replaceAll("<svg", '<svg style="width:18px;height:18px"').replaceAll('fill="white"', 'fill="#1A2236"')],
-    ["Scrivi i numeri che deduci", "Tocca una casella bianca e scegli tra i numeri rimasti di quel colore. Puoi cambiarlo quando vuoi.", () => `<span class="r-mystery" style="background:#fff;border:3px solid ${TILE_COLORS[1]};color:#1A2236;width:46px">42</span>`],
-    ["Dichiara la combinazione", "Con tutte le caselle compilate puoi dichiarare, anche fuori dal tuo turno. Tutto giusto: vinci. Una sola casella sbagliata: hai perso.", () => rulePill("✓", "#2E9E5B") + rulePill("✓", "#2E9E5B") + rulePill("✕", "#E5383B")],
-  ] },
-];
-function rulesExample() {
-  return `<div class="r-example"><strong>Esempio · La tua 3ª casella è gialla. Quale numero è?</strong><div class="row"><b>Inserisci</b>${ruleTile(29)}${rulePill("va tra la 2ª e la 3ª", "#5B6583")}</div><div class="row"><b>Confronta</b>${ruleTile(12)}${rulePill("✓ Sì, stesso simbolo", "#2E9E5B")}</div><div class="row"><span>Gialla, più alta di 29, con il cerchio: restano</span>${ruleTile(42)}${ruleTile(57)}</div></div>`;
+/**
+ * Tutorial "Come si gioca": sette slide animate a scorrimento orizzontale, in un dialog a parte
+ * (non viene ridisegnato con il resto della pagina). Porting di design/tutorial.html.
+ */
+const Tutorial = (() => {
+  /* ============================================================
+     COSTANTI E DATI DI GIOCO
+     ============================================================ */
+  // Indici colore: 0 = Rosa, 1 = Giallo, 2 = Arancione, 3 = Verde (Teal), 4 = Blu (Viola)
+  const COLORS = ['#FF3EA5', '#F2E04A', '#FF8C69', '#17D9C6', '#7B5CFF'];
+  const W = 768, H = 256;          // dimensioni della scena animata
+  const PAUSE = 1500;              // pausa prima che l'animazione ricominci
+  // Sequenza crescente con colori nell'ordine esatto richiesto:
+  // 4 -> Verde (idx 3), 7 -> Giallo (idx 1), 13 -> Arancione (idx 2), 16 -> Rosa (idx 0), 25 -> Blu (idx 4)
+  const MY = [4, 7, 13, 16, 25];
+  const colorOf = n => COLORS[(n - 1) % 5];            // colore = riga del tabellone
+  const symOf = n => Math.floor((n - 1) / 5) % 3;      // 0 triangolo, 1 quadrato, 2 cerchio (a rotazione)
+  const REDUCE = typeof matchMedia === 'function' && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  function svgSym(k, fill, size) {
+    const a = `width="${size}" height="${size}" viewBox="0 0 20 20" aria-hidden="true"`;
+    if (k === 0) return `<svg ${a}><polygon points="10,2 19,18 1,18" fill="${fill}"/></svg>`;
+    if (k === 1) return `<svg ${a}><rect x="3" y="3" width="14" height="14" rx="2" fill="${fill}"/></svg>`;
+    return `<svg ${a}><circle cx="10" cy="10" r="8" fill="${fill}"/></svg>`;
+  }
+
+  /* ============================================================
+     MOTORE: ogni elemento ha uno stato {x,y,s,sx,sy,r,o}
+     ============================================================ */
+  const BASE = { x: 0, y: 0, s: 1, sx: 1, sy: 1, r: 0, o: 1 };
+  function render(el, st) {
+    el.style.transform = `translate(${st.x}px,${st.y}px) rotate(${st.r}deg) scale(${st.s * st.sx},${st.s * st.sy})`;
+    el.style.opacity = st.o;
+  }
+  function prep(el, init) { el._init = Object.assign({}, BASE, init || {}); el._tw = []; render(el, el._init); return el; }
+  function setInit(el, o) { Object.assign(el._init, o); render(el, el._init); }
+
+  function box(parent, cls, x, y, w, h, html) {
+    const d = document.createElement('div');
+    d.className = cls;
+    Object.assign(d.style, { position: 'absolute', left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px' });
+    if (html != null) d.innerHTML = html;
+    parent.appendChild(d);
+    d._pos = { x, y, w, h };
+    return prep(d);
+  }
+  function part(parent, cls, html) {
+    const d = document.createElement('div');
+    d.className = cls;
+    if (html != null) d.innerHTML = html;
+    parent.appendChild(d);
+    return prep(d);
+  }
+
+  const EASE = {
+    lin: p => p,
+    io: p => p < .5 ? 4 * p * p * p : 1 - Math.pow(-2 * p + 2, 3) / 2,
+    in: p => p * p * p,
+    out: p => 1 - Math.pow(1 - p, 3),
+    back: p => { const c1 = 1.70158, c3 = c1 + 1; return 1 + c3 * Math.pow(p - 1, 3) + c1 * Math.pow(p - 1, 2); }
+  };
+
+  function timeline() {
+    const list = [];
+    const T = (el, at, dur, to, ease = 'io') => list.push({ el, at, dur: Math.max(1, dur), to, ease });
+    T.list = list;
+    return T;
+  }
+
+  function makePlayer(scene, anim) {
+    const els = [...scene.querySelectorAll('*')].filter(e => e._init);
+    els.forEach(e => (e._tw = []));
+    anim.tweens.slice().sort((a, b) => a.at - b.at).forEach(tw => tw.el._tw.push(tw));
+    const D = anim.duration;
+    let raf = 0, t0 = 0, looped = false;
+
+    function stateAt(el, t) {
+      const st = { ...el._init };
+      for (const tw of el._tw) {
+        if (t < tw.at) break;
+        const e = EASE[tw.ease](Math.min(1, (t - tw.at) / tw.dur));
+        for (const k in tw.to) st[k] = st[k] + (tw.to[k] - st[k]) * e;
+      }
+      return st;
+    }
+    const apply = t => els.forEach(e => render(e, stateAt(e, t)));
+    function freezeKeep() {
+      (anim.keep || []).forEach(el => { el._init = stateAt(el, D); el._tw = []; });
+    }
+    function tick(now) {
+      let t = now - t0;
+      if (t > D + PAUSE) { if (!looped) { looped = true; freezeKeep(); } t0 = now; t = 0; }
+      apply(Math.min(t, D));
+      raf = requestAnimationFrame(tick);
+    }
+    return {
+      start() {
+        cancelAnimationFrame(raf);
+        if (REDUCE) { apply(D); return; }
+        t0 = performance.now(); raf = requestAnimationFrame(tick);
+      },
+      stop() { cancelAnimationFrame(raf); if (!REDUCE) apply(0); }
+    };
+  }
+
+  /* ============================================================
+     COMPONENTI
+     ============================================================ */
+  function tile(p, n, x, y, w = 52, h = 66, faceDown = false) {
+    const el = box(p, 'tu-tile', x, y, w, h);
+    el.style.background = colorOf(n);
+    const front = part(el, 'tu-face', `<span style="font-size:${Math.round(h * .42)}px">${n}</span>${svgSym(symOf(n), '#fff', Math.round(h * .22))}`);
+    const back = part(el, 'tu-back');
+    setInit(front, { o: faceDown ? 0 : 1 });
+    setInit(back, { o: faceDown ? 1 : 0 });
+    return { el, front, back, n };
+  }
+  function flip(T, t, at, half = 180) {
+    T(t.el, at, half, { sx: 0 }, 'in');
+    T(t.front, at + half, 1, { o: 1 });
+    T(t.back, at + half, 1, { o: 0 });
+    T(t.el, at + half, half, { sx: 1 }, 'out');
+  }
+  function slot(p, n, x, y, w = 104, h = 92) {
+    const el = box(p, 'tu-slot', x, y, w, h);
+    el.style.borderColor = colorOf(n);
+    const q = part(el, 'tu-q', '?');
+    const num = part(el, 'tu-q', String(n));
+    setInit(num, { o: 0 });
+    const col = document.createElement('div');
+    col.className = 'tu-col';
+    el.appendChild(col);
+    const cells = [0, 1, 2].map(k => { const c = document.createElement('div'); c.innerHTML = svgSym(k, '#1B2A41', 12); col.appendChild(c); return c; });
+    const ov = (k, color) => { const o = part(cells[k], 'ov', svgSym(k, color, 16)); setInit(o, { o: 0 }); return o; };
+    return { el, q, num, ov, n, x, y, w, h };
+  }
+  function slotRow(p, y, w = 100, h = 84, g = 24) {
+    const x0 = (W - (5 * w + 4 * g)) / 2;
+    return MY.map((n, i) => slot(p, n, x0 + i * (w + g), y, w, h));
+  }
+  function bcell(p, n, x, y, w, h) {
+    const el = box(p, 'tu-bcell', x, y, w, h);
+    el.style.background = colorOf(n);
+    const shape = part(el, 'tu-shape tu-' + ['tr', 'sq', 'ci'][symOf(n)], `<span>${n}</span>`);
+    return { el, shape };
+  }
+
+  /* ============================================================
+     SLIDE
+     ============================================================ */
+  const SLIDES = [
+    { // 1. OBIETTIVO: solo la propria mano (Verde, Giallo, Arancione, Rosa, Blu) in ordine crescente
+      title: 'Obiettivo',
+      text: 'Indovina la sequenza crescente che hai in mano: vedi i colori, non i numeri.',
+      build(sc) {
+        const w = 104, h = 92, g = 28;
+        const x0 = (W - (5 * w + 4 * g)) / 2;
+        const slots = MY.map((n, i) => slot(sc, n, x0 + i * (w + g), 64, w, h));
+        const signs = [0, 1, 2, 3].map(i => box(sc, 'tu-cmp-sign', x0 + (i + 1) * w + i * g, 64, g, h, '&lt;'));
+        const badge = box(sc, 'tu-pill-info', (W - 360) / 2, 184, 360, 34, 'Ogni colore compare una sola volta · Ordine crescente');
+        return { slots, signs, badge };
+      },
+      animate(r) {
+        const T = timeline();
+        setInit(r.badge, { o: 0, y: 8 });
+        T(r.badge, 100, 350, { o: 1, y: 0 }, 'out');
+        r.slots.forEach((s, i) => {
+          setInit(s.el, { s: .65, o: 0 });
+          T(s.el, 120 + i * 110, 320, { s: 1, o: 1 }, 'back');
+        });
+        r.signs.forEach((sg, i) => {
+          setInit(sg, { s: .4, o: 0 });
+          T(sg, 550 + i * 100, 250, { s: 1, o: 1 }, 'back');
+        });
+        // Rapida sbirciata ai numeri nascosti per far capire cosa bisogna dedurre, poi tornano "?"
+        r.slots.forEach((s, i) => {
+          const peekAt = 1150 + i * 80;
+          T(s.q, peekAt, 140, { o: 0 });
+          T(s.num, peekAt, 140, { o: 1 });
+          T(s.num, peekAt + 650, 180, { o: 0 });
+          T(s.q, peekAt + 650, 180, { o: 1 });
+        });
+        return { tweens: T.list, duration: 2500 };
+      }
+    },
+    { // 2. TABELLONE: prima colonna (ogni numero ha un solo colore), poi riga (simboli ruotano)
+      title: 'Leggi il tabellone',
+      text: 'Ogni numero ha un solo colore. Lungo la riga i simboli ruotano: triangolo, quadrato, cerchio.',
+      build(sc) {
+        const b = box(sc, 'tu-board', 24, 2, 720, 252);
+        const rows = [], cells = [];
+        for (let r = 0; r < 5; r++) {
+          const row = box(b, 'tu-row', 14, 8 + r * 48, 692, 44);
+          rows.push(row);
+          const line = [];
+          for (let c = 0; c < 12; c++) line.push(bcell(row, r + 1 + 5 * c, c * 58, 0, 54, 44));
+          cells.push(line);
+        }
+        rows[2].style.zIndex = 2;
+        // Cornice che evidenzia prima la 1ª colonna (1..5), poi sparisce quando si illumina la riga Arancione
+        const colRing = box(b, 'tu-colring', 10, 4, 62, 244);
+        return { b, rows, cells, colRing };
+      },
+      animate(r) {
+        const T = timeline();
+        setInit(r.b, { s: .95, o: 0 });
+        setInit(r.colRing, { o: 0, s: 1.06 });
+        T(r.b, 0, 350, { s: 1, o: 1 }, 'out');
+        // Tempo 1: risalto su una colonna verticale (1, 2, 3, 4, 5 -> 5 colori diversi)
+        T(r.colRing, 420, 260, { o: 1, s: 1 }, 'back');
+        for (let row = 0; row < 5; row++) {
+          const at = 520 + row * 110;
+          T(r.cells[row][0].shape, at, 130, { s: 1.35 }, 'out');
+          T(r.cells[row][0].shape, at + 130, 150, { s: 1 });
+        }
+        T(r.colRing, 1350, 250, { o: 0 });
+        // Tempo 2: risalto sulla riga orizzontale Arancione (simboli che ruotano)
+        r.rows.forEach((row, i) => i === 2 ? T(row, 1450, 350, { s: 1.05 }, 'out') : T(row, 1450, 350, { o: .22 }));
+        r.cells[2].forEach((c, i) => {
+          const at = 1850 + i * 120;
+          T(c.shape, at, 120, { s: 1.45 }, 'out');
+          T(c.shape, at + 120, 140, { s: 1 });
+        });
+        return { tweens: T.list, duration: 3650 };
+      }
+    },
+    { // 3. FASE 1: PESCA
+      title: 'Fase 1: Pesca',
+      text: 'Ci sono tante tessere non rivelate: scegli un colore da scoprire, sicuramente non è nella tua mano!',
+      build(sc) {
+        const pw = 52, ph = 66, pg = 16, px0 = 28, py = 168;
+        const piles = [];
+        for (let i = 0; i < 5; i++) {
+          const x = px0 + i * (pw + pg);
+          for (let k = 0; k < 3; k++) { const d = box(sc, 'tu-tile', x, py - k * 4, pw, ph); d.style.background = COLORS[i]; part(d, 'tu-back'); }
+          piles.push(x);
+        }
+        const top = py - 12;
+        const drawn = tile(sc, 23, piles[2], top, pw, ph, true);
+        drawn.el.style.zIndex = 6;
+        const notMine = box(sc, 'tu-pill-tag', (W - 110) / 2, 18, 110, 26, '✕ Non tua!');
+        const rx0 = W - 28 - (6 * 52 + 5 * 10);
+        for (let i = 0; i < 6; i++) box(sc, 'tu-ph', rx0 + i * 62, py, 52, 66);
+        tile(sc, 8, rx0, py, 52, 66);
+        tile(sc, 44, rx0 + 62, py, 52, 66);
+        const fx = piles[2] + 26 - 21, fy = top + 33 - 21;
+        const finger = box(sc, 'tu-finger', fx, fy, 42, 42);
+        const ripple = box(sc, 'tu-ripple', fx - 14, fy - 14, 70, 70);
+        return { drawn, notMine, finger, ripple, px: piles[2], top, target: rx0 + 2 * 62, py };
+      },
+      animate(r) {
+        const T = timeline();
+        setInit(r.finger, { x: 170, y: -110, o: 0 });
+        setInit(r.ripple, { s: .4, o: 0 });
+        setInit(r.notMine, { s: .5, o: 0 });
+        T(r.finger, 0, 250, { o: 1 });
+        T(r.finger, 250, 550, { x: 0, y: 0 });
+        T(r.finger, 850, 120, { s: .8 });
+        T(r.finger, 970, 120, { s: 1 });
+        T(r.finger, 1150, 250, { o: 0 });
+        T(r.ripple, 850, 1, { o: .9 });
+        T(r.ripple, 851, 450, { s: 1.7, o: 0 }, 'out');
+        const cx = (W - 52) / 2, cy = 54;
+        T(r.drawn.el, 1100, 480, { x: cx - r.px, y: cy - r.top, s: 1.75 }, 'out');
+        flip(T, r.drawn, 1600, 180);
+        T(r.notMine, 1820, 240, { s: 1, o: 1 }, 'back');
+        T(r.notMine, 2450, 200, { o: 0 });
+        T(r.drawn.el, 2550, 620, { x: r.target - r.px, y: r.py - r.top, s: 1 });
+        T(r.drawn.el, 2550, 310, { r: -12 }, 'out');
+        T(r.drawn.el, 2860, 310, { r: 0 }, 'in');
+        return { tweens: T.list, duration: 3300 };
+      }
+    },
+    { // 4. FASE 2/A: INSERISCI (con segni < e < evidenti)
+      title: 'Fase 2/A: Inserisci',
+      text: 'Scegli una tessera rivelata e vedi dove si inserisce in ordine crescente (<).',
+      build(sc) {
+        const slots = slotRow(sc, 150, 96, 84, 24);
+        const bx = (W - 52) / 2;
+        const rv = [8, 11, 44].map((n, i) => tile(sc, n, bx + (i - 1) * 68, 14, 52, 66));
+        rv[1].el.style.zIndex = 6;
+        const s1 = slots[1], s2 = slots[2];
+        const gapC = ((s1.x + s1.w - 42) + (s2.x + 42)) / 2;
+        const ltLeft = box(sc, 'tu-cmp-sign', gapC - 48, s1.y + 22, 24, 40, '&lt;');
+        const ltRight = box(sc, 'tu-cmp-sign', gapC + 24, s1.y + 22, 24, 40, '&lt;');
+        return { slots, t: rv[1], others: [rv[0], rv[2]], bx, gapC, ltLeft, ltRight };
+      },
+      animate(r) {
+        const T = timeline();
+        setInit(r.ltLeft, { s: .3, o: 0 });
+        setInit(r.ltRight, { s: .3, o: 0 });
+        T(r.t.el, 0, 300, { s: 1.15 }, 'back');
+        r.others.forEach(o => T(o.el, 300, 300, { o: .35 }));
+        r.slots.forEach((s, i) => T(s.el, 400, 500, { x: i < 2 ? -42 : 42 }));
+        const s1 = r.slots[1];
+        T(r.t.el, 900, 680, { x: r.gapC - 26 - r.bx, y: s1.y + s1.h / 2 - 33 - 14, s: .88 });
+        T(r.ltLeft, 1520, 260, { s: 1, o: 1 }, 'back');
+        T(r.ltRight, 1520, 260, { s: 1, o: 1 }, 'back');
+        T(r.t.el, 1600, 150, { s: 1.0 }, 'out');
+        T(r.t.el, 1750, 150, { s: .88 });
+        return { tweens: T.list, duration: 2400 };
+      }
+    },
+    { // 5. FASE 2/B: CONFRONTA
+      title: 'Fase 2/B: Confronta',
+      text: 'Oppure confronta un simbolo con una tua casella e vedi se è lo stesso (sì o no).',
+      build(sc) {
+        const slots = slotRow(sc, 156);
+        // 12 ha il cerchio come il 13 (casella 3) -> SÌ
+        // 47 ha il triangolo mentre il 25 (casella 5) ha il quadrato -> NO
+        const a = tile(sc, 12, W / 2 - 70, 14, 52, 66), b = tile(sc, 47, W / 2 + 18, 14, 52, 66);
+        a.el.style.zIndex = b.el.style.zIndex = 6;
+        const yes = slots[2].ov(2, '#2FB36B');
+        const no = slots[4].ov(0, '#E5383B');
+        return { slots, a, b, yes, no };
+      },
+      animate(r) {
+        const T = timeline();
+        const go = (t, s, ov, at) => {
+          const tx = s.x + (s.w - 24) / 2 - 26, ty = s.y + s.h / 2 - 33;
+          T(t.el, at, 650, { x: tx - t.el._pos.x, y: ty - t.el._pos.y, s: .85 });
+          T(s.el, at + 700, 150, { s: 1.08 }, 'out');
+          T(s.el, at + 850, 150, { s: 1 });
+          setInit(ov, { s: 1.8, o: 0 });
+          T(ov, at + 1000, 300, { s: 1, o: 1 }, 'back');
+          T(t.el, at + 1350, 300, { o: 0, s: .6 });
+        };
+        go(r.a, r.slots[2], r.yes, 0);
+        go(r.b, r.slots[4], r.no, 1750);
+        return { tweens: T.list, duration: 3500 };
+      }
+    },
+    { // 6. DEDUCI: i numeri pescati sono già tolti in automatico; il giocatore fa le deduzioni logiche
+      title: 'Deduci',
+      text: 'I numeri già usciti si barrano da soli: a te restano le deduzioni.',
+      build(sc) {
+        const slots = slotRow(sc, 10, 100, 76, 20);
+        const strip = box(sc, 'tu-board', 24, 116, 720, 114);
+        const noteTag = box(strip, 'tu-pill-info', 14, 6, 310, 22, 'Numeri già usciti: barrati da soli');
+        const cells = [];
+        for (let c = 0; c < 12; c++) cells.push(bcell(strip, 2 + 5 * c, 14 + c * 58, 36, 54, 62));
+
+        // 9 numeri su 12 sono già barrati in partenza (rimossi automaticamente perché pescati/visibili)
+        const autoCrossed = [0, 3, 4, 5, 6, 8, 9, 10, 11];
+        autoCrossed.forEach(i => {
+          setInit(cells[i].el, { o: .30 });
+          const st = box(strip, 'tu-strike', 14 + i * 58 - 4, 36 + 28, 62, 5);
+          setInit(st, { r: -28, o: .55 });
+        });
+
+        // Restano solo 3 candidati (indici 1 -> 7, 2 -> 12, 7 -> 37): il giocatore elimina i 2 impossibili con gli indizi
+        const logicElim = [7, 2]; // indice 7 (37) e indice 2 (12); resta indice 1 -> numero 7 (Giallo, slot 1)
+        const logicLines = logicElim.map(i => box(strip, 'tu-strike', 14 + i * 58 - 4, 36 + 28, 62, 6));
+        const ring = box(strip, 'tu-ring', 14 + 1 * 58 - 5, 31, 64, 72);
+        const fly = box(sc, 'tu-flynum', 24 + 14 + 1 * 58 + 27 - 25, 116 + 36 + 31 - 20, 50, 40, '7');
+        return { slots, cells, logicElim, logicLines, ring, fly, noteTag };
+      },
+      animate(r) {
+        const T = timeline();
+        r.logicLines.forEach((l, k) => {
+          const at = 500 + k * 480;
+          setInit(l, { sx: 0, r: -28 });
+          T(l, at, 220, { sx: 1 }, 'out');
+          T(r.cells[r.logicElim[k]].el, at, 220, { o: .32 });
+        });
+        setInit(r.ring, { o: 0, s: 1.3 });
+        T(r.ring, 1550, 300, { o: 1, s: 1 }, 'back');
+        setInit(r.fly, { o: 0 });
+        const s = r.slots[1];
+        const tx = s.x + (s.w - 24) / 2 - 25, ty = s.y + s.h / 2 - 20;
+        T(r.fly, 1950, 1, { o: 1 });
+        T(r.fly, 1951, 700, { x: tx - r.fly._pos.x, y: ty - r.fly._pos.y, s: 1.2 });
+        T(s.q, 2300, 200, { o: 0 });
+        return { tweens: T.list, duration: 3000 };
+      }
+    },
+    { // 7. DICHIARA: avviso chiaro sul tentativo unico
+      title: 'Dichiara',
+      text: 'Dichiara anche fuori turno. Attenzione: se sbagli non hai più possibilità!',
+      build(sc) {
+        const slots = slotRow(sc, 28, 100, 84, 24);
+        const checks = slots.map(s => box(s.el, 'tu-check', s.w - 22, -16, 30, 30, '✓'));
+        const win = box(sc, 'tu-win', (W - 300) / 2, 130, 300, 58, 'Vinci!');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'tu-play';
+        btn.textContent = 'GIOCA';
+        Object.assign(btn.style, { position: 'absolute', left: (W - 220) / 2 + 'px', top: '194px', width: '220px', height: '52px' });
+        btn.addEventListener('click', () => close());
+        sc.appendChild(btn);
+        prep(btn);
+        return { slots, checks, win, btn };
+      },
+      animate(r) {
+        const T = timeline();
+        r.slots.forEach((s, i) => {
+          const at = 200 + i * 380;
+          T(s.el, at, 150, { sx: 0 }, 'in');
+          T(s.q, at + 150, 1, { o: 0 });
+          T(s.num, at + 150, 1, { o: 1 });
+          T(s.el, at + 150, 150, { sx: 1 }, 'out');
+          setInit(r.checks[i], { s: 0 });
+          T(r.checks[i], at + 320, 240, { s: 1 }, 'back');
+        });
+        setInit(r.win, { s: .4, o: 0, r: -10 });
+        T(r.win, 2300, 450, { s: 1, o: 1, r: 0 }, 'back');
+        setInit(r.btn, { s: .7, o: 0 });
+        T(r.btn, 2650, 400, { s: 1, o: 1 }, 'back');
+        return { tweens: T.list, duration: 3200, keep: [r.btn] };
+      }
+    }
+  ];
+
+
+  /* ============================================================
+     DIALOG, SCORRIMENTO E NAVIGAZIONE
+     ============================================================ */
+  const SW = 800;
+  let built = false, players = [], dots = [], cur = -1, scaleK = 1;
+  let track = null, prev = null, next = null, stage = null, fitBox = null, device = null;
+  const dialog = () => document.getElementById('tutorial');
+  function markup() {
+    const slides = SLIDES.map((S, i) => `<section class="tu-slide" aria-label="Passo ${i + 1} di ${SLIDES.length}"><header class="tu-hd"><h2>${S.title}</h2><p>${S.text}</p></header><div class="tu-scene"></div></section>`).join('');
+    const dotsHtml = SLIDES.map((S, i) => `<button type="button" class="tu-dot" data-tut="dot" data-value="${i}" aria-label="Vai al passo ${i + 1}"></button>`).join('');
+    return `<div class="tu-head"><span>COME SI GIOCA</span><button type="button" class="ghost" data-tut="close" aria-label="Chiudi">×</button></div><div class="tu-stage"><div class="tu-fit"><div class="tu-device"><div class="tu-track">${slides}</div></div></div></div><div class="tu-ctrl"><button type="button" class="tu-arw" data-tut="prev" aria-label="Slide precedente">‹</button><div class="tu-dots">${dotsHtml}</div><button type="button" class="tu-arw" data-tut="next" aria-label="Slide successiva">›</button></div>`;
+  }
+  function setActive(i) {
+    i = Math.max(0, Math.min(SLIDES.length - 1, i));
+    if (i === cur) return;
+    if (cur >= 0) players[cur].stop();
+    cur = i;
+    players[i].start();
+    dots.forEach((d, k) => d.setAttribute('aria-current', k === i ? 'true' : 'false'));
+    prev.disabled = i === 0;
+    next.disabled = i === SLIDES.length - 1;
+  }
+  function goTo(i) {
+    i = Math.max(0, Math.min(SLIDES.length - 1, i));
+    track.scrollTo({ left: i * SW, behavior: REDUCE ? 'auto' : 'smooth' });
+    setActive(i);
+  }
+  function fit() {
+    if (!stage) return;
+    const aw = stage.clientWidth, ah = window.innerHeight - 120;
+    scaleK = Math.max(.3, Math.min(1, aw / 800, ah / 360));
+    device.style.transform = `scale(${scaleK})`;
+    fitBox.style.width = 800 * scaleK + 'px';
+    fitBox.style.height = 360 * scaleK + 'px';
+  }
+  function build(el) {
+    track = el.querySelector('.tu-track'); prev = el.querySelector('[data-tut="prev"]'); next = el.querySelector('[data-tut="next"]');
+    stage = el.querySelector('.tu-stage'); fitBox = el.querySelector('.tu-fit'); device = el.querySelector('.tu-device');
+    dots = [...el.querySelectorAll('.tu-dot')];
+    const scenes = [...el.querySelectorAll('.tu-scene')];
+    players = SLIDES.map((S, i) => makePlayer(scenes[i], S.animate(S.build(scenes[i]))));
+    el.addEventListener('click', e => {
+      const b = e.target.closest('[data-tut]');
+      if (!b || b.disabled) return;
+      const act = b.dataset.tut;
+      if (act === 'close') close();
+      else if (act === 'prev') goTo(cur - 1);
+      else if (act === 'next') goTo(cur + 1);
+      else if (act === 'dot') goTo(Number(b.dataset.value));
+    });
+    // Chiuso con Esc: la scena attiva si ferma.
+    el.addEventListener('close', () => { if (cur >= 0) players[cur].stop(); cur = -1; });
+    el.addEventListener('keydown', e => {
+      if (e.key === 'ArrowLeft') goTo(cur - 1);
+      if (e.key === 'ArrowRight') goTo(cur + 1);
+    });
+    let scrollTimer;
+    track.addEventListener('scroll', () => {
+      clearTimeout(scrollTimer);
+      scrollTimer = setTimeout(() => { if (cur >= 0) setActive(Math.round(track.scrollLeft / SW)); }, 90);
+    }, { passive: true });
+    let drag = null;
+    track.addEventListener('pointerdown', e => {
+      if (e.pointerType !== 'mouse' || e.button !== 0 || e.target.closest('button')) return;
+      drag = { x: e.clientX, left: track.scrollLeft, from: cur };
+      track.style.scrollSnapType = 'none';
+      track.setPointerCapture(e.pointerId);
+      track.classList.add('tu-grab');
+    });
+    track.addEventListener('pointermove', e => { if (drag) track.scrollLeft = drag.left - (e.clientX - drag.x) / scaleK; });
+    const endDrag = e => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x, from = drag.from;
+      drag = null;
+      track.classList.remove('tu-grab');
+      goTo(dx < -50 ? from + 1 : dx > 50 ? from - 1 : from);
+      setTimeout(() => { track.style.scrollSnapType = ''; }, 500);
+    };
+    track.addEventListener('pointerup', endDrag);
+    track.addEventListener('pointercancel', endDrag);
+    window.addEventListener('resize', fit);
+  }
+  function open() {
+    const el = dialog();
+    if (!el) return;
+    if (!built) {
+      el.innerHTML = markup();
+      built = true;
+      if (typeof el.querySelector === 'function') build(el);
+    }
+    if (!el.open) el.showModal();
+    if (track) {
+      fit();
+      cur = -1;
+      track.scrollLeft = 0;
+      setActive(0);
+    }
+  }
+  function close() {
+    const el = dialog();
+    if (cur >= 0) players[cur].stop();
+    cur = -1;
+    if (el?.open) el.close();
+  }
+  return { open, close };
+})();
+/** Alla prima partita vista in questo browser il tutorial si apre da solo, una volta. */
+function maybeFirstTutorial() {
+  let seen = false;
+  try { seen = localStorage.getItem("tutorialSeen") === "1"; } catch { /* memoria non disponibile */ }
+  if (seen) return;
+  try { localStorage.setItem("tutorialSeen", "1"); } catch { /* memoria non disponibile */ }
+  Tutorial.open();
 }
 function renderLobby() {
   return `<section class="entry stack"><p class="brand">Sequenza Esatta</p><div class="row spread"><h1>Stanza ${escapeHtml(roomCode)}</h1><button class="small ghost" data-act="leave">Esci</button></div><div class="panel stack"><h2>Giocatori collegati</h2><ul class="players">${lobby.names.map((name, index) => `<li class="player ${index === lobby.seat ? "me" : ""}"><span class="avatar" style="background:${PLAYER_COLORS[index % PLAYER_COLORS.length]}">${escapeHtml(name.slice(0, 1).toUpperCase())}</span><span class="player-name">${escapeHtml(name)}</span>${index === lobby.seat ? '<span class="chip">Tu</span>' : ""}${index === 0 ? '<span class="chip">Host</span>' : ""}</li>`).join("")}</ul><p class="muted">In attesa che l’host avvii la partita…</p><button class="rules-link" data-act="rules">? Regole: come si gioca</button></div></section>`;
@@ -1511,13 +2051,6 @@ function renderDialog() {
       body = `<div class="results">${event.numbers.map((number, index) => `<div class="result ${event.results[index] ? "ok" : "wrong"}" style="--delay:${index * 100}ms">${tile(number)}<strong>${event.results[index] ? "✓ Corretta" : "✕ Errata"}</strong></div>`).join("")}</div><h3>${view.phase === 4 ? "Classifica finale" : "Classifica provvisoria"}</h3>${ranking()}<div class="dialog-actions"><button class="primary" data-act="close-dialog">CONTINUA</button></div>`;
       break;
     }
-    case "rules": {
-      const pages = RULES;
-      const page = pages[dialogState.page] ? dialogState.page : 0;
-      title = "Come si gioca";
-      body = `<div class="r-tabs" role="tablist">${pages.map((p, index) => `<button role="tab" aria-selected="${index === page}" data-act="rules-page" data-value="${index}">${index + 1}. ${escapeHtml(p.title)}</button>`).join("")}</div><div class="r-steps" role="tabpanel">${pages[page].steps.map((step, index) => `<div class="r-step"><span class="n">${page * 4 + index + 1}</span><div><strong>${escapeHtml(step[0])}</strong><p>${escapeHtml(step[1])}</p></div><div class="r-pic" aria-hidden="true">${step[2]()}</div></div>`).join("")}</div>${rulesExample()}<ul class="r-tips"><li>Le tessere degli avversari e quelle sul tavolo non possono essere tue.</li><li>Tieni premuta una tessera per vederla ingrandita (nell’app).</li><li>Non dichiarare per fretta: hai una sola possibilità.</li></ul><div class="dialog-actions">${page > 0 ? `<button data-act="rules-page" data-value="${page - 1}">‹ Indietro</button>` : ""}${page < pages.length - 1 ? `<button class="primary" data-act="rules-page" data-value="${page + 1}">Avanti ›</button>` : '<button class="primary" data-act="close-dialog">HO CAPITO</button>'}</div>`;
-      break;
-    }
     case "history": {
       title = "Storico";
       body = `<label class="toggle"><input id="auto-cross" type="checkbox" ${autoCross ? "checked" : ""}>Barra da sole le tessere visibili</label>${view.players.map((player, seat) => seat === view.viewer || !player.hand ? "" : `<article class="opponent"><div class="row"><span class="avatar" style="background:${PLAYER_COLORS[seat % PLAYER_COLORS.length]}">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><strong>${escapeHtml(player.name)}</strong><small>${STATUS_NAMES[player.status]} · ${player.knownCount} su ${view.length} già scoperte</small></div>${rack(player)}</article>`).join("")}${view.phase === 4 || view.players.some(player => player.eliminated) ? `<h3>${view.phase === 4 ? "Classifica finale" : "Classifica provvisoria"}</h3>${ranking()}` : ""}<h3>Mosse</h3><ol class="history" data-scroll="history">${history.slice().reverse().map(text => `<li>${escapeHtml(text)}</li>`).join("") || "<li>Nessuna mossa finora.</li>"}</ol><div class="dialog-actions"><button class="primary" data-act="close-dialog">CHIUDI</button></div>`;
@@ -1538,8 +2071,7 @@ function handleAction(event) {
   switch (button.dataset.act) {
     case "details": detailsOpen = !detailsOpen; break;
     case "history": dialogState = { type: "history" }; break;
-    case "rules": dialogState = { type: "rules", page: 0 }; break;
-    case "rules-page": if (dialogState?.type === "rules" && RULES[value]) dialogState.page = value; break;
+    case "rules": Tutorial.open(); return;
     case "leave": leave(); return;
     case "close-dialog": closeDialog(); return;
     case "reveal": if (canAct() && isMyTurn() && view.phase === 0 && view.supplyCounts[value] > 0) sendMove("R," + value); return;
