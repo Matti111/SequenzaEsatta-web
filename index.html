@@ -375,6 +375,7 @@ small,.muted{
   background:#344965
 }
 .symbol-toggle svg{
+  display:block;
   width:100%;
   height:100%
 }
@@ -582,6 +583,74 @@ dialog::backdrop{
   .orientation-notice p{margin:5px 0 0;color:var(--muted);font-size:1rem}
   .orientation-notice button{margin-top:10px}
 }
+/* Three views share one status strip. The personal board fits its viewport. */
+[hidden]{display:none!important}
+.page:has(.game-shell){max-width:1600px;padding-top:6px;padding-bottom:max(6px,env(safe-area-inset-bottom))}
+.game-shell{height:calc(100dvh - 16px - env(safe-area-inset-bottom));min-height:290px;display:grid;grid-template-rows:auto auto auto minmax(0,1fr);gap:6px}
+.game-header{display:flex;align-items:center;gap:12px;font-size:.8rem}
+.game-header .brand{margin-right:auto}
+.game-header button{padding:4px 10px}
+.game-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}
+.game-tabs button{padding:7px 8px;border-radius:10px;font-size:.95rem;background:#1b2a41}
+.game-tabs button[aria-selected=true]{background:var(--violet);border-color:#c3b6ff;box-shadow:inset 0 -3px 0 #4c35bb}
+.turn-dot{color:var(--teal);margin-left:7px}
+.activity-strip{display:flex;align-items:center;gap:12px;background:#233750;border-left:4px solid #71839b;border-radius:8px;padding:5px 10px;font-size:.85rem;min-width:0}
+.activity-strip strong{flex-shrink:0;max-width:65%}
+.activity-strip>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#cbd6e5}
+.activity-strip .small{margin-left:auto;white-space:nowrap;padding:3px 10px}
+.activity-strip.my-turn{border-color:var(--teal);background:#14483e}
+.game-panel{min-height:0;min-width:0;overflow:auto}
+.sheet-panel{display:grid;grid-template-rows:auto minmax(0,1fr);gap:5px;overflow:hidden;background:var(--board);border-radius:16px;padding:8px;color:var(--ink)}
+.sheet-tools{display:flex;align-items:center;gap:12px;font-size:.85rem}
+.sheet-tools .toggle{margin-left:auto}
+.sheet-tools button{padding:4px 14px}
+.sheet-panel .rack{overflow:visible;display:grid;grid-template-columns:12px repeat(var(--hand),minmax(0,1fr) 12px);gap:4px;padding:4px 0}
+.sheet-panel .rack-slot{position:relative;display:grid;grid-template-columns:minmax(0,1fr) calc(24px * var(--symbol-cols));max-width:none;min-width:0;gap:2px;background:#fff;border-radius:10px;padding:3px;box-shadow:inset 0 0 0 3px var(--rack-color)}
+.sheet-panel .rack-slot>small{position:absolute;left:8px;top:3px;font-size:10px;color:#526078}
+.sheet-panel .rack-slot>.tile{height:50px;width:100%;border:0;border-radius:7px;background:white}
+.sheet-panel .rack-slot>.tile svg{max-width:54px}
+.sheet-panel .symbols{grid-column:2;grid-row:1;display:grid;grid-template-columns:repeat(var(--symbol-cols),24px);align-content:center;justify-content:center;gap:1px}
+.sheet-panel .symbol-toggle{width:24px;height:16px;padding:1px;border:0;border-radius:3px;background:#1b2a41}
+.sheet-panel .badges{position:absolute;bottom:1px;left:2px;max-width:75%;max-height:18px;overflow:auto;z-index:1}
+.sheet-panel .gap{min-width:0;margin:3px 0;padding:0;min-height:0;max-height:56px;overflow:auto;border:1px dashed #97a5bc;border-radius:5px}
+.sheet-panel .gap .tile.mini{width:12px;height:20px;flex-shrink:0;border:0;border-radius:3px}
+.full-board{display:grid;grid-template-rows:repeat(var(--rows),minmax(0,1fr));gap:4px;min-height:0}
+.full-board .board-row{display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));gap:4px;min-width:0;margin:0;min-height:0}
+.full-board .tile{width:100%;height:100%;min-width:0;min-height:0;border:0;border-radius:7px}
+.full-board .tile svg{width:100%;height:100%;overflow:hidden}
+.full-board .tile svg text{font-size:36px}
+.full-board .tile.crossed{opacity:1;background:#9ba6b8}
+.full-board .tile.crossed svg{opacity:.55}
+.full-board .tile.crossed:after{display:none}
+.table-panel,.players-panel{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;align-content:start}
+.table-panel .pile{border:3px solid white;background:var(--tile);color:var(--ink);border-radius:12px;padding:12px 18px}
+.game-shell .tile{border-radius:10px}
+.table-panel .tile{width:66px;height:66px}
+.picker-symbols .symbol-toggle{width:38px;height:36px}
+.app-link{display:block;text-align:center;padding:11px;border:1px solid var(--teal);border-radius:12px;color:var(--teal);text-decoration:none;font-weight:700}
+@media (max-height:450px) and (orientation:landscape){
+  .game-shell{gap:3px}
+  .game-header{font-size:.7rem}
+  .game-header .brand{font-size:.65rem}
+  .game-tabs button{padding:4px;font-size:.82rem}
+  .activity-strip{font-size:.72rem;padding:3px 7px}
+  .sheet-panel{padding:5px;gap:3px}
+  .sheet-tools{font-size:.72rem}
+  .sheet-tools .toggle input{height:15px;width:15px}
+  .sheet-tools button{padding:2px 9px;font-size:.75rem}
+  .sheet-panel .rack-slot>.tile{height:42px}
+  .sheet-panel .symbol-toggle{height:13px;width:22px}
+  .sheet-panel .gap{max-height:48px}
+  .full-board,.full-board .board-row{gap:3px}
+}
+@media (orientation:portrait){
+  .game-shell{height:calc(100dvh - 16px);min-height:420px}
+  .activity-strip{flex-wrap:wrap;gap:3px}
+  .activity-strip strong{max-width:100%}
+  .table-panel,.players-panel{grid-template-columns:1fr}
+  .game-tabs button{font-size:.78rem}
+}
+
 </style>
 </head>
 <body>
@@ -646,6 +715,7 @@ let roomCode = (params.get("room") || "").toUpperCase().slice(0, 5);
 let playerName = "", token = "", currentGameId = "", sequence = 0, pending = null;
 let socket = null, reconnectTimer = null, handshakeTimer = null, retryDelay = 1000;
 let active = false, ready = false, synchronized = false, lastHostReply = 0;
+let gameTab = "sheet";
 let view = null, lobby = null, screen = "entry", autoCross = true, opponentsOpen = false;
 let notes = [], crossedByHand = new Set(), excludedSymbols = [];
 let dialogState = null, declarationQueue = [], seenDeclarations = new Set(), finalShown = false;
@@ -888,6 +958,7 @@ function receiveHost(payload) {
   const changed = currentGameId !== payload.gameId;
   const firstView = !view;
   if (changed) {
+    gameTab = "sheet";
     currentGameId = payload.gameId; sequence = payload.ack; pending = null;
     notes = []; crossedByHand.clear(); excludedSymbols = [];
     history = []; historyKeys.clear(); seenDeclarations.clear();
@@ -1016,7 +1087,7 @@ function rack(player, own = false) {
     html += `<div class="gap" aria-label="Spazio ${position}">${sorted.map(clue => tile(clue.tile, { mini: true })).join("")}</div>`;
     if (position === view.length) break;
     const number = own && !player.hand ? notes[position] : player.hand?.[position];
-    html += `<div class="rack-slot"><small>${position + 1}</small>${tile(number, { color: player.handColors[position], action: own && !player.eliminated ? "pick" : null, value: position, label: `Casella ${position + 1}${number ? `, numero ${number}` : ", scegli un numero"}` })}`;
+    html += `<div class="rack-slot" style="--rack-color:${TILE_COLORS[player.handColors[position]]}"><small>${position + 1}</small>${tile(number, { color: player.handColors[position], action: own && !player.eliminated ? "pick" : null, value: position, label: `Casella ${position + 1}${number ? `, numero ${number}` : ", scegli un numero"}` })}`;
     html += `<div class="badges">${player.clues.filter(clue => clue.type === "C" && clue.position === position).map(clue => `<span class="badge ${clue.same ? "" : "no"}" title="${escapeHtml(clueText(clue))}">${clue.tile}${clue.same ? "=" : "≠"}</span>`).join("")}</div>`;
     if (own && !player.eliminated) html += `<div class="symbols">${Array.from({ length: view.symbols }, (_, symbol) => `<button class="symbol-toggle ${excludedSymbols[position].has(symbol) ? "excluded" : ""}" data-act="symbol" data-pos="${position}" data-value="${symbol}" aria-label="Escludi ${SYMBOL_NAMES[symbol]} dalla casella ${position + 1}" aria-pressed="${excludedSymbols[position].has(symbol)}">${symbolSvg(symbol)}</button>`).join("")}</div>`;
     html += "</div>";
@@ -1026,16 +1097,25 @@ function rack(player, own = false) {
 function ranking() {
   return `<div class="ranking">${view.players.map((player, seat) => ({ player, seat })).sort((a, b) => a.player.rank - b.player.rank || a.seat - b.seat).map(({ player, seat }) => `<div class="ranking-row"><span class="rank">${player.rank}°</span><div><strong>${escapeHtml(player.name)}${seat === view.viewer ? " · tu" : ""}</strong><div class="muted">${STATUS_NAMES[player.status]} · ${player.turnsUsed ? `T${player.turnsUsed}` : "—"}</div></div><span class="points">${player.points}<br><small>punti</small></span></div>`).join("")}</div>`;
 }
+function appInviteLink() {
+  if (!/Android/i.test(window.navigator?.userAgent || "")) return "";
+  const code = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}$/.test(roomCode) ? roomCode : "";
+  if (!code) return "";
+  const fallback = "https://matti111.github.io/SequenzaEsatta-web/?room=" + code;
+  const intent = "intent://matti111.github.io/SequenzaEsatta-web/?room=" + code + "#Intent;scheme=https;package=com.roncadeveloper.sequenzaesatta;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
+  return '<a class="app-link" href="' + intent + '">Hai già l’app? Apri nell’app</a>';
+}
 function renderEntry() {
-  return `<section class="entry"><header><div class="dots" aria-hidden="true">${TILE_COLORS.slice(0, 5).map(color => `<i style="background:${color}"></i>`).join("")}</div><p class="brand">Sequenza Esatta</p><h1>Trova la tua<br>sequenza.</h1><p class="muted">Inserisci il codice mostrato dall’host per giocare.</p></header><form id="join-form" class="panel stack"><label>Il tuo nome<input name="name" maxlength="16" autocomplete="nickname" value="${escapeHtml(playerName)}" placeholder="Giocatore"></label><label>Codice stanza<input name="room" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${escapeHtml(roomCode)}" placeholder="K7M9P" required></label><button class="primary wide" type="submit">ENTRA</button></form></section>`;
+  return `<section class="entry"><header><div class="dots" aria-hidden="true">${TILE_COLORS.slice(0, 5).map(color => `<i style="background:${color}"></i>`).join("")}</div><p class="brand">Sequenza Esatta</p><h1>Trova la tua<br>sequenza.</h1><p class="muted">Inserisci il codice mostrato dall’host per giocare.</p></header><form id="join-form" class="panel stack"><label>Il tuo nome<input name="name" maxlength="16" autocomplete="nickname" value="${escapeHtml(playerName)}" placeholder="Giocatore"></label><label>Codice stanza<input name="room" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${escapeHtml(roomCode)}" placeholder="K7M9P" required></label><button class="primary wide" type="submit">ENTRA NEL BROWSER</button>${appInviteLink()}</form></section>`;
 }
 function renderLobby() {
   return `<section class="entry stack"><p class="brand">Sequenza Esatta</p><div class="row spread"><h1>Stanza ${escapeHtml(roomCode)}</h1><button class="small ghost" data-act="leave">Esci</button></div><div class="panel stack"><h2>Giocatori collegati</h2><ul class="players">${lobby.names.map((name, index) => `<li class="player ${index === lobby.seat ? "me" : ""}"><span class="avatar" style="background:${PLAYER_COLORS[index % PLAYER_COLORS.length]}">${escapeHtml(name.slice(0, 1).toUpperCase())}</span><span class="player-name">${escapeHtml(name)}</span>${index === lobby.seat ? '<span class="chip">Tu</span>' : ""}${index === 0 ? '<span class="chip">Host</span>' : ""}</li>`).join("")}</ul><p class="muted">In attesa che l’host avvii la partita…</p></div></section>`;
 }
 function renderGame() {
   const ownTurn = isMyTurn(), usable = canAct(), visible = visibleNumbers();
-  const disconnected = view.players.map((player, seat) => ({ player, seat })).filter(({ player, seat }) => seat !== view.viewer && !player.connected && !player.eliminated);
-  const phaseMessage = ["Scegli una pila da cui scoprire una tessera.", "Scegli una tessera scoperta per chiedere un indizio.", "Le tessere sono esaurite. Dichiara la sequenza oppure rinuncia.", "Hai l’ultima dichiarazione. Puoi dichiarare oppure rinunciare.", "Partita conclusa."][view.phase];
+  const actor = escapeHtml(view.players[view.currentPlayer]?.name || "Un giocatore");
+  const phaseMessage = ["Scegli una pila da cui pescare.", "Scegli una tessera scoperta per chiedere un indizio.", "Dichiara la sequenza oppure rinuncia.", "Ultima dichiarazione: puoi dichiarare oppure rinunciare.", "Partita conclusa."][view.phase];
+  const turnText = view.phase === 4 ? "Partita conclusa" : ownTurn ? `È il tuo turno · ${phaseMessage}` : `${actor} ${view.phase === 0 ? "sta scegliendo una pila" : view.phase === 1 ? "sta scegliendo un indizio" : "sta decidendo la dichiarazione"}`;
   let board = "";
   for (let color = 0; color < view.colors; color++) {
     board += '<div class="board-row">';
@@ -1044,15 +1124,27 @@ function renderGame() {
     }
     board += "</div>";
   }
-  return `<header class="topbar"><div class="row spread"><span class="brand">Stanza ${escapeHtml(roomCode)}</span><div class="row"><span class="chip">T${view.round} - G${view.turnPosition}/${view.activePlayers}</span><button class="small ghost" data-act="leave">Esci</button></div></div><div class="row spread"><span class="turn ${ownTurn ? "mine" : ""}">${view.phase === 4 ? "Partita conclusa" : ownTurn ? "▶ Il tuo turno" : `Turno di ${escapeHtml(view.players[view.currentPlayer]?.name || "—")}`}</span><div class="row"><label class="toggle"><input id="auto-cross" type="checkbox" ${autoCross ? "checked" : ""}>Auto-barra</label><button class="small" data-act="opponents" aria-expanded="${opponentsOpen}">Avversari / Storico</button></div></div></header>
-  ${pending ? '<p class="status" role="status">Conferma della mossa in attesa…</p>' : ""}
-  ${disconnected.map(({ player, seat }) => `<div class="notice row spread"><span>${escapeHtml(player.name)} è scollegato.</span>${player.kickable ? `<button class="small danger" data-act="kick" data-value="${seat}" ${usable ? "" : "disabled"}>Elimina ${escapeHtml(player.name)} (${player.kickVotes}/${player.kickVotesNeeded})</button>` : '<span>Attendo il rientro…</span>'}</div>`).join("")}
-  <div class="layout"><div class="play-column"><section class="panel stack"><h2>${me().eliminated ? STATUS_NAMES[me().status] : "Il tavolo"}</h2><p class="muted">${phaseMessage}</p>${view.phase === 0 ? `<div class="piles">${view.supplyCounts.map((count, color) => `<button class="pile" style="--tile:${TILE_COLORS[color]}" data-act="reveal" data-value="${color}" aria-label="Pesca dalla pila ${color + 1}, ${count} tessere" ${usable && ownTurn && count > 0 ? "" : "disabled"}><strong>${count}</strong><small>Pila ${color + 1}</small></button>`).join("")}</div>` : ""}<div class="tiles">${view.pool.map(number => tile(number, { action: "clue", disabled: !(usable && ownTurn && view.phase === 1) })).join("") || '<p class="empty">Nessuna tessera scoperta.</p>'}</div>${[2, 3].includes(view.phase) && ownTurn ? `<button data-act="giveup" class="danger" ${usable ? "" : "disabled"}>RINUNCIA</button>` : ""}</section>
-  <section class="panel stack"><h2>La mia sequenza</h2>${rack(me(), true)}${!me().eliminated ? `<p class="muted">Tocca una casella per annotare un numero. Tocca un simbolo per escluderlo.</p><button class="primary wide" data-act="declare" ${canDeclare() ? "" : "disabled"}>DICHIARA COMBINAZIONE</button>` : '<p class="muted">Puoi seguire la partita e la classifica.</p>'}</section>
-  ${opponentsOpen ? `<section class="panel stack"><h2>Avversari</h2>${view.players.map((player, seat) => seat === view.viewer ? "" : `<article class="opponent"><div class="row"><span class="avatar" style="background:${PLAYER_COLORS[seat % PLAYER_COLORS.length]}">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><strong>${escapeHtml(player.name)}</strong><small>${STATUS_NAMES[player.status]}</small></div>${rack(player)}</article>`).join("")}<h2>Storico e indizi</h2><ol class="history" data-scroll="history">${history.slice().reverse().map(text => `<li>${escapeHtml(text)}</li>`).join("") || "<li>Nessun indizio ricevuto.</li>"}</ol></section>` : ""}
-  ${view.phase === 4 || view.players.some(player => player.eliminated) ? `<section class="panel stack"><h2>${view.phase === 4 ? "Classifica finale" : "Classifica provvisoria"}</h2>${ranking()}${view.phase === 4 ? '<button data-act="final">Apri classifica finale</button>' : ""}</section>` : ""}</div>
-  <section class="panel board-panel stack"><div class="row spread"><h2>Tabellone</h2><span class="muted">${view.colors * view.symbols * view.cycles} numeri</span></div><p class="muted">Tocca per barrare o ripristinare un numero. Scorri le righe per vedere tutte le tessere.</p><div class="board-scroll" data-scroll="board">${board}</div></section></div>`;
+  const tabs = [["sheet", "La mia scheda"], ["table", "Tavolo"], ["players", "Avversari / storico"]];
+  const disconnected = view.players.map((player, seat) => ({ player, seat })).filter(({ player, seat }) => seat !== view.viewer && !player.connected && !player.eliminated);
+  return `<div class="game-shell" style="--rows:${view.colors};--cols:${view.symbols * view.cycles};--hand:${view.length};--symbol-cols:${view.symbols > 3 ? 2 : 1}">
+    <header class="game-header"><span class="brand">Stanza ${escapeHtml(roomCode)}</span><span class="chip">T${view.round} · G${view.turnPosition}/${view.activePlayers}</span><button class="small ghost" data-act="leave">Esci</button></header>
+    <nav class="game-tabs" role="tablist" aria-label="Viste della partita">${tabs.map(([id, label]) => `<button role="tab" id="tab-${id}" aria-selected="${gameTab === id}" aria-controls="panel-${id}" data-act="game-tab" data-tab="${id}">${label}${id === "table" && ownTurn && view.phase !== 4 ? '<span class="turn-dot" aria-label="È il tuo turno">●</span>' : ""}</button>`).join("")}</nav>
+    <div class="activity-strip ${ownTurn ? "my-turn" : ""}" role="status" aria-live="polite" aria-atomic="true"><strong>${turnText}</strong><span>${pending ? "Conferma della mossa in attesa…" : escapeHtml(history.at(-1) || "La partita è iniziata.")}</span>${ownTurn && gameTab !== "table" && view.phase !== 4 ? '<button class="small" data-act="game-tab" data-tab="table">Gioca il turno</button>' : ""}</div>
+    <section class="game-panel sheet-panel" role="tabpanel" id="panel-sheet" aria-labelledby="tab-sheet" ${gameTab === "sheet" ? "" : "hidden"}>
+      <div class="personal-sheet"><div class="sheet-tools"><strong>La mia sequenza</strong><label class="toggle"><input id="auto-cross" type="checkbox" ${autoCross ? "checked" : ""}>Auto-barra</label>${!me().eliminated ? `<button class="small primary" data-act="declare" ${canDeclare() ? "" : "disabled"}>Dichiara</button>` : `<span>${STATUS_NAMES[me().status]}</span>`}</div>${rack(me(), true)}</div>
+      <div class="full-board" aria-label="Tabellone completo: tocca un numero per barrarlo">${board}</div>
+    </section>
+    <section class="game-panel table-panel" role="tabpanel" id="panel-table" aria-labelledby="tab-table" ${gameTab === "table" ? "" : "hidden"}>
+      <div class="panel stack"><h2>Pile da cui pescare</h2><p>${phaseMessage}</p><div class="piles">${view.supplyCounts.map((count, color) => `<button class="pile" style="--tile:${TILE_COLORS[color]}" data-act="reveal" data-value="${color}" aria-label="Pesca dalla pila ${color + 1}, ${count} tessere" ${usable && ownTurn && view.phase === 0 && count > 0 ? "" : "disabled"}><strong>${count}</strong><small>Pila ${color + 1}</small></button>`).join("")}</div></div>
+      <div class="panel stack"><h2>Tessere rivelate</h2><div class="tiles">${view.pool.map(number => tile(number, { action: "clue", disabled: !(usable && ownTurn && view.phase === 1) })).join("") || '<p>Nessuna tessera scoperta.</p>'}</div>${[2, 3].includes(view.phase) && ownTurn ? `<button data-act="giveup" class="danger" ${usable ? "" : "disabled"}>Rinuncia</button>` : ""}<button data-act="game-tab" data-tab="sheet">Apri la mia scheda</button></div>
+    </section>
+    <section class="game-panel players-panel" role="tabpanel" id="panel-players" aria-labelledby="tab-players" ${gameTab === "players" ? "" : "hidden"}>
+      <div class="panel stack"><h2>Avversari</h2>${disconnected.map(({ player, seat }) => `<div class="notice"><span>${escapeHtml(player.name)} è scollegato.</span>${player.kickable ? `<button class="small danger" data-act="kick" data-value="${seat}" ${usable ? "" : "disabled"}>Elimina (${player.kickVotes}/${player.kickVotesNeeded})</button>` : '<span> Attendo il rientro…</span>'}</div>`).join("")}${view.players.map((player, seat) => seat === view.viewer ? "" : `<article class="opponent"><div class="row"><span class="avatar" style="background:${PLAYER_COLORS[seat % PLAYER_COLORS.length]}">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><strong>${escapeHtml(player.name)}</strong><small>${STATUS_NAMES[player.status]}</small></div>${rack(player)}</article>`).join("")}</div>
+      <div class="panel stack"><h2>Storico e indizi</h2><ol class="history" data-scroll="history">${history.slice().reverse().map(text => `<li>${escapeHtml(text)}</li>`).join("") || "<li>Nessun indizio ricevuto.</li>"}</ol>${view.phase === 4 || view.players.some(player => player.eliminated) ? `<h2>Classifica</h2>${ranking()}${view.phase === 4 ? '<button data-act="final">Apri classifica finale</button>' : ""}` : ""}</div>
+    </section>
+  </div>`;
 }
+
 function render() {
   const scrollPositions = new Map([...app.querySelectorAll("[data-scroll]")].map(element => [element.dataset.scroll, { left: element.scrollLeft, top: element.scrollTop }]));
   const focused = document.activeElement;
@@ -1067,7 +1159,7 @@ function render() {
   }
   renderDialog();
   if (action && !modal.open) {
-    [...app.querySelectorAll("[data-act]")].find(element => element.dataset.act === action && element.dataset.value === value && element.dataset.pos === position)?.focus({ preventScroll: true });
+    [...app.querySelectorAll("[data-act]")].find(element => element.dataset.act === action && element.dataset.value === value && element.dataset.pos === position && element.dataset.tab === focused?.dataset?.tab)?.focus({ preventScroll: true });
   }
 }
 function nextOverlay() {
@@ -1088,7 +1180,7 @@ function renderDialog() {
         if (!isCrossed(number, visible) && !excludedSymbols[position].has(symbolOf(number))) candidates.push(number);
       }
       title = `Casella ${position + 1}`;
-      body = `<p class="muted">Annota il numero che hai dedotto.</p><div class="picker">${candidates.map(number => tile(number, { action: "note" })).join("") || '<p class="empty">Nessun candidato. Controlla le barrature e i simboli esclusi.</p>'}</div><button data-act="clear-note">Cancella appunto</button>`;
+      body = `<p class="muted">Annota il numero che hai dedotto. Tocca un simbolo per escluderlo o ripristinarlo.</p><div class="symbols picker-symbols">${Array.from({ length: view.symbols }, (_, symbol) => `<button class="symbol-toggle ${excludedSymbols[position].has(symbol) ? "excluded" : ""}" data-act="symbol" data-pos="${position}" data-value="${symbol}" aria-label="Escludi ${SYMBOL_NAMES[symbol]} dalla casella ${position + 1}" aria-pressed="${excludedSymbols[position].has(symbol)}">${symbolSvg(symbol)}</button>`).join("")}</div><div class="picker">${candidates.map(number => tile(number, { action: "note" })).join("") || '<p class="empty">Nessun candidato. Controlla le barrature e i simboli esclusi.</p>'}</div><button data-act="clear-note">Cancella appunto</button>`;
       break;
     }
     case "clue":
@@ -1122,6 +1214,7 @@ function handleAction(event) {
   if (!button || button.disabled) return;
   const value = Number(button.dataset.value);
   switch (button.dataset.act) {
+    case "game-tab": if (["sheet", "table", "players"].includes(button.dataset.tab)) gameTab = button.dataset.tab; break;
     case "leave": leave(); return;
     case "close-dialog": closeDialog(); return;
     case "opponents": opponentsOpen = !opponentsOpen; break;
@@ -1152,6 +1245,16 @@ function handleAction(event) {
   render();
 }
 app.addEventListener("click", handleAction);
+app.addEventListener("keydown", event => {
+  if (event.target.getAttribute?.("role") !== "tab") return;
+  const keys = ["ArrowLeft", "ArrowRight", "Home", "End"];
+  if (!keys.includes(event.key)) return;
+  event.preventDefault();
+  const tabs = ["sheet", "table", "players"], index = tabs.indexOf(gameTab);
+  gameTab = event.key === "Home" ? tabs[0] : event.key === "End" ? tabs[2] : tabs[(index + (event.key === "ArrowRight" ? 1 : 2)) % 3];
+  render();
+  document.getElementById("tab-" + gameTab)?.focus();
+});
 modal.addEventListener("click", handleAction);
 modal.addEventListener("cancel", event => { event.preventDefault(); closeDialog(); });
 app.addEventListener("submit", event => {
