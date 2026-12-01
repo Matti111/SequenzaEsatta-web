@@ -608,6 +608,12 @@ dialog::backdrop{
 .g-pile i{display:block;width:100%;aspect-ratio:1.4/1;border-radius:clamp(8px,.8vw,12px);border:clamp(2px,.2vw,3px) solid #fff;background:var(--tile)}
 .g-pile:not(:disabled):hover i{transform:translateY(-2px);box-shadow:0 4px 0 #0008}
 .g-pile:disabled{opacity:1;cursor:default}
+.g-pile.glow i{border-color:#FFE45C;animation:pile-glow 1.4s ease-in-out infinite}
+@keyframes pile-glow{0%,100%{box-shadow:0 0 0 0 #FFE45C00}50%{box-shadow:0 0 0 4px #FFE45Ca6}}
+.g-guide{font-size:clamp(11px,1vw,16px);font-weight:800;color:#FFE45C;line-height:1.1}
+.g-section.dim{opacity:.45;pointer-events:none}
+.g-rev .g-cell.glow{box-shadow:0 0 0 3px #FFE45C66}
+.g-rev .g-cell.glow:hover{box-shadow:0 0 0 3px #FFE45Ccc}
 .g-pile:disabled i{opacity:.55}
 .g-pile.empty i{background:transparent;border-style:dashed;border-color:var(--tile)}
 .g-sep{height:2px;background:#2C3A5A;border:0;margin:0}
@@ -639,7 +645,27 @@ dialog::backdrop{
 .g-foot{display:flex;align-items:center;gap:6px;border:2px solid #2C3A5A;border-radius:clamp(8px,1vw,14px);padding:2px clamp(8px,1vw,16px);font-size:clamp(11px,1.25vw,20px);font-weight:800}
 .g-foot span{flex:1;white-space:nowrap}
 .g-foot button{background:none;border:0;padding:2px 4px;font-weight:800;font-size:inherit}
-.g-foot .hist{color:#1DD8C5}.g-foot .exit{color:#FF8C69}
+.g-foot .hist{color:#1DD8C5}.g-foot .exit{color:#FF8C69}.g-foot .rules{color:#C9B8FF}
+/* --- regole --- */
+.r-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-bottom:12px}
+.r-tabs button{padding:6px 8px;font-size:.85rem;line-height:1.15;background:#1b2a41}
+.r-tabs button[aria-selected=true]{background:var(--violet);border-color:#c3b6ff}
+.r-steps{display:grid;gap:8px}
+.r-step{display:grid;grid-template-columns:30px 1fr auto;gap:10px;align-items:center;background:#F1F3FF;color:#1A2236;border-radius:14px;padding:8px 12px}
+.r-step .n{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(#8B5CF6,#4F3BD1);color:#fff;font-weight:800}
+.r-step strong{display:block;line-height:1.15}
+.r-step p{font-size:.85rem;color:#4A5578;line-height:1.3}
+.r-pic{display:flex;gap:4px;align-items:center}
+.r-pic .g-cell{width:32px;border:2px solid #fff}
+.r-pic .g-cell.off{border-color:#9AA6B8}
+.r-mystery{width:30px;aspect-ratio:1/1.15;border-radius:7px;border:2px solid #fff;background:var(--tile);display:grid;place-items:center;color:#fff;font-weight:800}
+.r-pill{border-radius:999px;padding:2px 10px;color:#fff;font-weight:800;font-size:.8rem;white-space:nowrap}
+.r-example{margin-top:12px;background:#F1F3FF;color:#1A2236;border-radius:14px;padding:10px 12px;display:grid;gap:6px}
+.r-example .row{flex-wrap:nowrap}
+.r-example .row>b{width:80px;flex-shrink:0}
+.r-example .g-cell{width:32px;border:2px solid #fff;flex-shrink:0}
+.r-tips{margin:8px 0 0;padding-left:18px;color:#c8d4e5;font-size:.86rem}
+.entry .rules-link{justify-self:start}
 /* --- scheda --- */
 .g-board{min-width:0;min-height:0;background:#E3E8F1;border-radius:clamp(14px,1.7vw,28px);padding:clamp(6px,1.2vw,22px);container-type:size;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#1A2236}
 .g-board-in{width:min(100cqw,calc((100cqh - 10px) / var(--k)));display:flex;flex-direction:column;gap:clamp(5px,1.2cqw,18px);container-type:inline-size}
@@ -649,6 +675,10 @@ dialog::backdrop{
 .g-gap .g-cell{width:100%;border:1.5px solid #fff}
 .g-gap.many{flex-direction:row;align-content:center}
 .g-gap.many .g-cell{width:calc(50% - 1px)}
+/* Tessera scelta: dove potrebbe finire con Inserisci e quale simbolo si controllerebbe con Confronta. */
+.g-gap.preview{background:#FFE45C59;border-radius:8px}
+.g-gap.empty.preview{border-color:#C9A800}
+.g-sym button.probe{background:radial-gradient(circle closest-side,#FFE45C 0 78%,#C9A800 80% 92%,transparent 95%)}
 .g-slot{position:relative;min-width:0;display:flex;background:#fff;border:clamp(3px,.45cqw,5px) solid var(--slot);border-radius:clamp(8px,1cqw,14px);overflow:hidden}
 .g-note{flex:1;min-width:0;padding:0;border:0;border-radius:0;background:transparent;color:#1A2236;font-size:3.4cqw;font-weight:800;display:grid;place-items:center}
 .g-note:disabled{opacity:1}
@@ -1045,6 +1075,7 @@ function receiveHost(payload) {
     if (changed || firstView) restoreNotes(changed);
     if (me().eliminated && ["picker", "confirm", "giveup"].includes(dialogState?.type)) dialogState = null;
     recordHistory(decoded.event);
+    selectRevealed(decoded.event);
     if (decoded.event?.type === "D") {
       const key = JSON.stringify(decoded.event);
       if (!seenDeclarations.has(key)) {
@@ -1175,13 +1206,48 @@ function appInviteLink() {
 function renderEntry() {
   return `<section class="entry"><header><div class="dots" aria-hidden="true">${TILE_COLORS.slice(0, 5).map(color => `<i style="background:${color}"></i>`).join("")}</div><p class="brand">Sequenza Esatta</p><h1>Trova la tua<br>sequenza.</h1><p class="muted">Inserisci il codice mostrato dall’host per giocare.</p></header><form id="join-form" class="panel stack"><label>Il tuo nome<input name="name" maxlength="16" autocomplete="nickname" value="${escapeHtml(playerName)}" placeholder="Giocatore"></label><label>Codice stanza<input name="room" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${escapeHtml(roomCode)}" placeholder="K7M9P" required></label><button class="primary wide" type="submit">ENTRA NEL BROWSER</button>${appInviteLink()}</form></section>`;
 }
+/** Tessera del tabellone d'esempio delle regole (5 colori, 3 simboli), indipendente dalla partita. */
+function ruleTile(number, off = false) {
+  return `<span class="g-cell${off ? " off" : ""}" style="--tile:${TILE_COLORS[(number - 1) % 5]}">${symbolSvg(Math.floor((number - 1) / 5) % 3, number)}</span>`;
+}
+function ruleMystery(color) { return `<span class="r-mystery" style="--tile:${TILE_COLORS[color]}">?</span>`; }
+function rulePill(text, color) { return `<span class="r-pill" style="background:${color}">${text}</span>`; }
+const RULES = [
+  { title: "Scopo e turno", steps: [
+    ["La tua sequenza è nascosta", "Hai una tessera per colore, in ordine crescente da sinistra a destra. Tu vedi solo i colori: i numeri li vedono gli avversari.", () => [0, 4, 1].map(ruleMystery).join("")],
+    ["Leggi il tabellone", "Ogni riga è un colore. Lungo la riga i simboli si ripetono a rotazione: triangolo, quadrato, cerchio.", () => [1, 6, 11].map(n => ruleTile(n)).join("")],
+    ["Pesca, poi chiedi un indizio", "Nel tuo turno scopri una tessera da una pila, poi scegli una delle tessere rivelate e decidi come usarla.", () => `<span class="r-mystery" style="--tile:${TILE_COLORS[3]}"></span><b>→</b>${ruleTile(29)}`],
+    ["Vince chi la ricostruisce per primo", "Gli avversari fanno lo stesso con la loro sequenza. Tu vedi i loro numeri e gli indizi che ricevono.", () => [5, 9, 12].map(n => ruleTile(n)).join("")],
+  ] },
+  { title: "I due indizi", steps: [
+    ["Inserisci nella sequenza", "La tessera viene messa al suo posto tra le tue: quelle alla sua sinistra sono più basse, quelle alla sua destra più alte.", () => ruleMystery(0) + ruleTile(29) + ruleMystery(1)],
+    ["Confronta il simbolo", "Scegli una tua casella e scopri se ha lo stesso simbolo della tessera. La risposta è solo sì o no.", () => ruleTile(12) + rulePill("✓ Sì", "#2E9E5B")],
+    ["Un indizio per turno", "La tessera usata resta sul tavolo, visibile a tutti. Poi tocca al giocatore successivo.", () => rulePill("Turno 4", "#7B5CFF")],
+    ["Incrocia colore, ordine e simbolo", "Il colore dice la riga, l'ordine restringe l'intervallo, il simbolo lascia pochi numeri possibili.", () => ruleTile(42) + ruleTile(57)],
+  ] },
+  { title: "Appunti e dichiarazione", steps: [
+    ["Barra i numeri esclusi", "Tocca un numero sul tabellone per barrarlo e toccalo di nuovo per ripristinarlo. Ciò che vedi sul tavolo non può essere tuo.", () => ruleTile(7) + ruleTile(12, true)],
+    ["Escludi i simboli", "Accanto a ogni casella ci sono i simboli possibili: tocca quelli che hai escluso per spegnerli.", () => `<span style="opacity:.35;display:flex;gap:4px">${symbolSvg(0)}${symbolSvg(1)}</span>${symbolSvg(2)}`.replaceAll("<svg", '<svg style="width:18px;height:18px"').replaceAll('fill="white"', 'fill="#1A2236"')],
+    ["Scrivi i numeri che deduci", "Tocca una casella bianca e scegli tra i numeri rimasti di quel colore. Puoi cambiarlo quando vuoi.", () => `<span class="r-mystery" style="background:#fff;border:3px solid ${TILE_COLORS[1]};color:#1A2236;width:46px">42</span>`],
+    ["Dichiara la combinazione", "Con tutte le caselle compilate puoi dichiarare, anche fuori dal tuo turno. Tutto giusto: vinci. Una sola casella sbagliata: hai perso.", () => rulePill("✓", "#2E9E5B") + rulePill("✓", "#2E9E5B") + rulePill("✕", "#E5383B")],
+  ] },
+];
+function rulesExample() {
+  return `<div class="r-example"><strong>Esempio · La tua 3ª casella è gialla. Quale numero è?</strong><div class="row"><b>Inserisci</b>${ruleTile(29)}${rulePill("va tra la 2ª e la 3ª", "#5B6583")}</div><div class="row"><b>Confronta</b>${ruleTile(12)}${rulePill("✓ Sì, stesso simbolo", "#2E9E5B")}</div><div class="row"><span>Gialla, più alta di 29, con il cerchio: restano</span>${ruleTile(42)}${ruleTile(57)}</div></div>`;
+}
 function renderLobby() {
-  return `<section class="entry stack"><p class="brand">Sequenza Esatta</p><div class="row spread"><h1>Stanza ${escapeHtml(roomCode)}</h1><button class="small ghost" data-act="leave">Esci</button></div><div class="panel stack"><h2>Giocatori collegati</h2><ul class="players">${lobby.names.map((name, index) => `<li class="player ${index === lobby.seat ? "me" : ""}"><span class="avatar" style="background:${PLAYER_COLORS[index % PLAYER_COLORS.length]}">${escapeHtml(name.slice(0, 1).toUpperCase())}</span><span class="player-name">${escapeHtml(name)}</span>${index === lobby.seat ? '<span class="chip">Tu</span>' : ""}${index === 0 ? '<span class="chip">Host</span>' : ""}</li>`).join("")}</ul><p class="muted">In attesa che l’host avvii la partita…</p></div></section>`;
+  return `<section class="entry stack"><p class="brand">Sequenza Esatta</p><div class="row spread"><h1>Stanza ${escapeHtml(roomCode)}</h1><button class="small ghost" data-act="leave">Esci</button></div><div class="panel stack"><h2>Giocatori collegati</h2><ul class="players">${lobby.names.map((name, index) => `<li class="player ${index === lobby.seat ? "me" : ""}"><span class="avatar" style="background:${PLAYER_COLORS[index % PLAYER_COLORS.length]}">${escapeHtml(name.slice(0, 1).toUpperCase())}</span><span class="player-name">${escapeHtml(name)}</span>${index === lobby.seat ? '<span class="chip">Tu</span>' : ""}${index === 0 ? '<span class="chip">Host</span>' : ""}</li>`).join("")}</ul><p class="muted">In attesa che l’host avvii la partita…</p><button class="rules-link" data-act="rules">? Regole: come si gioca</button></div></section>`;
+}
+/** La tessera appena pescata da me è già scelta: si passa subito a Inserisci o Confronta. */
+function selectRevealed(event) {
+  if (event?.type !== "R" || event.player !== view?.viewer || !isMyTurn() || view.phase !== 1 || !view.pool.includes(event.tile)) return;
+  selectedTile = event.tile;
+  compareMode = false;
 }
 /** Una casella come nell'app: colore pieno e forma bianca con il numero dentro. */
 function cell(number, options = {}) {
   const label = options.label || `Numero ${number}, ${SYMBOL_NAMES[symbolOf(number)]}`;
-  const attrs = `class="g-cell${options.off ? " off" : ""}${options.selected ? " sel" : ""}" style="--tile:${TILE_COLORS[colorOf(number)]}" aria-label="${escapeHtml(label)}"`;
+  const attrs = `class="g-cell${options.off ? " off" : ""}${options.selected ? " sel" : ""}${options.glow ? " glow" : ""}" style="--tile:${TILE_COLORS[colorOf(number)]}" aria-label="${escapeHtml(label)}"`;
   if (options.action) return `<button ${attrs} data-act="${options.action}" data-value="${number}" ${options.disabled ? "disabled" : ""} ${options.pressed !== undefined ? `aria-pressed="${options.pressed}"` : ""}>${symbolSvg(symbolOf(number), number)}</button>`;
   return `<span ${attrs} role="img">${symbolSvg(symbolOf(number), number)}</span>`;
 }
@@ -1199,10 +1265,12 @@ function renderSide(ownTurn, usable) {
   html += `</section><div class="g-scroll" data-scroll="side">`;
 
   if (ownTurn && view.phase === 0) {
-    html += `<section class="g-section"><h2 class="g-label">Pile da cui pescare</h2><div class="g-piles">${view.supplyCounts.map((count, color) => `<button class="g-pile${count ? "" : " empty"}" style="--tile:${TILE_COLORS[color]}" data-act="reveal" data-value="${color}" aria-label="Pesca dalla pila ${color + 1}, ${count} tessere" ${usable && count > 0 ? "" : "disabled"}><i></i>${count}</button>`).join("")}</div></section><hr class="g-sep">`;
+    html += `<section class="g-section"><h2 class="g-label">Pile da cui pescare</h2><p class="g-guide">1. Tocca una pila colorata</p><div class="g-piles">${view.supplyCounts.map((count, color) => `<button class="g-pile${count ? " glow" : " empty"}" style="--tile:${TILE_COLORS[color]}" data-act="reveal" data-value="${color}" aria-label="Pesca dalla pila ${color + 1}, ${count} tessere" ${usable && count > 0 ? "" : "disabled"}><i></i>${count}</button>`).join("")}</div></section><hr class="g-sep">`;
   }
   const clueTime = usable && ownTurn && view.phase === 1;
-  html += `<section class="g-section"><h2 class="g-label">Tessere rivelate (${view.colors} + 1)</h2><div class="g-rev">${view.pool.map(number => cell(number, { action: "clue", disabled: !clueTime, selected: number === selectedTile })).join("")}${view.pool.length <= view.colors ? '<span class="g-add" aria-label="Tessera che verrà pescata">+</span>' : ""}</div></section>`;
+  // Mentre si pesca le tessere rivelate non servono: restano in vista ma attenuate.
+  const drawing = ownTurn && view.phase === 0;
+  html += `<section class="g-section${drawing ? " dim" : ""}"${drawing ? ' aria-disabled="true"' : ""}><h2 class="g-label">Tessere rivelate (${view.colors} + 1)</h2><div class="g-rev">${view.pool.map(number => cell(number, { action: "clue", disabled: !clueTime, selected: number === selectedTile, glow: clueTime && number !== selectedTile })).join("")}${view.pool.length <= view.colors ? '<span class="g-add" aria-label="Tessera che verrà pescata">+</span>' : ""}</div></section>`;
 
   for (const [index, other] of view.players.entries()) {
     if (index === view.viewer || other.connected || other.eliminated) continue;
@@ -1235,17 +1303,20 @@ function renderSide(ownTurn, usable) {
     html += `<button class="g-big declare" data-act="declare" ${canDeclare() ? "" : "disabled"}>DICHIARA COMBINAZIONE</button>`;
   }
   if (ownTurn && [2, 3].includes(view.phase)) html += `<button class="g-big giveup" data-act="giveup" ${usable ? "" : "disabled"}>RINUNCIA</button>`;
-  html += `<div class="g-foot"><span>T${view.round} - G${view.turnPosition}/${view.activePlayers}</span><button class="hist" data-act="history">Storico ›</button><button class="exit" data-act="leave">Esci</button></div>`;
+  html += `<div class="g-foot"><span>T${view.round} - G${view.turnPosition}/${view.activePlayers}</span><button class="hist" data-act="history">Storico ›</button><button class="rules" data-act="rules">? Regole</button><button class="exit" data-act="leave">Esci</button></div>`;
   return `<aside class="g-side" aria-label="Pannello del giocatore">${html}</aside>`;
 }
 /** Scheda a destra: la propria sequenza con gli spazi tra le caselle, poi tutti i numeri. */
 function renderBoard(visible) {
   const mine = me(), locked = mine.eliminated || view.phase === 4;
+  // Tessera scelta al mio turno: spazi e simbolo coinvolti si illuminano.
+  const preview = selectedTile !== null && isMyTurn() && view.phase === 1;
+  const probe = preview ? symbolOf(selectedTile) : -1;
   const total = view.colors * view.symbols * view.cycles;
   let slots = "";
   for (let position = 0; position <= view.length; position++) {
     const sorted = mine.clues.filter(clue => clue.type === "S" && clue.slot === position).map(clue => clue.tile).sort((a, b) => a - b);
-    slots += sorted.length ? `<div class="g-gap${sorted.length > 2 ? " many" : ""}" aria-label="Tessere tra le caselle ${position} e ${position + 1}">${sorted.map(number => cell(number)).join("")}</div>` : '<div class="g-gap empty" aria-hidden="true"></div>';
+    slots += sorted.length ? `<div class="g-gap${sorted.length > 2 ? " many" : ""}${preview ? " preview" : ""}" aria-label="Tessere tra le caselle ${position} e ${position + 1}">${sorted.map(number => cell(number)).join("")}</div>` : `<div class="g-gap empty${preview ? " preview" : ""}" aria-hidden="true"></div>`;
     if (position === view.length) break;
     const color = mine.handColors[position];
     const number = mine.hand ? mine.hand[position] : notes[position];
@@ -1254,7 +1325,7 @@ function renderBoard(visible) {
     for (let n = color + 1; n <= total; n += view.colors) if (!isCrossed(n, visible)) possible.add(symbolOf(n));
     const open = Array.from({ length: view.symbols }, (_, symbol) => symbol).filter(symbol => possible.has(symbol) && !excludedSymbols[position].has(symbol));
     const symbols = view.symbols > 1 ? `<div class="g-sym">${Array.from({ length: view.symbols }, (_, symbol) => {
-      const state = excludedSymbols[position].has(symbol) ? " excluded" : !possible.has(symbol) ? " impossible" : open.length === 1 ? " only" : "";
+      const state = (excludedSymbols[position].has(symbol) ? " excluded" : !possible.has(symbol) ? " impossible" : open.length === 1 ? " only" : "") + (symbol === probe ? " probe" : "");
       return `<button class="${state.trim()}" data-act="symbol" data-pos="${position}" data-value="${symbol}" aria-label="Escludi ${SYMBOL_NAMES[symbol]} dalla casella ${position + 1}" aria-pressed="${excludedSymbols[position].has(symbol)}" ${locked ? "disabled" : ""}>${symbolSvg(symbol)}</button>`;
     }).join("")}</div>` : "";
     const badges = mine.clues.filter(clue => clue.type === "C" && clue.position === position).map(clue => `<span class="${clue.same ? "" : "no"}" style="--b:${TILE_COLORS[colorOf(clue.tile)]}" title="${escapeHtml(clueText(clue))}">${clue.tile}</span>`).join("");
@@ -1330,6 +1401,13 @@ function renderDialog() {
       body = `<div class="results">${event.numbers.map((number, index) => `<div class="result ${event.results[index] ? "ok" : "wrong"}" style="--delay:${index * 100}ms">${tile(number)}<strong>${event.results[index] ? "✓ Corretta" : "✕ Errata"}</strong></div>`).join("")}</div><h3>${view.phase === 4 ? "Classifica finale" : "Classifica provvisoria"}</h3>${ranking()}<div class="dialog-actions"><button class="primary" data-act="close-dialog">CONTINUA</button></div>`;
       break;
     }
+    case "rules": {
+      const pages = RULES;
+      const page = pages[dialogState.page] ? dialogState.page : 0;
+      title = "Come si gioca";
+      body = `<div class="r-tabs" role="tablist">${pages.map((p, index) => `<button role="tab" aria-selected="${index === page}" data-act="rules-page" data-value="${index}">${index + 1}. ${escapeHtml(p.title)}</button>`).join("")}</div><div class="r-steps" role="tabpanel">${pages[page].steps.map((step, index) => `<div class="r-step"><span class="n">${page * 4 + index + 1}</span><div><strong>${escapeHtml(step[0])}</strong><p>${escapeHtml(step[1])}</p></div><div class="r-pic" aria-hidden="true">${step[2]()}</div></div>`).join("")}</div>${rulesExample()}<ul class="r-tips"><li>Le tessere degli avversari e quelle sul tavolo non possono essere tue.</li><li>Tieni premuta una tessera per vederla ingrandita (nell’app).</li><li>Non dichiarare per fretta: hai una sola possibilità.</li></ul><div class="dialog-actions">${page > 0 ? `<button data-act="rules-page" data-value="${page - 1}">‹ Indietro</button>` : ""}${page < pages.length - 1 ? `<button class="primary" data-act="rules-page" data-value="${page + 1}">Avanti ›</button>` : '<button class="primary" data-act="close-dialog">HO CAPITO</button>'}</div>`;
+      break;
+    }
     case "history": {
       title = "Storico";
       body = `<label class="toggle"><input id="auto-cross" type="checkbox" ${autoCross ? "checked" : ""}>Barra da sole le tessere visibili</label>${view.players.map((player, seat) => seat === view.viewer || !player.hand ? "" : `<article class="opponent"><div class="row"><span class="avatar" style="background:${PLAYER_COLORS[seat % PLAYER_COLORS.length]}">${escapeHtml(player.name.slice(0, 1).toUpperCase())}</span><strong>${escapeHtml(player.name)}</strong><small>${STATUS_NAMES[player.status]} · ${player.knownCount} su ${view.length} già scoperte</small></div>${rack(player)}</article>`).join("")}${view.phase === 4 || view.players.some(player => player.eliminated) ? `<h3>${view.phase === 4 ? "Classifica finale" : "Classifica provvisoria"}</h3>${ranking()}` : ""}<h3>Mosse</h3><ol class="history" data-scroll="history">${history.slice().reverse().map(text => `<li>${escapeHtml(text)}</li>`).join("") || "<li>Nessuna mossa finora.</li>"}</ol><div class="dialog-actions"><button class="primary" data-act="close-dialog">CHIUDI</button></div>`;
@@ -1350,6 +1428,8 @@ function handleAction(event) {
   switch (button.dataset.act) {
     case "details": detailsOpen = !detailsOpen; break;
     case "history": dialogState = { type: "history" }; break;
+    case "rules": dialogState = { type: "rules", page: 0 }; break;
+    case "rules-page": if (dialogState?.type === "rules" && RULES[value]) dialogState.page = value; break;
     case "leave": leave(); return;
     case "close-dialog": closeDialog(); return;
     case "reveal": if (canAct() && isMyTurn() && view.phase === 0 && view.supplyCounts[value] > 0) sendMove("R," + value); return;
