@@ -609,14 +609,14 @@ dialog::backdrop{
 
 // Orientation is an enhancement. Rejections must never interrupt the game.
 const landscapeButton = document.getElementById("landscape-button");
-if (typeof screen.orientation?.lock === "function" &&
+if (typeof window.screen?.orientation?.lock === "function" &&
     typeof document.documentElement.requestFullscreen === "function" && document.fullscreenEnabled) {
   landscapeButton.hidden = false;
   landscapeButton.addEventListener("click", async () => {
     landscapeButton.disabled = true;
     try {
       if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
-      await screen.orientation.lock("landscape");
+      await window.screen.orientation.lock("landscape");
     } catch {
       document.getElementById("orientation-help").textContent =
         "Il browser non consente la rotazione automatica. Ruota il telefono e disattiva il blocco rotazione se necessario.";
