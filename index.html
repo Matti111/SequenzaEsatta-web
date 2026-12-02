@@ -1446,7 +1446,10 @@ async function playDraw(event, from) {
     const start = from ? { left: from.left, top: from.top, width: from.width, height: from.height } : { ...center, width: width / 4, height: height / 4 };
     const box = r => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
     Object.assign(card.style, box(start));
+    // Stessi suoni delle tessere distribuite a inizio partita.
+    Sound.play("deal");
     await card.animate([box(start), box(center)], { duration: grow, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).finished;
+    Sound.play("card_flip", 0, 0.95 + Math.random() * 0.1);
     await inner.animate([{ transform: "rotateY(0deg)" }, { transform: "rotateY(180deg)" }], { duration: flip, easing: "ease-in-out", fill: "forwards" }).finished;
     await sleep(hold);
     const end = target()?.getBoundingClientRect() || center;
