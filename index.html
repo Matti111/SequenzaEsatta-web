@@ -606,11 +606,18 @@ dialog::backdrop{
 .g-section{display:flex;flex-direction:column;gap:clamp(5px,.6vw,10px)}
 .g-piles{display:grid;grid-template-columns:repeat(var(--colors),minmax(0,1fr));gap:clamp(5px,.6vw,10px)}
 .g-pile{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;border:0;background:none;font-size:clamp(13px,1.35vw,22px);font-weight:800;line-height:1;color:#fff}
-.g-pile i{display:block;width:100%;aspect-ratio:1.4/1;border-radius:clamp(8px,.8vw,12px);border:clamp(2px,.2vw,3px) solid #fff;background:var(--tile)}
-.g-pile:not(:disabled):hover i{transform:translateY(-2px);box-shadow:0 4px 0 #0008}
+.g-pile i{display:block;width:100%;aspect-ratio:1.4/1;margin-bottom:8px;border-radius:clamp(8px,.8vw,12px);border:clamp(2px,.2vw,3px) solid #fff;outline:4px solid transparent;background:var(--tile);--d1:color-mix(in srgb,var(--tile),#000 12%);--d2:color-mix(in srgb,var(--tile),#000 24%);--d3:color-mix(in srgb,var(--tile),#000 36%)}
+/* Carte sotto quella in cima: se ne intravedono fino a tre, sempre più scure. */
+.g-pile.u1 i{box-shadow:0 3px 0 var(--d1),0 4.5px 0 #ffffffd9}
+.g-pile.u2 i{box-shadow:0 3px 0 var(--d1),0 4.5px 0 #ffffffd9,0 6px 0 var(--d2),0 7.5px 0 #ffffffd9}
+.g-pile.u3 i{box-shadow:0 3px 0 var(--d1),0 4.5px 0 #ffffffd9,0 6px 0 var(--d2),0 7.5px 0 #ffffffd9,0 9px 0 var(--d3),0 10.5px 0 #ffffffd9}
+.g-pile:not(:disabled):hover i{transform:translateY(-2px)}
+/* Onda di luce che passa sulle pile quando si tocca "Pesca una tessera". */
+.g-pile.wave{animation:pile-wave 440ms linear var(--wd) both}
+@keyframes pile-wave{0%,100%{transform:none;filter:none}50%{transform:translateY(-5px) scale(1.1);filter:brightness(1.35) drop-shadow(0 0 5px #fffc)}}
 .g-pile:disabled{opacity:1;cursor:default}
 .g-pile.glow i{border-color:#FFE45C;animation:pile-glow 1.4s ease-in-out infinite}
-@keyframes pile-glow{0%,100%{box-shadow:0 0 0 0 #FFE45C00}50%{box-shadow:0 0 0 4px #FFE45Ca6}}
+@keyframes pile-glow{0%,100%{outline-color:#FFE45C00}50%{outline-color:#FFE45Ca6}}
 .g-guide{font-size:clamp(11px,1vw,16px);font-weight:800;color:#FFE45C;line-height:1.1}
 .g-section.dim{opacity:.45;pointer-events:none}
 .g-rev .g-cell.glow{outline:2px solid #fff;outline-offset:2px;animation:pick-blink .9s ease-in-out infinite alternate}
@@ -784,9 +791,148 @@ button.g-cell:disabled{opacity:1}
   .g-board-in{width:100%}
 }
 
+/* Splash "Tessere che cadono": scena 800×360 ridimensionata dallo script. */
+#splash{position:fixed;inset:0;z-index:100;overflow:hidden;background:linear-gradient(135deg,#2E1A86,#6A3FE0);transition:opacity .25s;cursor:pointer}
+#splash.out{opacity:0;pointer-events:none}
+.sp-scene{position:absolute;left:50%;top:50%;width:800px;height:360px;transform:translate(-50%,-50%) scale(var(--s,1))}
+.sp-blob{position:absolute;width:190px;height:190px;border-radius:50%;filter:blur(2px);animation:sp-pop .9s cubic-bezier(.34,1.56,.64,1) both}
+.sp-row{position:absolute;left:0;right:0;top:44px;display:flex;justify-content:center;gap:16px;animation:sp-hop .5s ease-in-out 2.2s both}
+.sp-tile{width:72px;height:88px;border-radius:18px;border:4px solid #fff;box-shadow:0 6px 0 #00000040;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#fff;font:800 30px/1 "Baloo 2",system-ui,sans-serif;text-shadow:0 2px 0 #1B244073;animation:sp-drop .7s cubic-bezier(.34,1.56,.64,1) calc(var(--i)*120ms) both}
+.sp-tile svg{width:22px;height:22px;fill:#fff}
+.sp-logo{position:absolute;left:0;right:0;top:160px;text-align:center;font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;line-height:.9;color:#fff;text-shadow:0 6px 0 #1E0F63;white-space:nowrap}
+.sp-logo>div:first-child{font-size:34px;letter-spacing:6px}
+.sp-logo>div:last-child{font-size:84px}
+.sp-logo span{display:inline-block;animation:sp-letter .45s cubic-bezier(.34,1.56,.64,1) calc(950ms + var(--k)*45ms) both}
+.sp-bar{position:absolute;left:250px;width:300px;bottom:30px;height:14px;border-radius:7px;background:#ffffff38;overflow:hidden}
+.sp-bar i{display:block;height:100%;background:linear-gradient(90deg,#FF3EA5,#F2E04A,#17D9C6);transform-origin:left;animation:sp-fill 2.6s ease-in-out .3s both}
+@keyframes sp-pop{from{transform:scale(0)}to{transform:none}}
+@keyframes sp-drop{0%{transform:translateY(-320px) rotate(-25deg);opacity:0}60%{opacity:1}100%{transform:none;opacity:1}}
+@keyframes sp-letter{from{transform:scale(0) rotate(-12deg);opacity:0}to{transform:none;opacity:1}}
+@keyframes sp-fill{from{transform:scaleX(0)}to{transform:none}}
+@keyframes sp-hop{0%,100%{transform:none}30%{transform:translateY(-8px)}60%{transform:translateY(2px)}}
+@media(prefers-reduced-motion:reduce){#splash *{animation:none!important}}
+/* Dichiarazione a slot machine: tessere coperte che girano sopra i numeri dichiarati. */
+#modal.decl{width:min(96vw,640px);overflow-x:hidden}
+.sm{display:flex;flex-direction:column;align-items:center;gap:8px;padding-top:4px}
+.sm-row{display:grid;grid-template-columns:repeat(var(--n),minmax(0,94px));gap:clamp(5px,1.6vw,10px);justify-content:center;width:100%}
+.sm-tile{position:relative;aspect-ratio:94/70;perspective:700px}
+.sm-inner{position:absolute;inset:0;transform-style:preserve-3d}
+.sm-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:14px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;background:var(--tile);box-shadow:0 4px 0 #0000004d}
+.sm-front{transform:rotateY(180deg)}
+.sm-front svg{height:78%;width:auto;transition:filter .3s ease-out}
+.sm-front svg text{font-family:"Baloo 2",system-ui,sans-serif;font-weight:800;fill:#1A2236;font-size:40px;text-anchor:middle;dominant-baseline:central}
+.sm-tile.spin .sm-front svg{filter:blur(4px)}
+.sm-back b{font-size:clamp(22px,5vw,34px);font-weight:800;text-shadow:0 2px 0 #00000040}
+.sm-back::after{content:"";position:absolute;inset:6px;border:2px solid #ffffff80;border-radius:9px}
+.sm-tile.good .sm-face{box-shadow:0 0 0 4px var(--good),0 0 18px #2FB36Bd9}
+.sm-tile.bad .sm-face{box-shadow:0 0 0 4px var(--bad),0 0 18px #E5383Bd9}
+.sm-lbl{margin-top:6px;font-size:12px;font-weight:800;color:#A9B4CC;letter-spacing:.6px;text-transform:uppercase;text-align:center}
+.sm-chip{height:30px;border-radius:999px;background:#2E3D60;border:2px solid #3B4D75;display:flex;align-items:center;justify-content:center;font-size:clamp(14px,2.6vw,17px);font-weight:800;white-space:nowrap;transition:background .25s,border-color .25s}
+.sm-chip.ok{background:var(--good);border-color:#7BE0A6}
+.sm-chip.ko{background:var(--bad);border-color:#FF9C9D}
+.sm-chip.now{animation:sm-beat .5s ease-in-out infinite}
+@keyframes sm-beat{50%{transform:scale(1.12)}}
+.sm-msg{width:min(510px,100%);min-height:58px;margin-top:8px;border-radius:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:6px 12px;text-align:center;visibility:hidden}
+.sm-msg.ok,.sm-msg.ko{visibility:visible}
+.sm-msg.ok{background:#1E4E43;border:2px solid var(--good)}
+.sm-msg.ko{background:#4A1F2A;border:2px solid var(--bad)}
+.sm-msg b{font-size:21px;line-height:1.1}
+.sm-msg span{font-size:13px;color:#D8E0EE;line-height:1.25}
+.sm-rank{width:100%;opacity:0;transition:opacity .45s}
+.sm-rank.on{opacity:1}
+.sm-cont:disabled{opacity:.35}
+.sm-cont.on{animation:sm-pulse 1.4s ease-in-out infinite}
+@keyframes sm-pulse{50%{transform:scale(1.05)}}
+.sm-fx{position:absolute;inset:0;pointer-events:none;overflow:hidden;border-radius:inherit}
+.sm-fx i{position:absolute;border-radius:2px}
+/* Tutorial guidato della prima partita: scena 1288×579 ridimensionata, porting di "Tutorial partita.html". */
+#guide{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;border-radius:0;background:#0C1322;overflow:hidden;font-family:"Baloo 2",system-ui,sans-serif;font-weight:700}
+#guide::backdrop{background:#0C1322}
+#guide .gt-x{position:absolute;left:10px;top:10px;z-index:40;width:40px;height:40px;padding:0;border-radius:50%;border:2px solid #fff;background:#1B2640;color:#fff;font-size:20px;line-height:1}
+.gt-scene{position:absolute;left:50%;top:50%;width:1288px;height:579px;transform:translate(-50%,-50%) scale(var(--s,1));background:#131B2E;border-radius:24px;overflow:hidden;color:#fff;box-shadow:0 0 0 2px #2C3A5A}
+.gt-scene *{box-sizing:border-box}
+.gt-abs{position:absolute}
+.gt-side{left:70px;top:12px;width:335px;height:555px;border-radius:30px;background:#1B2640;border:2px solid #26324F}
+.gt-who{left:13px;top:13px;width:309px;height:73px;border-radius:22px;background:#1F6FDB;display:flex;align-items:center;gap:12px;padding:0 12px 0 14px}
+.gt-av{width:40px;height:40px;border-radius:50%;border:3px solid #fff;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;flex:none}
+.gt-who b{font-size:28px;font-weight:800}
+.gt-turn{margin-left:auto;background:#15519C;border-radius:999px;padding:6px 16px;font-size:17px;font-weight:800;white-space:nowrap}
+.gt-t19{font-size:19px;font-weight:800;white-space:nowrap}
+.gt-pile{width:55px;height:42px;border-radius:10px;border:3px solid #F2E04A;box-shadow:0 3px 0 var(--d),0 4.5px 0 #ffffffd9,0 6px 0 var(--d),0 7.5px 0 #ffffffd9}
+.gt-cnt{width:55px;text-align:center;font-size:20px;font-weight:800}
+.gt-rvph{width:40px;height:50px;border-radius:9px;border:2px dashed #4A5878}
+.gt-rvt{width:40px;height:50px;border-radius:9px;border:2px solid #fff;display:flex;align-items:center;justify-content:center;z-index:6;opacity:0;transition:transform .55s cubic-bezier(.34,1.56,.64,1),opacity .2s,border-color .4s;box-shadow:0 4px 10px #00000059}
+.gt-rvt .gt-back{position:absolute;inset:4px;border:2px solid #ffffff8c;border-radius:5px}
+.gt-rvt .gt-face{display:none}
+.gt-rvt.up .gt-back{display:none}
+.gt-rvt.up .gt-face{display:flex}
+.gt-rvt.half{transform:scaleX(0)!important;transition:transform .18s ease-in}
+.gt-rvt.on{opacity:1}
+.gt-rvt.dim{opacity:.55;border-color:#8A93A8;box-shadow:none;transition:opacity .5s,border-color .5s}
+.gt-phase{left:13px;top:371px;width:309px;height:76px;border-radius:18px;border:3px solid #2F86E8;background:#133E68;display:flex;align-items:center;gap:14px;padding:0 14px}
+.gt-phase .gt-p{background:#3FA2FF;color:#0F2440;border-radius:999px;padding:6px 14px;font-size:18px;font-weight:800;white-space:nowrap}
+.gt-phase .gt-pt{font-size:23px;font-weight:800;line-height:1.05}
+.gt-foot{left:13px;top:510px;width:309px;height:32px;border-radius:12px;border:2px solid #2C3A5A;display:flex;align-items:center;gap:10px;padding:0 12px;font-size:16px;font-weight:800;white-space:nowrap;overflow:hidden}
+.gt-board{left:417px;top:11px;width:860px;height:556px;border-radius:28px;background:#E3E8F1}
+.gt-gap{width:20px;height:60px;border:3px dashed #B4BDCC;border-radius:8px}
+.gt-slot{width:131px;height:84px;border:6px solid;border-radius:16px;background:#fff;display:flex;justify-content:flex-end}
+.gt-col{width:26px;border-left:2px solid #D3DAE5;display:flex;flex-direction:column;justify-content:space-around;align-items:center;padding:4px 0}
+.gt-cell{width:66px;height:85px;border-radius:10px;display:flex;align-items:center;justify-content:center;transition:background-color .35s}
+.gt-sh{display:flex;align-items:center;justify-content:center;background:#fff;color:#1A2236;font-weight:800;line-height:1;transition:background-color .35s,color .35s}
+.gt-sh.sq{width:46px;height:46px;border-radius:7px;font-size:26px}
+.gt-sh.ci{width:52px;height:52px;border-radius:50%;font-size:26px}
+.gt-sh.tr{width:56px;height:48px;clip-path:polygon(50% 0,100% 100%,0 100%);align-items:flex-end;padding-bottom:5px;font-size:18px}
+.gt-cell.off{background:#9AA4B8!important}
+.gt-cell.off .gt-sh{background:#DCE1E9;color:#9AA4B8}
+.gt-cell.hit{animation:gt-hit .45s ease-out;z-index:3}
+.gt-ring{position:absolute;inset:-5px;border-radius:14px;border:5px solid #FFD43B;box-shadow:0 0 16px #FFD43Be6;opacity:0;pointer-events:none}
+.gt-cell.hit .gt-ring{animation:gt-ring .7s ease-out}
+@keyframes gt-hit{40%{transform:scale(1.18)}}
+@keyframes gt-ring{0%{opacity:0;transform:scale(1.3)}30%{opacity:1;transform:none}100%{opacity:0}}
+.gt-slot,.gt-gap{transition:transform .4s cubic-bezier(.34,1.56,.64,1),opacity .3s}
+.gt-q{flex:1;display:flex;align-items:center;justify-content:center;font-size:46px;font-weight:800;color:#B9C1D2;transform:scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.gt-q.in{transform:none}
+.gt-slot.pop{animation:gt-hit .45s ease-out}
+.gt-col svg{transition:transform .3s}
+.gt-col svg.ask{animation:gt-ask 1s ease-in-out infinite}
+@keyframes gt-ask{50%{transform:scale(1.6)}}
+.gt-spot{position:absolute;z-index:20;border-radius:22px;pointer-events:none;box-shadow:0 0 0 3000px #080C18a8,0 0 0 4px #ffffffd9;transition:left .45s ease,top .45s ease,width .45s ease,height .45s ease,opacity .3s}
+.gt-spot.off{opacity:0}
+.gt-coach{position:absolute;z-index:30;width:360px;background:#fff;color:#1A2236;border:4px solid #7B5CFF;border-radius:22px;padding:14px 18px;box-shadow:0 7px 0 #4F37B8,0 20px 40px #00000073;display:flex;flex-direction:column;gap:10px;animation:gt-in .35s cubic-bezier(.34,1.56,.64,1)}
+@keyframes gt-in{from{transform:scale(.85);opacity:0}}
+.gt-step{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:800;letter-spacing:1px;color:#6A4DF0;text-transform:uppercase}
+.gt-step i{font-style:normal;background:#7B5CFF;color:#fff;border-radius:999px;padding:0 10px}
+.gt-coach p{margin:0;font-size:19px;font-weight:700;line-height:1.25}
+.gt-coach p b{color:#5B3FE0}
+.gt-row{display:flex;gap:10px;justify-content:flex-end;align-items:center}
+.gt-hint{margin-right:auto;font-size:14px;font-weight:800;color:#6B7294}
+#guide .gt-cbtn{border:0;border-radius:14px;background:#7B5CFF;color:#fff;font:800 17px/1 "Baloo 2",system-ui,sans-serif;padding:11px 20px;box-shadow:0 4px 0 #4F37B8;white-space:nowrap}
+#guide .gt-cbtn.go{background:#14B87A;box-shadow:0 4px 0 #0C7F53}
+#guide .gt-cbtn.ghost{background:#EEF0F8;color:#4A5275;box-shadow:0 4px 0 #CDD3E3}
+#guide button:focus-visible,#guide [tabindex="0"]:focus-visible{outline:3px solid #F2E04A;outline-offset:2px}
+.gt-tag{position:absolute;z-index:25;background:#fff;color:#1A2236;border-radius:999px;padding:3px 14px;font-size:17px;font-weight:800;white-space:nowrap;box-shadow:0 4px 0 #0000004d;transform:translateX(-50%) scale(0);transition:transform .35s cubic-bezier(.34,1.56,.64,1)}
+.gt-tag.in{transform:translateX(-50%) scale(1)}
+.gt-tag.ok{background:#2FB36B;color:#fff}
+.gt-arrow{position:absolute;z-index:25;height:6px;border-radius:3px;background:#fff;transform-origin:0 50%;transform:scaleX(0);transition:transform .7s ease}
+.gt-arrow.in{transform:scaleX(1)}
+.gt-arrow::after{content:"";position:absolute;right:-6px;top:-8px;border-left:16px solid #fff;border-top:11px solid transparent;border-bottom:11px solid transparent}
+.gt-pile.ask{animation:gt-pile 1s ease-in-out infinite;cursor:pointer;z-index:2}
+@keyframes gt-pile{50%{transform:translateY(-6px);outline:4px solid #fff}}
+.gt-rvt.ask{animation:gt-pile 1s ease-in-out infinite;cursor:pointer;opacity:1!important;border-color:#fff}
+.gt-rvt.sel{opacity:1!important;border-color:#fff;box-shadow:0 0 0 4px #F2E04A}
+.gt-menu{position:absolute;z-index:30;background:#fff;border-radius:16px;border:3px solid #7B5CFF;padding:8px;display:flex;flex-direction:column;gap:6px;box-shadow:0 5px 0 #4F37B8;animation:gt-in .3s cubic-bezier(.34,1.56,.64,1)}
+#guide .gt-mbtn{border:0;border-radius:11px;background:#7B5CFF;color:#fff;font:800 16px/1 "Baloo 2",system-ui,sans-serif;padding:10px 14px;text-align:left;white-space:nowrap}
+#guide .gt-mbtn:disabled{background:#E4E7F0;color:#9AA1B6;cursor:default}
+.gt-cell.flag{cursor:pointer;z-index:2;outline:4px dashed #E5383B;outline-offset:2px;animation:gt-flag 1s ease-in-out infinite}
+@keyframes gt-flag{50%{outline-color:#FFB3B3}}
+.gt-cell.cand{transform:scale(1.14);z-index:4;box-shadow:0 0 0 5px #2FB36B,0 0 22px #2FB36Be6;transition:transform .35s cubic-bezier(.34,1.56,.64,1),box-shadow .3s}
+.gt-fly{position:absolute;z-index:26;transition:transform .7s cubic-bezier(.34,1.3,.64,1)}
+@media(prefers-reduced-motion:reduce){#guide *{transition:none!important}}
+#tutorial .tu-head div{display:flex;gap:8px;align-items:center}
 </style>
 </head>
 <body>
+<div id="splash" aria-hidden="true"><div class="sp-scene"><i class="sp-blob" style="background:#FF3EA5;left:-80px;top:-90px"></i><i class="sp-blob" style="background:#F2E04A;right:-80px;top:-100px"></i><i class="sp-blob" style="background:#17D9C6;left:-90px;bottom:-110px"></i><i class="sp-blob" style="background:#FF8C69;right:-90px;bottom:-100px"></i><div class="sp-row"><div class="sp-tile" style="--i:0;background:#FF8C69">3<svg viewBox="0 0 20 20"><path d="M10 2 19 18H1z"/></svg></div><div class="sp-tile" style="--i:1;background:#17D9C6">9<svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/></svg></div><div class="sp-tile" style="--i:2;background:#7B5CFF">15<svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg></div><div class="sp-tile" style="--i:3;background:#FF3EA5">21<svg viewBox="0 0 20 20"><rect x="3" y="3" width="14" height="14" rx="2"/></svg></div><div class="sp-tile" style="--i:4;background:#F2E04A">32<svg viewBox="0 0 20 20"><path d="M10 2 19 18H1z"/></svg></div></div><div class="sp-logo"><div><span style="--k:0">C</span><span style="--k:1">R</span><span style="--k:2">A</span><span style="--k:3">C</span><span style="--k:4">K</span> <span style="--k:5">T</span><span style="--k:6">H</span><span style="--k:7">E</span></div><div><span style="--k:8;color:#FF3EA5">S</span><span style="--k:9;color:#F2E04A">E</span><span style="--k:10;color:#FF8C69">Q</span><span style="--k:11;color:#17D9C6">U</span><span style="--k:12;color:#B9A6FF">E</span><span style="--k:13;color:#FF3EA5">N</span><span style="--k:14;color:#F2E04A">C</span><span style="--k:15;color:#FF8C69">E</span><span style="--k:16;color:#17D9C6">!</span></div></div><div class="sp-bar"><i></i></div></div></div>
 <aside class="orientation-notice" data-i18n-label="orient_label" aria-label="Phone orientation">
   <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" aria-hidden="true">
     <rect x="11" y="15" width="30" height="20" rx="4"/>
@@ -806,17 +952,18 @@ button.g-cell:disabled{opacity:1}
 </main>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
 <dialog id="tutorial" data-i18n-label="how_to_play" aria-label="How to play"></dialog>
+<dialog id="guide" data-i18n-label="how_to_play" aria-label="How to play"></dialog>
 <noscript>Enable JavaScript to play Crack the Sequence!</noscript>
 <script>
 "use strict";
 
 // ---------- Lingua: automatica (browser) oppure scelta, salvata nel browser ----------
 const I18N = {
-  en: {"intro_reveals":"reveals their sequence","common_your_name":"Your name","common_player":"Player","common_you":"You","common_close":"Close","common_cancel_caps":"CANCEL","common_continue_caps":"CONTINUE","common_close_caps":"CLOSE","settings_language":"Language","settings_language_auto":"Automatic","rules_title_caps":"HOW TO PLAY","footer_exit":"Exit","footer_history":"History ›","footer_rules":"Rules","mp_joining":"Connecting to the room…","mp_waking":"Waking up the game server… (up to a minute)","mp_waiting_host":"Waiting for the host to start the game…","err_room_not_found":"This room doesn't exist or has expired.","err_access_denied":"Access denied.","err_identity_expired":"Your session expired. Join the room again.","err_room_full":"The room is full.","err_relay_full":"The game server is full: try again later.","err_invalid_request":"Invalid request.","err_host_closed":"The host closed the room.","err_host_gone":"The host didn't come back. The room has expired.","err_game_started":"The game has already started.","err_left_lobby":"You left the lobby. You can join again.","err_room_unavailable":"Room not available.","err_move_limit":"Move limit reached.","turn_mine":"▶ Your turn","turn_theirs":"Opponent's turn","panel_their_sequence":"Their sequence","panel_piles":"Piles to draw from","panel_draw_guide":"Draw a tile of any color","panel_revealed":"Revealed tiles ({1} + 1)","panel_you_declared":"You declared: the game goes on","panel_follow_others":"Watch the others until the final ranking.","log_disconnected":"{1} disconnected","away_cannot_vote":"You're out of the race: you can't vote.","choice_question":"What do you want to do?","action_insert":"Insert into sequence","action_compare":"Compare the symbol","slot_short":"#{1}","final_title":"Last declaration","final_you":"You're the last one in: fill in your slots and declare, or give up.","final_other":"{1} is the last one in: they can declare or give up.","other_drawing":"Drawing a tile","other_drawing_detail":"Picks a pile and reveals a tile of that color.","other_choosing":"Picking a tile","other_choosing_detail":"Picks a revealed tile to insert into their sequence or compare its symbol.","you_draw":"Draw a tile","you_draw_detail":"Tap a pile to reveal a tile of that color.","you_choose":"Pick a tile","you_choose_detail":"Pick a revealed tile, then insert it into your sequence or compare its symbol.","declare_only":"Declare your sequence","declare_only_detail":"No tiles left: you can only declare.","phase_n":"Step {1}","declare_caps":"DECLARE SEQUENCE","give_up_caps":"GIVE UP","turn_footer":"R{1} - P{2}/{3}","decl_correct":"✓ Correct","decl_wrong":"✕ Wrong","final_ranking":"Final ranking","history_title":"History","settings_auto_cross":"Cross out visible tiles","history_known":"{1}  ·  {2} of {3} found","history_empty":"No moves yet.","tut1_title":"Goal","tut1_text":"Guess the ascending sequence in your hand: you see the colors, not the numbers.","tut2_title":"Read the board","tut2_text":"Each number has one color. Along a row the symbols rotate: triangle, square, circle.","tut3_title":"Step 1: Draw","tut3_text":"Pick a color to reveal a hidden tile: it's surely not in your hand!","tut4_title":"Step 2/A: Insert","tut4_text":"Pick a revealed tile and see where it fits in ascending order (<).","tut5_title":"Step 2/B: Compare","tut5_text":"Or compare a symbol with one of your slots and see if it's the same (yes or no).","tut6_title":"Deduce","tut6_text":"Numbers already out get crossed out for you: the deductions are up to you.","tut7_title":"Declare","tut7_text":"Declare even when it's not your turn. Careful: get it wrong and you're out!","tut_badge":"Each color appears only once · Ascending order","tut_not_yours":"✕ Not yours!","tut_auto_crossed":"Numbers already out: crossed out for you","tut_win":"You win!","tut_play_caps":"PLAY","orient_label":"Phone orientation","orient_title":"Turn your phone sideways","orient_text":"You’ll see the board and your tiles better, like in the app.","orient_help":"If the screen doesn’t rotate, turn off your phone’s rotation lock.","orient_button":"Go full screen in landscape","orient_failed":"Your browser can’t rotate the screen. Turn your phone and switch off rotation lock if needed.","how_to_play":"How to play","err_save_notes":"Couldn’t save your notes. Check the browser’s free storage.","err_save_session":"Couldn’t update the saved session.","conn_retry":"Connection lost. Reconnecting…","err_relay_url":"Invalid relay address.","err_session_read":"Couldn’t read or save the session. {1}","err_other_tab":"This session was opened in another tab. Carry on there.","err_code_host":"Enter the 5-character room code shown by the host.","err_relay_wss":"The relay needs a wss:// address. For local tests use ?relay=ws://localhost:8080/relay from a local HTTP page.","err_storage_join":"Allow local storage in your browser to join and recover the game.","syncing":"Syncing with the host…","waiting_host":"Waiting for the host…","err_rejected":"Entry refused.","err_move_not_saved":"Move not sent: couldn’t save it in the browser.","sym_0":"triangle","sym_1":"square","sym_2":"circle","sym_3":"hexagon","sym_4":"star","status_0":"Exact sequence","status_1":"Playing","status_2":"Gave up","status_3":"Wrong sequence","status_4":"Removed","tile_label":"Number {1}, {2}","tile_hidden":"Hidden number","clue_slot":"{1} in gap {2} of the sequence","clue_same":"{1} has the same symbol as slot {2}","clue_diff":"{1} has a different symbol from slot {2}","clue_guess_right":"Slot {1}, number {2}: correct","clue_guess_wrong":"Slot {1}, number {2}: wrong","clue_revealed":"Tile {1} revealed","hist_revealed":"{1} revealed {2}","hist_declared_right":"{1} declared {2} · exact sequence","hist_declared_wrong":"{1} declared {2} · wrong sequence","hist_gave_up":"{1} gave up","hist_kicked":"{1} was removed","rack_gap":"Gap {1}","slot_number":"Slot {1}, number {2}","slot_pick":"Slot {1}, pick a number","exclude_symbol":"Rule out {1} for slot {2}","rank_you":" · you","points_word":"points","turn_short":"R{1}","app_link":"Got the app? Open it there","entry_title":"Crack your<br>sequence.","entry_text":"Enter the code shown by the host to play.","room_code":"Room code","join_browser":"JOIN IN BROWSER","slide_label":"Step {1} of {2}","slide_go":"Go to step {1}","slide_prev":"Previous slide","slide_next":"Next slide","room_title":"Room {1}","connected_players":"Connected players","host_chip":"Host","rules_link":"? Rules: how to play","game_over":"Game over","pile_label":"Draw from pile {1}, {2} tiles","tile_to_draw":"Tile to be drawn","kick_button":"Remove ({1}/{2})","reconnecting":"Trying to reconnect…","which_slot":"Which slot?","game_ended":"Game finished","open_history_final":"Open the history for the final ranking.","pending_move":"Waiting for move confirmation…","game_started":"The game has started.","player_panel":"Player panel","gap_label":"Tiles between slots {1} and {2}","board_label":"Number sheet: tap a number to cross it out","connecting_title":"Connecting…","connecting_text":"Waiting for the room and the players.","slot_n":"Slot {1}","picker_note":"Note the number you deduced. Tap a symbol to rule it out or bring it back.","picker_none":"No candidates. Check your crossed-out numbers and ruled-out symbols.","clear_note":"Clear note","declare_title":"Declare sequence","one_try":"You only get one try. One mistake and you’re out.","confirm_declare":"CONFIRM DECLARATION","giveup_title":"Give up the declaration?","giveup_text":"Your game will end as “Gave up”.","declares":"{1} declares","provisional_ranking":"Current ranking","moves":"Moves","back_to_table":"BACK TO THE TABLE","pref_session":"Setting kept for this session only.","storage_off":"Local storage is off. Turn it on to be able to recover the game.","page_title":"Crack the Sequence! · Play"},
-  it: {"intro_reveals":"scopre la sequenza","common_your_name":"Il tuo nome","common_player":"Giocatore","common_you":"Tu","common_close":"Chiudi","common_cancel_caps":"ANNULLA","common_continue_caps":"CONTINUA","common_close_caps":"CHIUDI","settings_language":"Lingua","settings_language_auto":"Automatica","rules_title_caps":"COME SI GIOCA","footer_exit":"Esci","footer_history":"Storico ›","footer_rules":"Regole","mp_joining":"Collegamento alla stanza in corso…","mp_waking":"Risveglio del server di gioco… (fino a un minuto)","mp_waiting_host":"In attesa che l'host faccia partire la partita…","err_room_not_found":"Stanza inesistente o scaduta.","err_access_denied":"Accesso negato.","err_identity_expired":"Identità scaduta. Entra di nuovo nella stanza.","err_room_full":"La stanza è piena.","err_relay_full":"Il server di gioco è pieno: riprova più tardi.","err_invalid_request":"Richiesta non valida.","err_host_closed":"L'host ha chiuso la stanza.","err_host_gone":"L'host non è tornato. Stanza scaduta.","err_game_started":"La partita è già iniziata.","err_left_lobby":"Sei uscito dalla sala d'attesa. Puoi entrare di nuovo.","err_room_unavailable":"Stanza non disponibile.","err_move_limit":"Limite mosse raggiunto.","turn_mine":"▶ Il tuo turno","turn_theirs":"Turno avversario","panel_their_sequence":"La sua sequenza","panel_piles":"Pile da cui pescare","panel_draw_guide":"Pesca una tessera del colore che vuoi","panel_revealed":"Tessere rivelate ({1} + 1)","panel_you_declared":"Hai dichiarato: la partita continua","panel_follow_others":"Segui gli altri giocatori fino alla classifica finale.","log_disconnected":"{1} si è scollegato","away_cannot_vote":"Sei fuori dalla gara: non puoi votare.","choice_question":"Cosa vuoi fare?","action_insert":"Inserisci nella sequenza","action_compare":"Confronta il simbolo","slot_short":"{1}ª","final_title":"Ultima dichiarazione","final_you":"Sei rimasto solo tu in gara: compila le caselle e dichiara, oppure rinuncia.","final_other":"{1} è rimasto solo in gara: può dichiarare o rinunciare.","other_drawing":"Sta pescando una tessera","other_drawing_detail":"Sceglie una pila e scopre una tessera di quel colore.","other_choosing":"Sta scegliendo una tessera","other_choosing_detail":"Sceglie una delle tessere rivelate per inserirla nella sua sequenza o confrontarne il simbolo.","you_draw":"Pesca una tessera","you_draw_detail":"Tocca una pila per scoprire una tessera di quel colore.","you_choose":"Scegli una tessera","you_choose_detail":"Scegli una delle tessere rivelate e chiedi di inserirla nella sequenza o confronta il simbolo.","declare_only":"Dichiara la sequenza","declare_only_detail":"Non ci sono più tessere: puoi solo dichiarare.","phase_n":"Fase {1}","declare_caps":"DICHIARA COMBINAZIONE","give_up_caps":"RINUNCIA","turn_footer":"T{1} - G{2}/{3}","decl_correct":"✓ Corretta","decl_wrong":"✕ Errata","final_ranking":"Classifica finale","history_title":"Storico","settings_auto_cross":"Barra le tessere visibili","history_known":"{1}  ·  {2} su {3} già scoperte","history_empty":"Nessuna mossa finora.","tut1_title":"Obiettivo","tut1_text":"Indovina la sequenza crescente che hai in mano: vedi i colori, non i numeri.","tut2_title":"Leggi il tabellone","tut2_text":"Ogni numero ha un solo colore. Lungo la riga i simboli ruotano: triangolo, quadrato, cerchio.","tut3_title":"Fase 1: Pesca","tut3_text":"Ci sono tante tessere non rivelate: scegli un colore da scoprire, sicuramente non è nella tua mano!","tut4_title":"Fase 2/A: Inserisci","tut4_text":"Scegli una tessera rivelata e vedi dove si inserisce in ordine crescente (<).","tut5_title":"Fase 2/B: Confronta","tut5_text":"Oppure confronta un simbolo con una tua casella e vedi se è lo stesso (sì o no).","tut6_title":"Deduci","tut6_text":"I numeri già usciti si barrano da soli: a te restano le deduzioni.","tut7_title":"Dichiara","tut7_text":"Dichiara anche fuori turno. Attenzione: se sbagli non hai più possibilità!","tut_badge":"Ogni colore compare una sola volta · Ordine crescente","tut_not_yours":"✕ Non tua!","tut_auto_crossed":"Numeri già usciti: barrati da soli","tut_win":"Vinci!","tut_play_caps":"GIOCA","orient_label":"Orientamento del telefono","orient_title":"Ruota il telefono in orizzontale","orient_text":"Vedrai meglio il tabellone e le tue tessere, come nell’app.","orient_help":"Se lo schermo non ruota, disattiva il blocco rotazione del telefono.","orient_button":"Attiva schermo intero e orizzontale","orient_failed":"Il browser non consente la rotazione automatica. Ruota il telefono e disattiva il blocco rotazione se necessario.","how_to_play":"Come si gioca","err_save_notes":"Impossibile salvare gli appunti. Verifica lo spazio disponibile nel browser.","err_save_session":"Impossibile aggiornare la sessione salvata.","conn_retry":"Collegamento interrotto. Riconnessione in corso…","err_relay_url":"Indirizzo del relay non valido.","err_session_read":"Impossibile leggere o salvare la sessione. {1}","err_other_tab":"La sessione è stata aperta in un’altra scheda. Continua da quella scheda.","err_code_host":"Inserisci il codice stanza di 5 caratteri mostrato dall’host.","err_relay_wss":"Il relay deve essere configurato con un indirizzo wss://. Per le prove locali usa ?relay=ws://localhost:8080/relay da una pagina HTTP locale.","err_storage_join":"Consenti il salvataggio locale nel browser per poter entrare e recuperare la partita.","syncing":"Sincronizzazione con l’host…","waiting_host":"In attesa dell’host…","err_rejected":"Ingresso rifiutato.","err_move_not_saved":"Mossa non inviata. Impossibile salvarla nel browser.","sym_0":"triangolo","sym_1":"quadrato","sym_2":"cerchio","sym_3":"esagono","sym_4":"stella","status_0":"Sequenza esatta","status_1":"In gara","status_2":"Ha rinunciato","status_3":"Sequenza errata","status_4":"Escluso","tile_label":"Numero {1}, {2}","tile_hidden":"Numero nascosto","clue_slot":"{1} nello spazio {2} della sequenza","clue_same":"{1} ha lo stesso simbolo della casella {2}","clue_diff":"{1} ha un simbolo diverso dalla casella {2}","clue_guess_right":"Casella {1}, numero {2}: corretto","clue_guess_wrong":"Casella {1}, numero {2}: errato","clue_revealed":"Tessera {1} scoperta","hist_revealed":"{1} ha scoperto {2}","hist_declared_right":"{1} ha dichiarato {2} · sequenza esatta","hist_declared_wrong":"{1} ha dichiarato {2} · sequenza errata","hist_gave_up":"{1} ha rinunciato","hist_kicked":"{1} è stato escluso","rack_gap":"Spazio {1}","slot_number":"Casella {1}, numero {2}","slot_pick":"Casella {1}, scegli un numero","exclude_symbol":"Escludi {1} dalla casella {2}","rank_you":" · tu","points_word":"punti","turn_short":"T{1}","app_link":"Hai già l’app? Apri nell’app","entry_title":"Trova la tua<br>sequenza.","entry_text":"Inserisci il codice mostrato dall’host per giocare.","room_code":"Codice stanza","join_browser":"ENTRA NEL BROWSER","slide_label":"Passo {1} di {2}","slide_go":"Vai al passo {1}","slide_prev":"Slide precedente","slide_next":"Slide successiva","room_title":"Stanza {1}","connected_players":"Giocatori collegati","host_chip":"Host","rules_link":"? Regole: come si gioca","game_over":"Partita finita","pile_label":"Pesca dalla pila {1}, {2} tessere","tile_to_draw":"Tessera che verrà pescata","kick_button":"Elimina ({1}/{2})","reconnecting":"Tentativo di ricollegamento…","which_slot":"Con quale casella?","game_ended":"Partita conclusa","open_history_final":"Apri lo storico per la classifica finale.","pending_move":"Conferma della mossa in attesa…","game_started":"La partita è iniziata.","player_panel":"Pannello del giocatore","gap_label":"Tessere tra le caselle {1} e {2}","board_label":"Scheda dei numeri: tocca un numero per barrarlo","connecting_title":"Collegamento…","connecting_text":"Attendo la stanza e i giocatori.","slot_n":"Casella {1}","picker_note":"Annota il numero che hai dedotto. Tocca un simbolo per escluderlo o ripristinarlo.","picker_none":"Nessun candidato. Controlla le barrature e i simboli esclusi.","clear_note":"Cancella appunto","declare_title":"Dichiara combinazione","one_try":"Hai un solo tentativo. Con un errore esci dalla gara.","confirm_declare":"CONFERMA DICHIARAZIONE","giveup_title":"Rinunciare alla dichiarazione?","giveup_text":"La tua partita terminerà con lo stato “Ha rinunciato”.","declares":"{1} dichiara","provisional_ranking":"Classifica provvisoria","moves":"Mosse","back_to_table":"TORNA AL TAVOLO","pref_session":"Preferenza valida per questa sessione.","storage_off":"Il salvataggio locale è disabilitato. Abilitalo per poter recuperare la partita.","page_title":"Crack the Sequence! · Gioca"},
-  fr: {"intro_reveals":"dévoile sa séquence","common_your_name":"Ton nom","common_player":"Joueur","common_you":"Toi","common_close":"Fermer","common_cancel_caps":"ANNULER","common_continue_caps":"CONTINUER","common_close_caps":"FERMER","settings_language":"Langue","settings_language_auto":"Automatique","rules_title_caps":"COMMENT JOUER","footer_exit":"Quitter","footer_history":"Coups ›","footer_rules":"Règles","mp_joining":"Connexion au salon…","mp_waking":"Réveil du serveur de jeu… (jusqu'à une minute)","mp_waiting_host":"En attente du lancement par l'hôte…","err_room_not_found":"Ce salon n'existe pas ou a expiré.","err_access_denied":"Accès refusé.","err_identity_expired":"Session expirée. Rejoins le salon.","err_room_full":"Le salon est plein.","err_relay_full":"Le serveur de jeu est plein : réessaie plus tard.","err_invalid_request":"Requête invalide.","err_host_closed":"L'hôte a fermé le salon.","err_host_gone":"L'hôte n'est pas revenu. Le salon a expiré.","err_game_started":"La partie a déjà commencé.","err_left_lobby":"Tu as quitté le salon d'attente. Tu peux revenir.","err_room_unavailable":"Salon indisponible.","err_move_limit":"Limite de coups atteinte.","turn_mine":"▶ À toi","turn_theirs":"Tour adverse","panel_their_sequence":"Sa séquence","panel_piles":"Pioches","panel_draw_guide":"Pioche une tuile de la couleur de ton choix","panel_revealed":"Tuiles révélées ({1} + 1)","panel_you_declared":"Tu as annoncé : la partie continue","panel_follow_others":"Suis les autres joueurs jusqu'au classement final.","log_disconnected":"{1} s'est déconnecté","away_cannot_vote":"Tu es hors course : tu ne peux pas voter.","choice_question":"Que veux-tu faire ?","action_insert":"Insérer dans la séquence","action_compare":"Comparer le symbole","slot_short":"n°{1}","final_title":"Dernière annonce","final_you":"Tu es le dernier en lice : remplis tes cases et annonce, ou abandonne.","final_other":"{1} est le dernier en lice : il peut annoncer ou abandonner.","other_drawing":"Pioche une tuile","other_drawing_detail":"Choisit une pioche et révèle une tuile de cette couleur.","other_choosing":"Choisit une tuile","other_choosing_detail":"Choisit une tuile révélée pour l'insérer dans sa séquence ou comparer son symbole.","you_draw":"Pioche une tuile","you_draw_detail":"Touche une pioche pour révéler une tuile de cette couleur.","you_choose":"Choisis une tuile","you_choose_detail":"Choisis une tuile révélée, puis insère-la dans ta séquence ou compare son symbole.","declare_only":"Annonce ta séquence","declare_only_detail":"Plus de tuiles : tu ne peux qu'annoncer.","phase_n":"Étape {1}","declare_caps":"ANNONCER","give_up_caps":"ABANDONNER","turn_footer":"T{1} - J{2}/{3}","decl_correct":"✓ Juste","decl_wrong":"✕ Fausse","final_ranking":"Classement final","history_title":"Historique","settings_auto_cross":"Barrer les tuiles visibles","history_known":"{1}  ·  {2} sur {3} trouvées","history_empty":"Aucun coup pour l'instant.","tut1_title":"Objectif","tut1_text":"Devine la séquence croissante de ta main : tu vois les couleurs, pas les nombres.","tut2_title":"Lis le plateau","tut2_text":"Chaque nombre a une seule couleur. Le long d'une ligne, les symboles tournent : triangle, carré, cercle.","tut3_title":"Étape 1 : Pioche","tut3_text":"Choisis une couleur pour révéler une tuile cachée : elle n'est sûrement pas dans ta main !","tut4_title":"Étape 2/A : Insérer","tut4_text":"Choisis une tuile révélée et vois où elle se place en ordre croissant (<).","tut5_title":"Étape 2/B : Comparer","tut5_text":"Ou compare un symbole avec une de tes cases et vois s'il est identique (oui ou non).","tut6_title":"Déduis","tut6_text":"Les nombres déjà sortis se barrent seuls : à toi les déductions.","tut7_title":"Annonce","tut7_text":"Annonce même hors de ton tour. Attention : si tu te trompes, c'est fini !","tut_badge":"Chaque couleur une seule fois · Ordre croissant","tut_not_yours":"✕ Pas à toi !","tut_auto_crossed":"Nombres déjà sortis : barrés pour toi","tut_win":"Gagné !","tut_play_caps":"JOUER","orient_label":"Orientation du téléphone","orient_title":"Tourne ton téléphone à l’horizontale","orient_text":"Tu verras mieux le plateau et tes tuiles, comme dans l’appli.","orient_help":"Si l’écran ne tourne pas, désactive le verrouillage de rotation.","orient_button":"Plein écran à l’horizontale","orient_failed":"Le navigateur ne peut pas tourner l’écran. Tourne ton téléphone et désactive le verrouillage si besoin.","how_to_play":"Comment jouer","err_save_notes":"Impossible d’enregistrer tes notes. Vérifie l’espace du navigateur.","err_save_session":"Impossible de mettre à jour la session enregistrée.","conn_retry":"Connexion perdue. Reconnexion…","err_relay_url":"Adresse du relais invalide.","err_session_read":"Impossible de lire ou d’enregistrer la session. {1}","err_other_tab":"La session a été ouverte dans un autre onglet. Continue là-bas.","err_code_host":"Saisis le code de salon à 5 caractères affiché par l’hôte.","err_relay_wss":"Le relais doit utiliser une adresse wss://. Pour les tests locaux, utilise ?relay=ws://localhost:8080/relay depuis une page HTTP locale.","err_storage_join":"Autorise le stockage local du navigateur pour entrer et reprendre la partie.","syncing":"Synchronisation avec l’hôte…","waiting_host":"En attente de l’hôte…","err_rejected":"Entrée refusée.","err_move_not_saved":"Coup non envoyé : impossible de l’enregistrer dans le navigateur.","sym_0":"triangle","sym_1":"carré","sym_2":"cercle","sym_3":"hexagone","sym_4":"étoile","status_0":"Séquence exacte","status_1":"En course","status_2":"A renoncé","status_3":"Séquence fausse","status_4":"Exclu","tile_label":"Nombre {1}, {2}","tile_hidden":"Nombre caché","clue_slot":"{1} dans l’espace {2} de la séquence","clue_same":"{1} a le même symbole que la case {2}","clue_diff":"{1} a un symbole différent de la case {2}","clue_guess_right":"Case {1}, nombre {2} : correct","clue_guess_wrong":"Case {1}, nombre {2} : faux","clue_revealed":"Tuile {1} révélée","hist_revealed":"{1} a révélé {2}","hist_declared_right":"{1} a annoncé {2} · séquence exacte","hist_declared_wrong":"{1} a annoncé {2} · séquence fausse","hist_gave_up":"{1} a renoncé","hist_kicked":"{1} a été exclu","rack_gap":"Espace {1}","slot_number":"Case {1}, nombre {2}","slot_pick":"Case {1}, choisis un nombre","exclude_symbol":"Exclure {1} de la case {2}","rank_you":" · toi","points_word":"points","turn_short":"T{1}","app_link":"Tu as l’appli ? Ouvre-la","entry_title":"Trouve ta<br>séquence.","entry_text":"Saisis le code affiché par l’hôte pour jouer.","room_code":"Code du salon","join_browser":"JOUER ICI","slide_label":"Étape {1} sur {2}","slide_go":"Aller à l’étape {1}","slide_prev":"Diapo précédente","slide_next":"Diapo suivante","room_title":"Salon {1}","connected_players":"Joueurs connectés","host_chip":"Hôte","rules_link":"? Règles : comment jouer","game_over":"Partie finie","pile_label":"Piocher dans la pioche {1}, {2} tuiles","tile_to_draw":"Tuile à piocher","kick_button":"Exclure ({1}/{2})","reconnecting":"Tentative de reconnexion…","which_slot":"Quelle case ?","game_ended":"Partie terminée","open_history_final":"Ouvre l’historique pour le classement final.","pending_move":"Confirmation du coup en attente…","game_started":"La partie a commencé.","player_panel":"Panneau du joueur","gap_label":"Tuiles entre les cases {1} et {2}","board_label":"Grille des nombres : touche un nombre pour le barrer","connecting_title":"Connexion…","connecting_text":"En attente du salon et des joueurs.","slot_n":"Case {1}","picker_note":"Note le nombre déduit. Touche un symbole pour l’exclure ou le remettre.","picker_none":"Aucun candidat. Vérifie les nombres barrés et les symboles exclus.","clear_note":"Effacer la note","declare_title":"Annoncer la séquence","one_try":"Tu n’as qu’un essai. Une erreur et tu es éliminé.","confirm_declare":"CONFIRMER L’ANNONCE","giveup_title":"Renoncer à l’annonce ?","giveup_text":"Ta partie se terminera avec le statut « A renoncé ».","declares":"{1} annonce","provisional_ranking":"Classement provisoire","moves":"Coups","back_to_table":"RETOUR À LA TABLE","pref_session":"Réglage valable pour cette session.","storage_off":"Le stockage local est désactivé. Active-le pour reprendre la partie.","page_title":"Crack the Sequence! · Jouer"},
-  de: {"intro_reveals":"deckt seine Folge auf","common_your_name":"Dein Name","common_player":"Spieler","common_you":"Du","common_close":"Schließen","common_cancel_caps":"ABBRECHEN","common_continue_caps":"WEITER","common_close_caps":"SCHLIESSEN","settings_language":"Sprache","settings_language_auto":"Automatisch","rules_title_caps":"SPIELREGELN","footer_exit":"Raus","footer_history":"Verlauf ›","footer_rules":"Regeln","mp_joining":"Verbinde mit dem Raum…","mp_waking":"Spielserver wird geweckt… (bis zu einer Minute)","mp_waiting_host":"Warte, bis der Host das Spiel startet…","err_room_not_found":"Diesen Raum gibt es nicht oder er ist abgelaufen.","err_access_denied":"Zugriff verweigert.","err_identity_expired":"Sitzung abgelaufen. Tritt dem Raum erneut bei.","err_room_full":"Der Raum ist voll.","err_relay_full":"Der Spielserver ist voll: versuch es später.","err_invalid_request":"Ungültige Anfrage.","err_host_closed":"Der Host hat den Raum geschlossen.","err_host_gone":"Der Host ist nicht zurückgekommen. Raum abgelaufen.","err_game_started":"Das Spiel hat schon begonnen.","err_left_lobby":"Du hast den Warteraum verlassen. Du kannst wieder beitreten.","err_room_unavailable":"Raum nicht verfügbar.","err_move_limit":"Zuglimit erreicht.","turn_mine":"▶ Du bist dran","turn_theirs":"Gegner ist dran","panel_their_sequence":"Seine Folge","panel_piles":"Stapel zum Ziehen","panel_draw_guide":"Zieh ein Plättchen in beliebiger Farbe","panel_revealed":"Aufgedeckt ({1} + 1)","panel_you_declared":"Angesagt: das Spiel geht weiter","panel_follow_others":"Schau den anderen bis zur Endwertung zu.","log_disconnected":"{1} ist offline","away_cannot_vote":"Du bist ausgeschieden: keine Abstimmung.","choice_question":"Was möchtest du tun?","action_insert":"In die Folge einordnen","action_compare":"Symbol vergleichen","slot_short":"Nr. {1}","final_title":"Letzte Ansage","final_you":"Du bist als Letzter dabei: füll deine Felder aus und sag an oder gib auf.","final_other":"{1} ist als Letzter dabei: ansagen oder aufgeben.","other_drawing":"Zieht ein Plättchen","other_drawing_detail":"Wählt einen Stapel und deckt ein Plättchen dieser Farbe auf.","other_choosing":"Wählt ein Plättchen","other_choosing_detail":"Wählt ein aufgedecktes Plättchen zum Einordnen oder Symbolvergleich.","you_draw":"Zieh ein Plättchen","you_draw_detail":"Tipp auf einen Stapel, um ein Plättchen dieser Farbe aufzudecken.","you_choose":"Wähl ein Plättchen","you_choose_detail":"Wähl ein aufgedecktes Plättchen und ordne es ein oder vergleiche sein Symbol.","declare_only":"Sag deine Folge an","declare_only_detail":"Keine Plättchen mehr: du kannst nur ansagen.","phase_n":"Schritt {1}","declare_caps":"FOLGE ANSAGEN","give_up_caps":"AUFGEBEN","turn_footer":"R{1} - S{2}/{3}","decl_correct":"✓ Richtig","decl_wrong":"✕ Falsch","final_ranking":"Endwertung","history_title":"Verlauf","settings_auto_cross":"Sichtbare durchstreichen","history_known":"{1}  ·  {2} von {3} gefunden","history_empty":"Noch keine Züge.","tut1_title":"Ziel","tut1_text":"Errate die aufsteigende Folge in deiner Hand: du siehst die Farben, nicht die Zahlen.","tut2_title":"Lies das Spielbrett","tut2_text":"Jede Zahl hat eine Farbe. In jeder Reihe wechseln die Symbole: Dreieck, Quadrat, Kreis.","tut3_title":"Schritt 1: Ziehen","tut3_text":"Wähl eine Farbe und deck ein verdecktes Plättchen auf: es ist sicher nicht in deiner Hand!","tut4_title":"Schritt 2/A: Einordnen","tut4_text":"Wähl ein aufgedecktes Plättchen und sieh, wo es aufsteigend hingehört (<).","tut5_title":"Schritt 2/B: Vergleichen","tut5_text":"Oder vergleiche ein Symbol mit einem deiner Felder: gleich oder nicht (ja oder nein).","tut6_title":"Folgern","tut6_text":"Gezogene Zahlen werden automatisch gestrichen: das Folgern bleibt dir.","tut7_title":"Ansagen","tut7_text":"Sag auch außerhalb deines Zugs an. Vorsicht: liegst du falsch, bist du raus!","tut_badge":"Jede Farbe nur einmal · Aufsteigend","tut_not_yours":"✕ Nicht deins!","tut_auto_crossed":"Gezogene Zahlen: automatisch gestrichen","tut_win":"Gewonnen!","tut_play_caps":"SPIELEN","orient_label":"Ausrichtung","orient_title":"Dreh dein Handy quer","orient_text":"So siehst du Brett und Plättchen besser, wie in der App.","orient_help":"Dreht sich nichts, schalte die Rotationssperre aus.","orient_button":"Vollbild im Querformat","orient_failed":"Der Browser kann nicht drehen. Dreh dein Handy und löse ggf. die Rotationssperre.","how_to_play":"Spielregeln","err_save_notes":"Notizen nicht speicherbar. Prüf den Browserspeicher.","err_save_session":"Gespeicherte Sitzung nicht aktualisierbar.","conn_retry":"Verbindung weg. Verbinde neu…","err_relay_url":"Ungültige Relay-Adresse.","err_session_read":"Sitzung nicht lesbar oder speicherbar. {1}","err_other_tab":"Die Sitzung ist in einem anderen Tab offen. Spiel dort weiter.","err_code_host":"Gib den 5-stelligen Raumcode vom Host ein.","err_relay_wss":"Das Relay braucht eine wss://-Adresse. Lokal: ?relay=ws://localhost:8080/relay von einer lokalen HTTP-Seite.","err_storage_join":"Erlaube lokalen Speicher im Browser, um beizutreten und weiterzuspielen.","syncing":"Abgleich mit dem Host…","waiting_host":"Warte auf den Host…","err_rejected":"Beitritt abgelehnt.","err_move_not_saved":"Zug nicht gesendet: im Browser nicht speicherbar.","sym_0":"Dreieck","sym_1":"Quadrat","sym_2":"Kreis","sym_3":"Sechseck","sym_4":"Stern","status_0":"Richtige Folge","status_1":"Im Spiel","status_2":"Aufgegeben","status_3":"Falsche Folge","status_4":"Entfernt","tile_label":"Zahl {1}, {2}","tile_hidden":"Verdeckte Zahl","clue_slot":"{1} in Lücke {2} der Folge","clue_same":"{1} hat dasselbe Symbol wie Feld {2}","clue_diff":"{1} hat ein anderes Symbol als Feld {2}","clue_guess_right":"Feld {1}, Zahl {2}: richtig","clue_guess_wrong":"Feld {1}, Zahl {2}: falsch","clue_revealed":"Plättchen {1} aufgedeckt","hist_revealed":"{1} hat {2} aufgedeckt","hist_declared_right":"{1} sagt {2} an · richtige Folge","hist_declared_wrong":"{1} sagt {2} an · falsche Folge","hist_gave_up":"{1} hat aufgegeben","hist_kicked":"{1} wurde entfernt","rack_gap":"Lücke {1}","slot_number":"Feld {1}, Zahl {2}","slot_pick":"Feld {1}, wähl eine Zahl","exclude_symbol":"{1} für Feld {2} ausschließen","rank_you":" · du","points_word":"Punkte","turn_short":"R{1}","app_link":"App installiert? In der App öffnen","entry_title":"Knack deine<br>Folge.","entry_text":"Gib den Code vom Host ein und spiel mit.","room_code":"Raumcode","join_browser":"IM BROWSER SPIELEN","slide_label":"Schritt {1} von {2}","slide_go":"Zu Schritt {1}","slide_prev":"Vorherige Folie","slide_next":"Nächste Folie","room_title":"Raum {1}","connected_players":"Verbundene Spieler","host_chip":"Host","rules_link":"? Regeln: so geht’s","game_over":"Spiel vorbei","pile_label":"Von Stapel {1} ziehen, {2} Plättchen","tile_to_draw":"Plättchen, das gezogen wird","kick_button":"Entfernen ({1}/{2})","reconnecting":"Verbindungsversuch…","which_slot":"Welches Feld?","game_ended":"Spiel beendet","open_history_final":"Im Verlauf steht die Endwertung.","pending_move":"Warte auf Zugbestätigung…","game_started":"Das Spiel hat begonnen.","player_panel":"Spielerbereich","gap_label":"Plättchen zwischen Feld {1} und {2}","board_label":"Zahlenblatt: tippe eine Zahl zum Streichen","connecting_title":"Verbinde…","connecting_text":"Warte auf Raum und Spieler.","slot_n":"Feld {1}","picker_note":"Notier die gefolgerte Zahl. Tipp ein Symbol, um es auszuschließen oder zurückzuholen.","picker_none":"Keine Kandidaten. Prüf Streichungen und ausgeschlossene Symbole.","clear_note":"Notiz löschen","declare_title":"Folge ansagen","one_try":"Du hast nur einen Versuch. Ein Fehler und du bist raus.","confirm_declare":"ANSAGE BESTÄTIGEN","giveup_title":"Auf die Ansage verzichten?","giveup_text":"Dein Spiel endet als „Aufgegeben“.","declares":"{1} sagt an","provisional_ranking":"Zwischenstand","moves":"Züge","back_to_table":"ZURÜCK ZUM TISCH","pref_session":"Gilt nur für diese Sitzung.","storage_off":"Lokaler Speicher ist aus. Schalte ihn ein, um weiterspielen zu können.","page_title":"Crack the Sequence! · Spielen"},
-  es: {"intro_reveals":"descubre su secuencia","common_your_name":"Tu nombre","common_player":"Jugador","common_you":"Tú","common_close":"Cerrar","common_cancel_caps":"CANCELAR","common_continue_caps":"CONTINUAR","common_close_caps":"CERRAR","settings_language":"Idioma","settings_language_auto":"Automático","rules_title_caps":"CÓMO JUGAR","footer_exit":"Salir","footer_history":"Historial ›","footer_rules":"Reglas","mp_joining":"Conectando con la sala…","mp_waking":"Despertando el servidor… (hasta un minuto)","mp_waiting_host":"Esperando a que el anfitrión empiece la partida…","err_room_not_found":"La sala no existe o ha caducado.","err_access_denied":"Acceso denegado.","err_identity_expired":"Sesión caducada. Vuelve a entrar en la sala.","err_room_full":"La sala está llena.","err_relay_full":"El servidor de juego está lleno: inténtalo más tarde.","err_invalid_request":"Solicitud no válida.","err_host_closed":"El anfitrión ha cerrado la sala.","err_host_gone":"El anfitrión no ha vuelto. La sala ha caducado.","err_game_started":"La partida ya ha empezado.","err_left_lobby":"Has salido de la sala de espera. Puedes volver a entrar.","err_room_unavailable":"Sala no disponible.","err_move_limit":"Límite de jugadas alcanzado.","turn_mine":"▶ Tu turno","turn_theirs":"Turno rival","panel_their_sequence":"Su secuencia","panel_piles":"Montones para robar","panel_draw_guide":"Roba una ficha del color que quieras","panel_revealed":"Fichas reveladas ({1} + 1)","panel_you_declared":"Has declarado: la partida sigue","panel_follow_others":"Sigue a los demás hasta la clasificación final.","log_disconnected":"{1} se ha desconectado","away_cannot_vote":"Estás fuera de la partida: no puedes votar.","choice_question":"¿Qué quieres hacer?","action_insert":"Insertar en la secuencia","action_compare":"Comparar el símbolo","slot_short":"{1}.ª","final_title":"Última declaración","final_you":"Eres el último en juego: completa tus casillas y declara, o ríndete.","final_other":"{1} es el último en juego: puede declarar o rendirse.","other_drawing":"Está robando una ficha","other_drawing_detail":"Elige un montón y revela una ficha de ese color.","other_choosing":"Está eligiendo una ficha","other_choosing_detail":"Elige una ficha revelada para insertarla en su secuencia o comparar su símbolo.","you_draw":"Roba una ficha","you_draw_detail":"Toca un montón para revelar una ficha de ese color.","you_choose":"Elige una ficha","you_choose_detail":"Elige una ficha revelada e insértala en tu secuencia o compara su símbolo.","declare_only":"Declara tu secuencia","declare_only_detail":"No quedan fichas: solo puedes declarar.","phase_n":"Fase {1}","declare_caps":"DECLARAR SECUENCIA","give_up_caps":"RENDIRSE","turn_footer":"T{1} - J{2}/{3}","decl_correct":"✓ Correcta","decl_wrong":"✕ Incorrecta","final_ranking":"Clasificación final","history_title":"Historial","settings_auto_cross":"Tachar fichas visibles","history_known":"{1}  ·  {2} de {3} descubiertas","history_empty":"Aún no hay jugadas.","tut1_title":"Objetivo","tut1_text":"Adivina la secuencia creciente de tu mano: ves los colores, no los números.","tut2_title":"Lee el tablero","tut2_text":"Cada número tiene un solo color. En cada fila los símbolos rotan: triángulo, cuadrado, círculo.","tut3_title":"Fase 1: Roba","tut3_text":"Elige un color para revelar una ficha oculta: ¡seguro que no está en tu mano!","tut4_title":"Fase 2/A: Insertar","tut4_text":"Elige una ficha revelada y mira dónde encaja en orden creciente (<).","tut5_title":"Fase 2/B: Comparar","tut5_text":"O compara un símbolo con una de tus casillas y mira si es el mismo (sí o no).","tut6_title":"Deduce","tut6_text":"Los números ya salidos se tachan solos: las deducciones son cosa tuya.","tut7_title":"Declara","tut7_text":"Declara incluso fuera de tu turno. Cuidado: ¡si fallas, quedas fuera!","tut_badge":"Cada color aparece una vez · Orden creciente","tut_not_yours":"✕ ¡No es tuya!","tut_auto_crossed":"Números ya salidos: tachados solos","tut_win":"¡Ganas!","tut_play_caps":"JUGAR","orient_label":"Orientación del teléfono","orient_title":"Gira el teléfono en horizontal","orient_text":"Verás mejor el tablero y tus fichas, como en la app.","orient_help":"Si la pantalla no gira, desactiva el bloqueo de rotación.","orient_button":"Pantalla completa en horizontal","orient_failed":"El navegador no puede girar la pantalla. Gira el teléfono y quita el bloqueo si hace falta.","how_to_play":"Cómo jugar","err_save_notes":"No se pudieron guardar las notas. Revisa el espacio del navegador.","err_save_session":"No se pudo actualizar la sesión guardada.","conn_retry":"Conexión perdida. Reconectando…","err_relay_url":"Dirección del relay no válida.","err_session_read":"No se pudo leer ni guardar la sesión. {1}","err_other_tab":"La sesión se abrió en otra pestaña. Sigue allí.","err_code_host":"Introduce el código de sala de 5 caracteres que muestra el anfitrión.","err_relay_wss":"El relay necesita una dirección wss://. Para pruebas locales usa ?relay=ws://localhost:8080/relay desde una página HTTP local.","err_storage_join":"Permite el almacenamiento local del navegador para entrar y recuperar la partida.","syncing":"Sincronizando con el anfitrión…","waiting_host":"Esperando al anfitrión…","err_rejected":"Entrada rechazada.","err_move_not_saved":"Jugada no enviada: no se pudo guardar en el navegador.","sym_0":"triángulo","sym_1":"cuadrado","sym_2":"círculo","sym_3":"hexágono","sym_4":"estrella","status_0":"Secuencia exacta","status_1":"En juego","status_2":"Se rindió","status_3":"Secuencia errónea","status_4":"Expulsado","tile_label":"Número {1}, {2}","tile_hidden":"Número oculto","clue_slot":"{1} en el hueco {2} de la secuencia","clue_same":"{1} tiene el mismo símbolo que la casilla {2}","clue_diff":"{1} tiene un símbolo distinto de la casilla {2}","clue_guess_right":"Casilla {1}, número {2}: correcto","clue_guess_wrong":"Casilla {1}, número {2}: incorrecto","clue_revealed":"Ficha {1} revelada","hist_revealed":"{1} reveló {2}","hist_declared_right":"{1} declaró {2} · secuencia exacta","hist_declared_wrong":"{1} declaró {2} · secuencia errónea","hist_gave_up":"{1} se rindió","hist_kicked":"{1} fue expulsado","rack_gap":"Hueco {1}","slot_number":"Casilla {1}, número {2}","slot_pick":"Casilla {1}, elige un número","exclude_symbol":"Descartar {1} en la casilla {2}","rank_you":" · tú","points_word":"puntos","turn_short":"T{1}","app_link":"¿Tienes la app? Ábrela allí","entry_title":"Descifra tu<br>secuencia.","entry_text":"Introduce el código del anfitrión para jugar.","room_code":"Código de sala","join_browser":"ENTRAR AQUÍ","slide_label":"Paso {1} de {2}","slide_go":"Ir al paso {1}","slide_prev":"Diapositiva anterior","slide_next":"Diapositiva siguiente","room_title":"Sala {1}","connected_players":"Jugadores conectados","host_chip":"Anfitrión","rules_link":"? Reglas: cómo jugar","game_over":"Partida terminada","pile_label":"Robar del montón {1}, {2} fichas","tile_to_draw":"Ficha que se robará","kick_button":"Expulsar ({1}/{2})","reconnecting":"Intentando reconectar…","which_slot":"¿Qué casilla?","game_ended":"Partida concluida","open_history_final":"Abre el historial para ver la clasificación final.","pending_move":"Esperando confirmación de la jugada…","game_started":"La partida ha empezado.","player_panel":"Panel del jugador","gap_label":"Fichas entre las casillas {1} y {2}","board_label":"Hoja de números: toca un número para tacharlo","connecting_title":"Conectando…","connecting_text":"Esperando la sala y los jugadores.","slot_n":"Casilla {1}","picker_note":"Anota el número que has deducido. Toca un símbolo para descartarlo o recuperarlo.","picker_none":"Ningún candidato. Revisa los tachados y los símbolos descartados.","clear_note":"Borrar nota","declare_title":"Declarar secuencia","one_try":"Solo tienes un intento. Si fallas, quedas fuera.","confirm_declare":"CONFIRMAR DECLARACIÓN","giveup_title":"¿Renunciar a la declaración?","giveup_text":"Tu partida terminará como «Se rindió».","declares":"{1} declara","provisional_ranking":"Clasificación provisional","moves":"Jugadas","back_to_table":"VOLVER A LA MESA","pref_session":"Ajuste válido solo para esta sesión.","storage_off":"El almacenamiento local está desactivado. Actívalo para recuperar la partida.","page_title":"Crack the Sequence! · Jugar"}
+  en: {"intro_reveals":"reveals their sequence","common_your_name":"Your name","common_player":"Player","common_you":"You","common_close":"Close","common_cancel_caps":"CANCEL","common_continue_caps":"CONTINUE","common_close_caps":"CLOSE","settings_language":"Language","settings_language_auto":"Automatic","rules_title_caps":"HOW TO PLAY","footer_exit":"Exit","footer_history":"History ›","footer_rules":"Rules","mp_joining":"Connecting to the room…","mp_waking":"Waking up the game server… (up to a minute)","mp_waiting_host":"Waiting for the host to start the game…","err_room_not_found":"This room doesn't exist or has expired.","err_access_denied":"Access denied.","err_identity_expired":"Your session expired. Join the room again.","err_room_full":"The room is full.","err_relay_full":"The game server is full: try again later.","err_invalid_request":"Invalid request.","err_host_closed":"The host closed the room.","err_host_gone":"The host didn't come back. The room has expired.","err_game_started":"The game has already started.","err_left_lobby":"You left the lobby. You can join again.","err_room_unavailable":"Room not available.","err_move_limit":"Move limit reached.","turn_mine":"▶ Your turn","turn_theirs":"Opponent's turn","panel_their_sequence":"Their sequence","panel_piles":"Piles to draw from","panel_draw_guide":"Draw a tile of any color","panel_revealed":"Revealed tiles ({1} + 1)","panel_you_declared":"You declared: the game goes on","panel_follow_others":"Watch the others until the final ranking.","log_disconnected":"{1} disconnected","away_cannot_vote":"You're out of the race: you can't vote.","choice_question":"What do you want to do?","action_insert":"Insert into sequence","action_compare":"Compare the symbol","slot_short":"#{1}","final_title":"Last declaration","final_you":"You're the last one in: fill in your slots and declare, or give up.","final_other":"{1} is the last one in: they can declare or give up.","other_drawing":"Drawing a tile","other_drawing_detail":"Picks a pile and reveals a tile of that color.","other_choosing":"Picking a tile","other_choosing_detail":"Picks a revealed tile to insert into their sequence or compare its symbol.","you_draw":"Draw a tile","you_draw_detail":"Tap a pile to reveal a tile of that color.","you_choose":"Pick a tile","you_choose_detail":"Pick a revealed tile, then insert it into your sequence or compare its symbol.","declare_only":"Declare your sequence","declare_only_detail":"No tiles left: you can only declare.","phase_n":"Step {1}","declare_caps":"DECLARE SEQUENCE","give_up_caps":"GIVE UP","turn_footer":"R{1} - P{2}/{3}","final_ranking":"Final ranking","history_title":"History","settings_auto_cross":"Cross out visible tiles","history_known":"{1}  ·  {2} of {3} found","history_empty":"No moves yet.","tut1_title":"Goal","tut1_text":"Guess the ascending sequence in your hand: you see the colors, not the numbers.","tut2_title":"Read the board","tut2_text":"Each number has one color. Along a row the symbols rotate: triangle, square, circle.","tut3_title":"Step 1: Draw","tut3_text":"Pick a color to reveal a hidden tile: it's surely not in your hand!","tut4_title":"Step 2/A: Insert","tut4_text":"Pick a revealed tile and see where it fits in ascending order (<).","tut5_title":"Step 2/B: Compare","tut5_text":"Or compare a symbol with one of your slots and see if it's the same (yes or no).","tut6_title":"Deduce","tut6_text":"Numbers already out get crossed out for you: the deductions are up to you.","tut7_title":"Declare","tut7_text":"Declare even when it's not your turn. Careful: get it wrong and you're out!","tut_badge":"Each color appears only once · Ascending order","tut_not_yours":"✕ Not yours!","tut_auto_crossed":"Numbers already out: crossed out for you","tut_win":"You win!","tut_play_caps":"PLAY","orient_label":"Phone orientation","orient_title":"Turn your phone sideways","orient_text":"You’ll see the board and your tiles better, like in the app.","orient_help":"If the screen doesn’t rotate, turn off your phone’s rotation lock.","orient_button":"Go full screen in landscape","orient_failed":"Your browser can’t rotate the screen. Turn your phone and switch off rotation lock if needed.","how_to_play":"How to play","err_save_notes":"Couldn’t save your notes. Check the browser’s free storage.","err_save_session":"Couldn’t update the saved session.","conn_retry":"Connection lost. Reconnecting…","err_relay_url":"Invalid relay address.","err_session_read":"Couldn’t read or save the session. {1}","err_other_tab":"This session was opened in another tab. Carry on there.","err_code_host":"Enter the 5-character room code shown by the host.","err_relay_wss":"The relay needs a wss:// address. For local tests use ?relay=ws://localhost:8080/relay from a local HTTP page.","err_storage_join":"Allow local storage in your browser to join and recover the game.","syncing":"Syncing with the host…","waiting_host":"Waiting for the host…","err_rejected":"Entry refused.","err_move_not_saved":"Move not sent: couldn’t save it in the browser.","sym_0":"triangle","sym_1":"square","sym_2":"circle","sym_3":"hexagon","sym_4":"star","status_0":"Exact sequence","status_1":"Playing","status_2":"Gave up","status_3":"Wrong sequence","status_4":"Removed","tile_label":"Number {1}, {2}","tile_hidden":"Hidden number","clue_slot":"{1} in gap {2} of the sequence","clue_same":"{1} has the same symbol as slot {2}","clue_diff":"{1} has a different symbol from slot {2}","clue_guess_right":"Slot {1}, number {2}: correct","clue_guess_wrong":"Slot {1}, number {2}: wrong","clue_revealed":"Tile {1} revealed","hist_revealed":"{1} revealed {2}","hist_declared_right":"{1} declared {2} · exact sequence","hist_declared_wrong":"{1} declared {2} · wrong sequence","hist_gave_up":"{1} gave up","hist_kicked":"{1} was removed","rack_gap":"Gap {1}","slot_number":"Slot {1}, number {2}","slot_pick":"Slot {1}, pick a number","exclude_symbol":"Rule out {1} for slot {2}","rank_you":" · you","points_word":"points","turn_short":"R{1}","app_link":"Got the app? Open it there","entry_title":"Crack your<br>sequence.","entry_text":"Enter the code shown by the host to play.","room_code":"Room code","join_browser":"JOIN IN BROWSER","slide_label":"Step {1} of {2}","slide_go":"Go to step {1}","slide_prev":"Previous slide","slide_next":"Next slide","room_title":"Room {1}","connected_players":"Connected players","host_chip":"Host","rules_link":"? Rules: how to play","game_over":"Game over","pile_label":"Draw from pile {1}, {2} tiles","tile_to_draw":"Tile to be drawn","kick_button":"Remove ({1}/{2})","reconnecting":"Trying to reconnect…","which_slot":"Which slot?","game_ended":"Game finished","open_history_final":"Open the history for the final ranking.","pending_move":"Waiting for move confirmation…","game_started":"The game has started.","player_panel":"Player panel","gap_label":"Tiles between slots {1} and {2}","board_label":"Number sheet: tap a number to cross it out","connecting_title":"Connecting…","connecting_text":"Waiting for the room and the players.","slot_n":"Slot {1}","picker_note":"Note the number you deduced. Tap a symbol to rule it out or bring it back.","picker_none":"No candidates. Check your crossed-out numbers and ruled-out symbols.","clear_note":"Clear note","declare_title":"Declare sequence","one_try":"You only get one try. One mistake and you’re out.","confirm_declare":"CONFIRM DECLARATION","giveup_title":"Give up the declaration?","giveup_text":"Your game will end as “Gave up”.","declares":"{1} declares","provisional_ranking":"Current ranking","moves":"Moves","back_to_table":"BACK TO THE TABLE","pref_session":"Setting kept for this session only.","storage_off":"Local storage is off. Turn it on to be able to recover the game.","page_title":"Crack the Sequence! · Play","decl_closed_other":"{1} finished in round {2}: {3}.","decl_closed_other_so_far":"{1} finished in round {2}: {3} for now.","decl_closed_you":"You finished in round {1}: {2}.","decl_closed_you_so_far":"You finished in round {1}: {2} for now.","decl_game_goes_on_caps":"▸ THE GAME GOES ON…","decl_other":"{1} declared their sequence!","decl_out_other":"{1} is out of the race with 0 points.","decl_out_you":"You're out of the race with 0 points.","decl_right_title":"Correct declaration!","decl_wrong_title":"Wrong declaration!","decl_you":"You declared your sequence!","guide_step":"Step {1} of 4 · {2}","guide_t_sequence":"Your sequence","guide_t_phase1":"Phase 1","guide_t_phase2":"Phase 2","guide_t_insert":"Insert","guide_t_deduce":"Deduce","guide_t_symbol":"Compare symbol","guide_done_title":"Tutorial complete","guide_seq1":"At the top is *your secret sequence*: 5 tiles, one per color, from the *lowest* number to the *highest*.","guide_seq2":"You know the *color* of each slot, but not the *number*: that's what you have to find out.","guide_draw":"*Phase 1:* draw a tile from the pile of the color you want.","guide_drawn":"You revealed the *{1}*: it's on the table, so *it can't be in your sequence*.","guide_ask":"*Phase 2:* tap a revealed tile and ask for a clue.","guide_where":"The *{1}* goes between pink and yellow: *yellow* is higher than {1}, *all the others* are lower.","guide_elim":"Now *cross out by hand* the impossible numbers: tap them one by one.","guide_elim_done":"Great! The board now shows only the numbers still possible.","guide_symbol":"Or ask whether one of your slots has *the same symbol* as a revealed tile.","guide_pick":"Now choose the slot to compare: the *violet* one, the first in the sequence.","guide_cands":"The violet slot has the circle: *the first tile must be one of these* ({1}).","guide_end":"Draw, ask for clues and cross out impossible numbers until you crack the whole sequence. Have fun!","guide_hint_pile":"Tap a pile","guide_hint_tile":"Tap the {1}","guide_hint_left":"Still to cross out: {1}","guide_hint_56":"Tap the 56 (circle)","guide_hint_violet":"Tap the violet slot","guide_next":"Next","guide_grey":"Mark in grey","guide_elim_all":"Cross out all","guide_finish":"Finish","guide_replay":"Replay","guide_review":"Replay tutorial","guide_min":"▲ lowest number","guide_max":"highest number ▲","guide_up":"ascending order","guide_low":"lower","guide_high":"higher","guide_yes":"Circle: YES ✓","decl_label_you":"Your declaration","decl_label_other":"{1}'s declaration","decl_wrong_detail":"The {1} tile was {2}, not {3}.","decl_ordinals":"first|second|third|fourth|fifth|sixth|seventh","point_one":"point"},
+  it: {"intro_reveals":"scopre la sequenza","common_your_name":"Il tuo nome","common_player":"Giocatore","common_you":"Tu","common_close":"Chiudi","common_cancel_caps":"ANNULLA","common_continue_caps":"CONTINUA","common_close_caps":"CHIUDI","settings_language":"Lingua","settings_language_auto":"Automatica","rules_title_caps":"COME SI GIOCA","footer_exit":"Esci","footer_history":"Storico ›","footer_rules":"Regole","mp_joining":"Collegamento alla stanza in corso…","mp_waking":"Risveglio del server di gioco… (fino a un minuto)","mp_waiting_host":"In attesa che l'host faccia partire la partita…","err_room_not_found":"Stanza inesistente o scaduta.","err_access_denied":"Accesso negato.","err_identity_expired":"Identità scaduta. Entra di nuovo nella stanza.","err_room_full":"La stanza è piena.","err_relay_full":"Il server di gioco è pieno: riprova più tardi.","err_invalid_request":"Richiesta non valida.","err_host_closed":"L'host ha chiuso la stanza.","err_host_gone":"L'host non è tornato. Stanza scaduta.","err_game_started":"La partita è già iniziata.","err_left_lobby":"Sei uscito dalla sala d'attesa. Puoi entrare di nuovo.","err_room_unavailable":"Stanza non disponibile.","err_move_limit":"Limite mosse raggiunto.","turn_mine":"▶ Il tuo turno","turn_theirs":"Turno avversario","panel_their_sequence":"La sua sequenza","panel_piles":"Pile da cui pescare","panel_draw_guide":"Pesca una tessera del colore che vuoi","panel_revealed":"Tessere rivelate ({1} + 1)","panel_you_declared":"Hai dichiarato: la partita continua","panel_follow_others":"Segui gli altri giocatori fino alla classifica finale.","log_disconnected":"{1} si è scollegato","away_cannot_vote":"Sei fuori dalla gara: non puoi votare.","choice_question":"Cosa vuoi fare?","action_insert":"Inserisci nella sequenza","action_compare":"Confronta il simbolo","slot_short":"{1}ª","final_title":"Ultima dichiarazione","final_you":"Sei rimasto solo tu in gara: compila le caselle e dichiara, oppure rinuncia.","final_other":"{1} è rimasto solo in gara: può dichiarare o rinunciare.","other_drawing":"Sta pescando una tessera","other_drawing_detail":"Sceglie una pila e scopre una tessera di quel colore.","other_choosing":"Sta scegliendo una tessera","other_choosing_detail":"Sceglie una delle tessere rivelate per inserirla nella sua sequenza o confrontarne il simbolo.","you_draw":"Pesca una tessera","you_draw_detail":"Tocca una pila per scoprire una tessera di quel colore.","you_choose":"Scegli una tessera","you_choose_detail":"Scegli una delle tessere rivelate e chiedi di inserirla nella sequenza o confronta il simbolo.","declare_only":"Dichiara la sequenza","declare_only_detail":"Non ci sono più tessere: puoi solo dichiarare.","phase_n":"Fase {1}","declare_caps":"DICHIARA COMBINAZIONE","give_up_caps":"RINUNCIA","turn_footer":"T{1} - G{2}/{3}","final_ranking":"Classifica finale","history_title":"Storico","settings_auto_cross":"Barra le tessere visibili","history_known":"{1}  ·  {2} su {3} già scoperte","history_empty":"Nessuna mossa finora.","tut1_title":"Obiettivo","tut1_text":"Indovina la sequenza crescente che hai in mano: vedi i colori, non i numeri.","tut2_title":"Leggi il tabellone","tut2_text":"Ogni numero ha un solo colore. Lungo la riga i simboli ruotano: triangolo, quadrato, cerchio.","tut3_title":"Fase 1: Pesca","tut3_text":"Ci sono tante tessere non rivelate: scegli un colore da scoprire, sicuramente non è nella tua mano!","tut4_title":"Fase 2/A: Inserisci","tut4_text":"Scegli una tessera rivelata e vedi dove si inserisce in ordine crescente (<).","tut5_title":"Fase 2/B: Confronta","tut5_text":"Oppure confronta un simbolo con una tua casella e vedi se è lo stesso (sì o no).","tut6_title":"Deduci","tut6_text":"I numeri già usciti si barrano da soli: a te restano le deduzioni.","tut7_title":"Dichiara","tut7_text":"Dichiara anche fuori turno. Attenzione: se sbagli non hai più possibilità!","tut_badge":"Ogni colore compare una sola volta · Ordine crescente","tut_not_yours":"✕ Non tua!","tut_auto_crossed":"Numeri già usciti: barrati da soli","tut_win":"Vinci!","tut_play_caps":"GIOCA","orient_label":"Orientamento del telefono","orient_title":"Ruota il telefono in orizzontale","orient_text":"Vedrai meglio il tabellone e le tue tessere, come nell’app.","orient_help":"Se lo schermo non ruota, disattiva il blocco rotazione del telefono.","orient_button":"Attiva schermo intero e orizzontale","orient_failed":"Il browser non consente la rotazione automatica. Ruota il telefono e disattiva il blocco rotazione se necessario.","how_to_play":"Come si gioca","err_save_notes":"Impossibile salvare gli appunti. Verifica lo spazio disponibile nel browser.","err_save_session":"Impossibile aggiornare la sessione salvata.","conn_retry":"Collegamento interrotto. Riconnessione in corso…","err_relay_url":"Indirizzo del relay non valido.","err_session_read":"Impossibile leggere o salvare la sessione. {1}","err_other_tab":"La sessione è stata aperta in un’altra scheda. Continua da quella scheda.","err_code_host":"Inserisci il codice stanza di 5 caratteri mostrato dall’host.","err_relay_wss":"Il relay deve essere configurato con un indirizzo wss://. Per le prove locali usa ?relay=ws://localhost:8080/relay da una pagina HTTP locale.","err_storage_join":"Consenti il salvataggio locale nel browser per poter entrare e recuperare la partita.","syncing":"Sincronizzazione con l’host…","waiting_host":"In attesa dell’host…","err_rejected":"Ingresso rifiutato.","err_move_not_saved":"Mossa non inviata. Impossibile salvarla nel browser.","sym_0":"triangolo","sym_1":"quadrato","sym_2":"cerchio","sym_3":"esagono","sym_4":"stella","status_0":"Sequenza esatta","status_1":"In gara","status_2":"Ha rinunciato","status_3":"Sequenza errata","status_4":"Escluso","tile_label":"Numero {1}, {2}","tile_hidden":"Numero nascosto","clue_slot":"{1} nello spazio {2} della sequenza","clue_same":"{1} ha lo stesso simbolo della casella {2}","clue_diff":"{1} ha un simbolo diverso dalla casella {2}","clue_guess_right":"Casella {1}, numero {2}: corretto","clue_guess_wrong":"Casella {1}, numero {2}: errato","clue_revealed":"Tessera {1} scoperta","hist_revealed":"{1} ha scoperto {2}","hist_declared_right":"{1} ha dichiarato {2} · sequenza esatta","hist_declared_wrong":"{1} ha dichiarato {2} · sequenza errata","hist_gave_up":"{1} ha rinunciato","hist_kicked":"{1} è stato escluso","rack_gap":"Spazio {1}","slot_number":"Casella {1}, numero {2}","slot_pick":"Casella {1}, scegli un numero","exclude_symbol":"Escludi {1} dalla casella {2}","rank_you":" · tu","points_word":"punti","turn_short":"T{1}","app_link":"Hai già l’app? Apri nell’app","entry_title":"Trova la tua<br>sequenza.","entry_text":"Inserisci il codice mostrato dall’host per giocare.","room_code":"Codice stanza","join_browser":"ENTRA NEL BROWSER","slide_label":"Passo {1} di {2}","slide_go":"Vai al passo {1}","slide_prev":"Slide precedente","slide_next":"Slide successiva","room_title":"Stanza {1}","connected_players":"Giocatori collegati","host_chip":"Host","rules_link":"? Regole: come si gioca","game_over":"Partita finita","pile_label":"Pesca dalla pila {1}, {2} tessere","tile_to_draw":"Tessera che verrà pescata","kick_button":"Elimina ({1}/{2})","reconnecting":"Tentativo di ricollegamento…","which_slot":"Con quale casella?","game_ended":"Partita conclusa","open_history_final":"Apri lo storico per la classifica finale.","pending_move":"Conferma della mossa in attesa…","game_started":"La partita è iniziata.","player_panel":"Pannello del giocatore","gap_label":"Tessere tra le caselle {1} e {2}","board_label":"Scheda dei numeri: tocca un numero per barrarlo","connecting_title":"Collegamento…","connecting_text":"Attendo la stanza e i giocatori.","slot_n":"Casella {1}","picker_note":"Annota il numero che hai dedotto. Tocca un simbolo per escluderlo o ripristinarlo.","picker_none":"Nessun candidato. Controlla le barrature e i simboli esclusi.","clear_note":"Cancella appunto","declare_title":"Dichiara combinazione","one_try":"Hai un solo tentativo. Con un errore esci dalla gara.","confirm_declare":"CONFERMA DICHIARAZIONE","giveup_title":"Rinunciare alla dichiarazione?","giveup_text":"La tua partita terminerà con lo stato “Ha rinunciato”.","declares":"{1} dichiara","provisional_ranking":"Classifica provvisoria","moves":"Mosse","back_to_table":"TORNA AL TAVOLO","pref_session":"Preferenza valida per questa sessione.","storage_off":"Il salvataggio locale è disabilitato. Abilitalo per poter recuperare la partita.","page_title":"Crack the Sequence! · Gioca","decl_closed_other":"{1} ha chiuso al turno {2}: {3}.","decl_closed_other_so_far":"{1} ha chiuso al turno {2}: per ora {3}.","decl_closed_you":"Hai chiuso al turno {1}: {2}.","decl_closed_you_so_far":"Hai chiuso al turno {1}: per ora {2}.","decl_game_goes_on_caps":"▸ LA PARTITA CONTINUA…","decl_other":"{1} ha dichiarato la sua sequenza!","decl_out_other":"{1} è fuori dalla gara e ottiene 0 punti.","decl_out_you":"Sei fuori dalla gara e ottieni 0 punti.","decl_right_title":"Dichiarazione esatta!","decl_wrong_title":"Dichiarazione errata!","decl_you":"Hai dichiarato la tua sequenza!","guide_step":"Passo {1} di 4 · {2}","guide_t_sequence":"La tua sequenza","guide_t_phase1":"Fase 1","guide_t_phase2":"Fase 2","guide_t_insert":"Inserisci","guide_t_deduce":"Deduci","guide_t_symbol":"Confronta simbolo","guide_done_title":"Tutorial completato","guide_seq1":"In alto c'è la *tua sequenza segreta*: 5 tessere, una per colore, dal numero *minore* al *maggiore*.","guide_seq2":"Di ogni casella conosci il *colore*, ma non il *numero*: quello devi scoprirlo tu.","guide_draw":"*Fase 1:* pesca una tessera dalla pila del colore che vuoi.","guide_drawn":"Hai scoperto il *{1}*: è sul tavolo, quindi *non può essere nella tua sequenza*.","guide_ask":"*Fase 2:* tocca una tessera rivelata e chiedi un indizio.","guide_where":"Il *{1}* va tra il rosa e il giallo: il *giallo* è più alto di {1}, *tutte le altre* sono più basse.","guide_elim":"Ora *elimina a mano* i numeri impossibili: toccali uno a uno.","guide_elim_done":"Ottimo! Il tabellone ora mostra solo i numeri ancora possibili.","guide_symbol":"Oppure chiedi se una tua casella ha *lo stesso simbolo* di una tessera rivelata.","guide_pick":"Ora scegli la casella da confrontare: la *viola*, la prima della sequenza.","guide_cands":"La casella viola ha il cerchio: *la prima tessera sarà per forza una di queste* ({1}).","guide_end":"Pesca, chiedi indizi ed elimina i numeri impossibili finché non trovi tutta la sequenza. Buona partita!","guide_hint_pile":"Tocca una pila","guide_hint_tile":"Tocca il {1}","guide_hint_left":"Ne restano {1}","guide_hint_56":"Tocca il 56 (cerchio)","guide_hint_violet":"Tocca la casella viola","guide_next":"Avanti","guide_grey":"Segna in grigio","guide_elim_all":"Elimina tutti","guide_finish":"Fine","guide_replay":"Rivedi","guide_review":"Rivedi tutorial","guide_min":"▲ numero minore","guide_max":"numero maggiore ▲","guide_up":"ordine crescente","guide_low":"più basse","guide_high":"più alta","guide_yes":"Cerchio: SÌ ✓","decl_label_you":"La tua dichiarazione","decl_label_other":"Dichiarazione di {1}","decl_wrong_detail":"La {1} tessera era {2}, non {3}.","decl_ordinals":"prima|seconda|terza|quarta|quinta|sesta|settima","point_one":"punto"},
+  fr: {"intro_reveals":"dévoile sa séquence","common_your_name":"Ton nom","common_player":"Joueur","common_you":"Toi","common_close":"Fermer","common_cancel_caps":"ANNULER","common_continue_caps":"CONTINUER","common_close_caps":"FERMER","settings_language":"Langue","settings_language_auto":"Automatique","rules_title_caps":"COMMENT JOUER","footer_exit":"Quitter","footer_history":"Coups ›","footer_rules":"Règles","mp_joining":"Connexion au salon…","mp_waking":"Réveil du serveur de jeu… (jusqu'à une minute)","mp_waiting_host":"En attente du lancement par l'hôte…","err_room_not_found":"Ce salon n'existe pas ou a expiré.","err_access_denied":"Accès refusé.","err_identity_expired":"Session expirée. Rejoins le salon.","err_room_full":"Le salon est plein.","err_relay_full":"Le serveur de jeu est plein : réessaie plus tard.","err_invalid_request":"Requête invalide.","err_host_closed":"L'hôte a fermé le salon.","err_host_gone":"L'hôte n'est pas revenu. Le salon a expiré.","err_game_started":"La partie a déjà commencé.","err_left_lobby":"Tu as quitté le salon d'attente. Tu peux revenir.","err_room_unavailable":"Salon indisponible.","err_move_limit":"Limite de coups atteinte.","turn_mine":"▶ À toi","turn_theirs":"Tour adverse","panel_their_sequence":"Sa séquence","panel_piles":"Pioches","panel_draw_guide":"Pioche une tuile de la couleur de ton choix","panel_revealed":"Tuiles révélées ({1} + 1)","panel_you_declared":"Tu as annoncé : la partie continue","panel_follow_others":"Suis les autres joueurs jusqu'au classement final.","log_disconnected":"{1} s'est déconnecté","away_cannot_vote":"Tu es hors course : tu ne peux pas voter.","choice_question":"Que veux-tu faire ?","action_insert":"Insérer dans la séquence","action_compare":"Comparer le symbole","slot_short":"n°{1}","final_title":"Dernière annonce","final_you":"Tu es le dernier en lice : remplis tes cases et annonce, ou abandonne.","final_other":"{1} est le dernier en lice : il peut annoncer ou abandonner.","other_drawing":"Pioche une tuile","other_drawing_detail":"Choisit une pioche et révèle une tuile de cette couleur.","other_choosing":"Choisit une tuile","other_choosing_detail":"Choisit une tuile révélée pour l'insérer dans sa séquence ou comparer son symbole.","you_draw":"Pioche une tuile","you_draw_detail":"Touche une pioche pour révéler une tuile de cette couleur.","you_choose":"Choisis une tuile","you_choose_detail":"Choisis une tuile révélée, puis insère-la dans ta séquence ou compare son symbole.","declare_only":"Annonce ta séquence","declare_only_detail":"Plus de tuiles : tu ne peux qu'annoncer.","phase_n":"Étape {1}","declare_caps":"ANNONCER","give_up_caps":"ABANDONNER","turn_footer":"T{1} - J{2}/{3}","final_ranking":"Classement final","history_title":"Historique","settings_auto_cross":"Barrer les tuiles visibles","history_known":"{1}  ·  {2} sur {3} trouvées","history_empty":"Aucun coup pour l'instant.","tut1_title":"Objectif","tut1_text":"Devine la séquence croissante de ta main : tu vois les couleurs, pas les nombres.","tut2_title":"Lis le plateau","tut2_text":"Chaque nombre a une seule couleur. Le long d'une ligne, les symboles tournent : triangle, carré, cercle.","tut3_title":"Étape 1 : Pioche","tut3_text":"Choisis une couleur pour révéler une tuile cachée : elle n'est sûrement pas dans ta main !","tut4_title":"Étape 2/A : Insérer","tut4_text":"Choisis une tuile révélée et vois où elle se place en ordre croissant (<).","tut5_title":"Étape 2/B : Comparer","tut5_text":"Ou compare un symbole avec une de tes cases et vois s'il est identique (oui ou non).","tut6_title":"Déduis","tut6_text":"Les nombres déjà sortis se barrent seuls : à toi les déductions.","tut7_title":"Annonce","tut7_text":"Annonce même hors de ton tour. Attention : si tu te trompes, c'est fini !","tut_badge":"Chaque couleur une seule fois · Ordre croissant","tut_not_yours":"✕ Pas à toi !","tut_auto_crossed":"Nombres déjà sortis : barrés pour toi","tut_win":"Gagné !","tut_play_caps":"JOUER","orient_label":"Orientation du téléphone","orient_title":"Tourne ton téléphone à l’horizontale","orient_text":"Tu verras mieux le plateau et tes tuiles, comme dans l’appli.","orient_help":"Si l’écran ne tourne pas, désactive le verrouillage de rotation.","orient_button":"Plein écran à l’horizontale","orient_failed":"Le navigateur ne peut pas tourner l’écran. Tourne ton téléphone et désactive le verrouillage si besoin.","how_to_play":"Comment jouer","err_save_notes":"Impossible d’enregistrer tes notes. Vérifie l’espace du navigateur.","err_save_session":"Impossible de mettre à jour la session enregistrée.","conn_retry":"Connexion perdue. Reconnexion…","err_relay_url":"Adresse du relais invalide.","err_session_read":"Impossible de lire ou d’enregistrer la session. {1}","err_other_tab":"La session a été ouverte dans un autre onglet. Continue là-bas.","err_code_host":"Saisis le code de salon à 5 caractères affiché par l’hôte.","err_relay_wss":"Le relais doit utiliser une adresse wss://. Pour les tests locaux, utilise ?relay=ws://localhost:8080/relay depuis une page HTTP locale.","err_storage_join":"Autorise le stockage local du navigateur pour entrer et reprendre la partie.","syncing":"Synchronisation avec l’hôte…","waiting_host":"En attente de l’hôte…","err_rejected":"Entrée refusée.","err_move_not_saved":"Coup non envoyé : impossible de l’enregistrer dans le navigateur.","sym_0":"triangle","sym_1":"carré","sym_2":"cercle","sym_3":"hexagone","sym_4":"étoile","status_0":"Séquence exacte","status_1":"En course","status_2":"A renoncé","status_3":"Séquence fausse","status_4":"Exclu","tile_label":"Nombre {1}, {2}","tile_hidden":"Nombre caché","clue_slot":"{1} dans l’espace {2} de la séquence","clue_same":"{1} a le même symbole que la case {2}","clue_diff":"{1} a un symbole différent de la case {2}","clue_guess_right":"Case {1}, nombre {2} : correct","clue_guess_wrong":"Case {1}, nombre {2} : faux","clue_revealed":"Tuile {1} révélée","hist_revealed":"{1} a révélé {2}","hist_declared_right":"{1} a annoncé {2} · séquence exacte","hist_declared_wrong":"{1} a annoncé {2} · séquence fausse","hist_gave_up":"{1} a renoncé","hist_kicked":"{1} a été exclu","rack_gap":"Espace {1}","slot_number":"Case {1}, nombre {2}","slot_pick":"Case {1}, choisis un nombre","exclude_symbol":"Exclure {1} de la case {2}","rank_you":" · toi","points_word":"points","turn_short":"T{1}","app_link":"Tu as l’appli ? Ouvre-la","entry_title":"Trouve ta<br>séquence.","entry_text":"Saisis le code affiché par l’hôte pour jouer.","room_code":"Code du salon","join_browser":"JOUER ICI","slide_label":"Étape {1} sur {2}","slide_go":"Aller à l’étape {1}","slide_prev":"Diapo précédente","slide_next":"Diapo suivante","room_title":"Salon {1}","connected_players":"Joueurs connectés","host_chip":"Hôte","rules_link":"? Règles : comment jouer","game_over":"Partie finie","pile_label":"Piocher dans la pioche {1}, {2} tuiles","tile_to_draw":"Tuile à piocher","kick_button":"Exclure ({1}/{2})","reconnecting":"Tentative de reconnexion…","which_slot":"Quelle case ?","game_ended":"Partie terminée","open_history_final":"Ouvre l’historique pour le classement final.","pending_move":"Confirmation du coup en attente…","game_started":"La partie a commencé.","player_panel":"Panneau du joueur","gap_label":"Tuiles entre les cases {1} et {2}","board_label":"Grille des nombres : touche un nombre pour le barrer","connecting_title":"Connexion…","connecting_text":"En attente du salon et des joueurs.","slot_n":"Case {1}","picker_note":"Note le nombre déduit. Touche un symbole pour l’exclure ou le remettre.","picker_none":"Aucun candidat. Vérifie les nombres barrés et les symboles exclus.","clear_note":"Effacer la note","declare_title":"Annoncer la séquence","one_try":"Tu n’as qu’un essai. Une erreur et tu es éliminé.","confirm_declare":"CONFIRMER L’ANNONCE","giveup_title":"Renoncer à l’annonce ?","giveup_text":"Ta partie se terminera avec le statut « A renoncé ».","declares":"{1} annonce","provisional_ranking":"Classement provisoire","moves":"Coups","back_to_table":"RETOUR À LA TABLE","pref_session":"Réglage valable pour cette session.","storage_off":"Le stockage local est désactivé. Active-le pour reprendre la partie.","page_title":"Crack the Sequence! · Jouer","decl_closed_other":"{1} a fini au tour {2} : {3}.","decl_closed_other_so_far":"{1} a fini au tour {2} : {3} pour l'instant.","decl_closed_you":"Tu as fini au tour {1} : {2}.","decl_closed_you_so_far":"Tu as fini au tour {1} : {2} pour l'instant.","decl_game_goes_on_caps":"▸ LA PARTIE CONTINUE…","decl_other":"{1} a annoncé sa séquence !","decl_out_other":"{1} est hors course avec 0 point.","decl_out_you":"Tu es hors course avec 0 point.","decl_right_title":"Annonce exacte !","decl_wrong_title":"Annonce fausse !","decl_you":"Tu as annoncé ta séquence !","guide_step":"Étape {1} sur 4 · {2}","guide_t_sequence":"Ta séquence","guide_t_phase1":"Phase 1","guide_t_phase2":"Phase 2","guide_t_insert":"Insérer","guide_t_deduce":"Déduis","guide_t_symbol":"Comparer le symbole","guide_done_title":"Tutoriel terminé","guide_seq1":"En haut se trouve *ta séquence secrète* : 5 tuiles, une par couleur, du *plus petit* nombre au *plus grand*.","guide_seq2":"Tu connais la *couleur* de chaque case, mais pas le *nombre* : c'est à toi de le découvrir.","guide_draw":"*Phase 1 :* pioche une tuile dans la pile de la couleur que tu veux.","guide_drawn":"Tu as révélé le *{1}* : il est sur la table, donc *il ne peut pas être dans ta séquence*.","guide_ask":"*Phase 2 :* touche une tuile révélée et demande un indice.","guide_where":"Le *{1}* va entre le rose et le jaune : le *jaune* est plus haut que {1}, *toutes les autres* sont plus basses.","guide_elim":"Maintenant, *élimine à la main* les nombres impossibles : touche-les un par un.","guide_elim_done":"Bravo ! Le plateau ne montre plus que les nombres encore possibles.","guide_symbol":"Ou demande si une de tes cases a *le même symbole* qu'une tuile révélée.","guide_pick":"Choisis maintenant la case à comparer : la *violette*, la première de la séquence.","guide_cands":"La case violette a le cercle : *la première tuile est forcément l'une de celles-ci* ({1}).","guide_end":"Pioche, demande des indices et élimine les nombres impossibles jusqu'à trouver toute la séquence. Bonne partie !","guide_hint_pile":"Touche une pile","guide_hint_tile":"Touche le {1}","guide_hint_left":"Il en reste {1}","guide_hint_56":"Touche le 56 (cercle)","guide_hint_violet":"Touche la case violette","guide_next":"Suivant","guide_grey":"Griser","guide_elim_all":"Tout éliminer","guide_finish":"Terminer","guide_replay":"Revoir","guide_review":"Revoir le tutoriel","guide_min":"▲ plus petit nombre","guide_max":"plus grand nombre ▲","guide_up":"ordre croissant","guide_low":"plus basses","guide_high":"plus haute","guide_yes":"Cercle : OUI ✓","decl_label_you":"Ta déclaration","decl_label_other":"Déclaration de {1}","decl_wrong_detail":"La {1} tuile était {2}, pas {3}.","decl_ordinals":"première|deuxième|troisième|quatrième|cinquième|sixième|septième","point_one":"point"},
+  de: {"intro_reveals":"deckt seine Folge auf","common_your_name":"Dein Name","common_player":"Spieler","common_you":"Du","common_close":"Schließen","common_cancel_caps":"ABBRECHEN","common_continue_caps":"WEITER","common_close_caps":"SCHLIESSEN","settings_language":"Sprache","settings_language_auto":"Automatisch","rules_title_caps":"SPIELREGELN","footer_exit":"Raus","footer_history":"Verlauf ›","footer_rules":"Regeln","mp_joining":"Verbinde mit dem Raum…","mp_waking":"Spielserver wird geweckt… (bis zu einer Minute)","mp_waiting_host":"Warte, bis der Host das Spiel startet…","err_room_not_found":"Diesen Raum gibt es nicht oder er ist abgelaufen.","err_access_denied":"Zugriff verweigert.","err_identity_expired":"Sitzung abgelaufen. Tritt dem Raum erneut bei.","err_room_full":"Der Raum ist voll.","err_relay_full":"Der Spielserver ist voll: versuch es später.","err_invalid_request":"Ungültige Anfrage.","err_host_closed":"Der Host hat den Raum geschlossen.","err_host_gone":"Der Host ist nicht zurückgekommen. Raum abgelaufen.","err_game_started":"Das Spiel hat schon begonnen.","err_left_lobby":"Du hast den Warteraum verlassen. Du kannst wieder beitreten.","err_room_unavailable":"Raum nicht verfügbar.","err_move_limit":"Zuglimit erreicht.","turn_mine":"▶ Du bist dran","turn_theirs":"Gegner ist dran","panel_their_sequence":"Seine Folge","panel_piles":"Stapel zum Ziehen","panel_draw_guide":"Zieh ein Plättchen in beliebiger Farbe","panel_revealed":"Aufgedeckt ({1} + 1)","panel_you_declared":"Angesagt: das Spiel geht weiter","panel_follow_others":"Schau den anderen bis zur Endwertung zu.","log_disconnected":"{1} ist offline","away_cannot_vote":"Du bist ausgeschieden: keine Abstimmung.","choice_question":"Was möchtest du tun?","action_insert":"In die Folge einordnen","action_compare":"Symbol vergleichen","slot_short":"Nr. {1}","final_title":"Letzte Ansage","final_you":"Du bist als Letzter dabei: füll deine Felder aus und sag an oder gib auf.","final_other":"{1} ist als Letzter dabei: ansagen oder aufgeben.","other_drawing":"Zieht ein Plättchen","other_drawing_detail":"Wählt einen Stapel und deckt ein Plättchen dieser Farbe auf.","other_choosing":"Wählt ein Plättchen","other_choosing_detail":"Wählt ein aufgedecktes Plättchen zum Einordnen oder Symbolvergleich.","you_draw":"Zieh ein Plättchen","you_draw_detail":"Tipp auf einen Stapel, um ein Plättchen dieser Farbe aufzudecken.","you_choose":"Wähl ein Plättchen","you_choose_detail":"Wähl ein aufgedecktes Plättchen und ordne es ein oder vergleiche sein Symbol.","declare_only":"Sag deine Folge an","declare_only_detail":"Keine Plättchen mehr: du kannst nur ansagen.","phase_n":"Schritt {1}","declare_caps":"FOLGE ANSAGEN","give_up_caps":"AUFGEBEN","turn_footer":"R{1} - S{2}/{3}","final_ranking":"Endwertung","history_title":"Verlauf","settings_auto_cross":"Sichtbare durchstreichen","history_known":"{1}  ·  {2} von {3} gefunden","history_empty":"Noch keine Züge.","tut1_title":"Ziel","tut1_text":"Errate die aufsteigende Folge in deiner Hand: du siehst die Farben, nicht die Zahlen.","tut2_title":"Lies das Spielbrett","tut2_text":"Jede Zahl hat eine Farbe. In jeder Reihe wechseln die Symbole: Dreieck, Quadrat, Kreis.","tut3_title":"Schritt 1: Ziehen","tut3_text":"Wähl eine Farbe und deck ein verdecktes Plättchen auf: es ist sicher nicht in deiner Hand!","tut4_title":"Schritt 2/A: Einordnen","tut4_text":"Wähl ein aufgedecktes Plättchen und sieh, wo es aufsteigend hingehört (<).","tut5_title":"Schritt 2/B: Vergleichen","tut5_text":"Oder vergleiche ein Symbol mit einem deiner Felder: gleich oder nicht (ja oder nein).","tut6_title":"Folgern","tut6_text":"Gezogene Zahlen werden automatisch gestrichen: das Folgern bleibt dir.","tut7_title":"Ansagen","tut7_text":"Sag auch außerhalb deines Zugs an. Vorsicht: liegst du falsch, bist du raus!","tut_badge":"Jede Farbe nur einmal · Aufsteigend","tut_not_yours":"✕ Nicht deins!","tut_auto_crossed":"Gezogene Zahlen: automatisch gestrichen","tut_win":"Gewonnen!","tut_play_caps":"SPIELEN","orient_label":"Ausrichtung","orient_title":"Dreh dein Handy quer","orient_text":"So siehst du Brett und Plättchen besser, wie in der App.","orient_help":"Dreht sich nichts, schalte die Rotationssperre aus.","orient_button":"Vollbild im Querformat","orient_failed":"Der Browser kann nicht drehen. Dreh dein Handy und löse ggf. die Rotationssperre.","how_to_play":"Spielregeln","err_save_notes":"Notizen nicht speicherbar. Prüf den Browserspeicher.","err_save_session":"Gespeicherte Sitzung nicht aktualisierbar.","conn_retry":"Verbindung weg. Verbinde neu…","err_relay_url":"Ungültige Relay-Adresse.","err_session_read":"Sitzung nicht lesbar oder speicherbar. {1}","err_other_tab":"Die Sitzung ist in einem anderen Tab offen. Spiel dort weiter.","err_code_host":"Gib den 5-stelligen Raumcode vom Host ein.","err_relay_wss":"Das Relay braucht eine wss://-Adresse. Lokal: ?relay=ws://localhost:8080/relay von einer lokalen HTTP-Seite.","err_storage_join":"Erlaube lokalen Speicher im Browser, um beizutreten und weiterzuspielen.","syncing":"Abgleich mit dem Host…","waiting_host":"Warte auf den Host…","err_rejected":"Beitritt abgelehnt.","err_move_not_saved":"Zug nicht gesendet: im Browser nicht speicherbar.","sym_0":"Dreieck","sym_1":"Quadrat","sym_2":"Kreis","sym_3":"Sechseck","sym_4":"Stern","status_0":"Richtige Folge","status_1":"Im Spiel","status_2":"Aufgegeben","status_3":"Falsche Folge","status_4":"Entfernt","tile_label":"Zahl {1}, {2}","tile_hidden":"Verdeckte Zahl","clue_slot":"{1} in Lücke {2} der Folge","clue_same":"{1} hat dasselbe Symbol wie Feld {2}","clue_diff":"{1} hat ein anderes Symbol als Feld {2}","clue_guess_right":"Feld {1}, Zahl {2}: richtig","clue_guess_wrong":"Feld {1}, Zahl {2}: falsch","clue_revealed":"Plättchen {1} aufgedeckt","hist_revealed":"{1} hat {2} aufgedeckt","hist_declared_right":"{1} sagt {2} an · richtige Folge","hist_declared_wrong":"{1} sagt {2} an · falsche Folge","hist_gave_up":"{1} hat aufgegeben","hist_kicked":"{1} wurde entfernt","rack_gap":"Lücke {1}","slot_number":"Feld {1}, Zahl {2}","slot_pick":"Feld {1}, wähl eine Zahl","exclude_symbol":"{1} für Feld {2} ausschließen","rank_you":" · du","points_word":"Punkte","turn_short":"R{1}","app_link":"App installiert? In der App öffnen","entry_title":"Knack deine<br>Folge.","entry_text":"Gib den Code vom Host ein und spiel mit.","room_code":"Raumcode","join_browser":"IM BROWSER SPIELEN","slide_label":"Schritt {1} von {2}","slide_go":"Zu Schritt {1}","slide_prev":"Vorherige Folie","slide_next":"Nächste Folie","room_title":"Raum {1}","connected_players":"Verbundene Spieler","host_chip":"Host","rules_link":"? Regeln: so geht’s","game_over":"Spiel vorbei","pile_label":"Von Stapel {1} ziehen, {2} Plättchen","tile_to_draw":"Plättchen, das gezogen wird","kick_button":"Entfernen ({1}/{2})","reconnecting":"Verbindungsversuch…","which_slot":"Welches Feld?","game_ended":"Spiel beendet","open_history_final":"Im Verlauf steht die Endwertung.","pending_move":"Warte auf Zugbestätigung…","game_started":"Das Spiel hat begonnen.","player_panel":"Spielerbereich","gap_label":"Plättchen zwischen Feld {1} und {2}","board_label":"Zahlenblatt: tippe eine Zahl zum Streichen","connecting_title":"Verbinde…","connecting_text":"Warte auf Raum und Spieler.","slot_n":"Feld {1}","picker_note":"Notier die gefolgerte Zahl. Tipp ein Symbol, um es auszuschließen oder zurückzuholen.","picker_none":"Keine Kandidaten. Prüf Streichungen und ausgeschlossene Symbole.","clear_note":"Notiz löschen","declare_title":"Folge ansagen","one_try":"Du hast nur einen Versuch. Ein Fehler und du bist raus.","confirm_declare":"ANSAGE BESTÄTIGEN","giveup_title":"Auf die Ansage verzichten?","giveup_text":"Dein Spiel endet als „Aufgegeben“.","declares":"{1} sagt an","provisional_ranking":"Zwischenstand","moves":"Züge","back_to_table":"ZURÜCK ZUM TISCH","pref_session":"Gilt nur für diese Sitzung.","storage_off":"Lokaler Speicher ist aus. Schalte ihn ein, um weiterspielen zu können.","page_title":"Crack the Sequence! · Spielen","decl_closed_other":"{1} ist in Runde {2} fertig: {3}.","decl_closed_other_so_far":"{1} ist in Runde {2} fertig: vorerst {3}.","decl_closed_you":"Du bist in Runde {1} fertig: {2}.","decl_closed_you_so_far":"Du bist in Runde {1} fertig: vorerst {2}.","decl_game_goes_on_caps":"▸ ES GEHT WEITER…","decl_other":"{1} hat die Folge angesagt!","decl_out_other":"{1} ist raus und bekommt 0 Punkte.","decl_out_you":"Du bist raus und bekommst 0 Punkte.","decl_right_title":"Richtig angesagt!","decl_wrong_title":"Falsch angesagt!","decl_you":"Du hast deine Folge angesagt!","guide_step":"Schritt {1} von 4 · {2}","guide_t_sequence":"Deine Folge","guide_t_phase1":"Phase 1","guide_t_phase2":"Phase 2","guide_t_insert":"Einordnen","guide_t_deduce":"Folgern","guide_t_symbol":"Symbol vergleichen","guide_done_title":"Tutorial beendet","guide_seq1":"Oben ist *deine geheime Folge*: 5 Plättchen, eins pro Farbe, von der *kleinsten* bis zur *größten* Zahl.","guide_seq2":"Von jedem Feld kennst du die *Farbe*, aber nicht die *Zahl*: Die musst du herausfinden.","guide_draw":"*Phase 1:* Zieh ein Plättchen vom Stapel in der Farbe, die du willst.","guide_drawn":"Du hast die *{1}* aufgedeckt: Sie liegt auf dem Tisch, also *ist sie nicht in deiner Folge*.","guide_ask":"*Phase 2:* Tippe auf ein aufgedecktes Plättchen und frag nach einem Hinweis.","guide_where":"Die *{1}* kommt zwischen Pink und Gelb: *Gelb* ist höher als {1}, *alle anderen* sind niedriger.","guide_elim":"Jetzt *streich von Hand* die unmöglichen Zahlen: Tippe sie einzeln an.","guide_elim_done":"Super! Das Brett zeigt jetzt nur noch mögliche Zahlen.","guide_symbol":"Oder frag, ob eines deiner Felder *dasselbe Symbol* wie ein aufgedecktes Plättchen hat.","guide_pick":"Wähl jetzt das Feld zum Vergleichen: das *violette*, das erste der Folge.","guide_cands":"Das violette Feld hat den Kreis: *Das erste Plättchen ist eins von diesen* ({1}).","guide_end":"Ziehen, Hinweise erfragen, Unmögliches streichen, bis du die ganze Folge hast. Viel Spaß!","guide_hint_pile":"Tippe auf einen Stapel","guide_hint_tile":"Tippe auf die {1}","guide_hint_left":"Noch {1}","guide_hint_56":"Tippe auf die 56 (Kreis)","guide_hint_violet":"Tippe aufs violette Feld","guide_next":"Weiter","guide_grey":"Grau markieren","guide_elim_all":"Alle streichen","guide_finish":"Fertig","guide_replay":"Nochmal","guide_review":"Tutorial ansehen","guide_min":"▲ kleinste Zahl","guide_max":"größte Zahl ▲","guide_up":"aufsteigend","guide_low":"niedriger","guide_high":"höher","guide_yes":"Kreis: JA ✓","decl_label_you":"Deine Ansage","decl_label_other":"Ansage von {1}","decl_wrong_detail":"Das {1} Plättchen war {2}, nicht {3}.","decl_ordinals":"erste|zweite|dritte|vierte|fünfte|sechste|siebte","point_one":"Punkt"},
+  es: {"intro_reveals":"descubre su secuencia","common_your_name":"Tu nombre","common_player":"Jugador","common_you":"Tú","common_close":"Cerrar","common_cancel_caps":"CANCELAR","common_continue_caps":"CONTINUAR","common_close_caps":"CERRAR","settings_language":"Idioma","settings_language_auto":"Automático","rules_title_caps":"CÓMO JUGAR","footer_exit":"Salir","footer_history":"Historial ›","footer_rules":"Reglas","mp_joining":"Conectando con la sala…","mp_waking":"Despertando el servidor… (hasta un minuto)","mp_waiting_host":"Esperando a que el anfitrión empiece la partida…","err_room_not_found":"La sala no existe o ha caducado.","err_access_denied":"Acceso denegado.","err_identity_expired":"Sesión caducada. Vuelve a entrar en la sala.","err_room_full":"La sala está llena.","err_relay_full":"El servidor de juego está lleno: inténtalo más tarde.","err_invalid_request":"Solicitud no válida.","err_host_closed":"El anfitrión ha cerrado la sala.","err_host_gone":"El anfitrión no ha vuelto. La sala ha caducado.","err_game_started":"La partida ya ha empezado.","err_left_lobby":"Has salido de la sala de espera. Puedes volver a entrar.","err_room_unavailable":"Sala no disponible.","err_move_limit":"Límite de jugadas alcanzado.","turn_mine":"▶ Tu turno","turn_theirs":"Turno rival","panel_their_sequence":"Su secuencia","panel_piles":"Montones para robar","panel_draw_guide":"Roba una ficha del color que quieras","panel_revealed":"Fichas reveladas ({1} + 1)","panel_you_declared":"Has declarado: la partida sigue","panel_follow_others":"Sigue a los demás hasta la clasificación final.","log_disconnected":"{1} se ha desconectado","away_cannot_vote":"Estás fuera de la partida: no puedes votar.","choice_question":"¿Qué quieres hacer?","action_insert":"Insertar en la secuencia","action_compare":"Comparar el símbolo","slot_short":"{1}.ª","final_title":"Última declaración","final_you":"Eres el último en juego: completa tus casillas y declara, o ríndete.","final_other":"{1} es el último en juego: puede declarar o rendirse.","other_drawing":"Está robando una ficha","other_drawing_detail":"Elige un montón y revela una ficha de ese color.","other_choosing":"Está eligiendo una ficha","other_choosing_detail":"Elige una ficha revelada para insertarla en su secuencia o comparar su símbolo.","you_draw":"Roba una ficha","you_draw_detail":"Toca un montón para revelar una ficha de ese color.","you_choose":"Elige una ficha","you_choose_detail":"Elige una ficha revelada e insértala en tu secuencia o compara su símbolo.","declare_only":"Declara tu secuencia","declare_only_detail":"No quedan fichas: solo puedes declarar.","phase_n":"Fase {1}","declare_caps":"DECLARAR SECUENCIA","give_up_caps":"RENDIRSE","turn_footer":"T{1} - J{2}/{3}","final_ranking":"Clasificación final","history_title":"Historial","settings_auto_cross":"Tachar fichas visibles","history_known":"{1}  ·  {2} de {3} descubiertas","history_empty":"Aún no hay jugadas.","tut1_title":"Objetivo","tut1_text":"Adivina la secuencia creciente de tu mano: ves los colores, no los números.","tut2_title":"Lee el tablero","tut2_text":"Cada número tiene un solo color. En cada fila los símbolos rotan: triángulo, cuadrado, círculo.","tut3_title":"Fase 1: Roba","tut3_text":"Elige un color para revelar una ficha oculta: ¡seguro que no está en tu mano!","tut4_title":"Fase 2/A: Insertar","tut4_text":"Elige una ficha revelada y mira dónde encaja en orden creciente (<).","tut5_title":"Fase 2/B: Comparar","tut5_text":"O compara un símbolo con una de tus casillas y mira si es el mismo (sí o no).","tut6_title":"Deduce","tut6_text":"Los números ya salidos se tachan solos: las deducciones son cosa tuya.","tut7_title":"Declara","tut7_text":"Declara incluso fuera de tu turno. Cuidado: ¡si fallas, quedas fuera!","tut_badge":"Cada color aparece una vez · Orden creciente","tut_not_yours":"✕ ¡No es tuya!","tut_auto_crossed":"Números ya salidos: tachados solos","tut_win":"¡Ganas!","tut_play_caps":"JUGAR","orient_label":"Orientación del teléfono","orient_title":"Gira el teléfono en horizontal","orient_text":"Verás mejor el tablero y tus fichas, como en la app.","orient_help":"Si la pantalla no gira, desactiva el bloqueo de rotación.","orient_button":"Pantalla completa en horizontal","orient_failed":"El navegador no puede girar la pantalla. Gira el teléfono y quita el bloqueo si hace falta.","how_to_play":"Cómo jugar","err_save_notes":"No se pudieron guardar las notas. Revisa el espacio del navegador.","err_save_session":"No se pudo actualizar la sesión guardada.","conn_retry":"Conexión perdida. Reconectando…","err_relay_url":"Dirección del relay no válida.","err_session_read":"No se pudo leer ni guardar la sesión. {1}","err_other_tab":"La sesión se abrió en otra pestaña. Sigue allí.","err_code_host":"Introduce el código de sala de 5 caracteres que muestra el anfitrión.","err_relay_wss":"El relay necesita una dirección wss://. Para pruebas locales usa ?relay=ws://localhost:8080/relay desde una página HTTP local.","err_storage_join":"Permite el almacenamiento local del navegador para entrar y recuperar la partida.","syncing":"Sincronizando con el anfitrión…","waiting_host":"Esperando al anfitrión…","err_rejected":"Entrada rechazada.","err_move_not_saved":"Jugada no enviada: no se pudo guardar en el navegador.","sym_0":"triángulo","sym_1":"cuadrado","sym_2":"círculo","sym_3":"hexágono","sym_4":"estrella","status_0":"Secuencia exacta","status_1":"En juego","status_2":"Se rindió","status_3":"Secuencia errónea","status_4":"Expulsado","tile_label":"Número {1}, {2}","tile_hidden":"Número oculto","clue_slot":"{1} en el hueco {2} de la secuencia","clue_same":"{1} tiene el mismo símbolo que la casilla {2}","clue_diff":"{1} tiene un símbolo distinto de la casilla {2}","clue_guess_right":"Casilla {1}, número {2}: correcto","clue_guess_wrong":"Casilla {1}, número {2}: incorrecto","clue_revealed":"Ficha {1} revelada","hist_revealed":"{1} reveló {2}","hist_declared_right":"{1} declaró {2} · secuencia exacta","hist_declared_wrong":"{1} declaró {2} · secuencia errónea","hist_gave_up":"{1} se rindió","hist_kicked":"{1} fue expulsado","rack_gap":"Hueco {1}","slot_number":"Casilla {1}, número {2}","slot_pick":"Casilla {1}, elige un número","exclude_symbol":"Descartar {1} en la casilla {2}","rank_you":" · tú","points_word":"puntos","turn_short":"T{1}","app_link":"¿Tienes la app? Ábrela allí","entry_title":"Descifra tu<br>secuencia.","entry_text":"Introduce el código del anfitrión para jugar.","room_code":"Código de sala","join_browser":"ENTRAR AQUÍ","slide_label":"Paso {1} de {2}","slide_go":"Ir al paso {1}","slide_prev":"Diapositiva anterior","slide_next":"Diapositiva siguiente","room_title":"Sala {1}","connected_players":"Jugadores conectados","host_chip":"Anfitrión","rules_link":"? Reglas: cómo jugar","game_over":"Partida terminada","pile_label":"Robar del montón {1}, {2} fichas","tile_to_draw":"Ficha que se robará","kick_button":"Expulsar ({1}/{2})","reconnecting":"Intentando reconectar…","which_slot":"¿Qué casilla?","game_ended":"Partida concluida","open_history_final":"Abre el historial para ver la clasificación final.","pending_move":"Esperando confirmación de la jugada…","game_started":"La partida ha empezado.","player_panel":"Panel del jugador","gap_label":"Fichas entre las casillas {1} y {2}","board_label":"Hoja de números: toca un número para tacharlo","connecting_title":"Conectando…","connecting_text":"Esperando la sala y los jugadores.","slot_n":"Casilla {1}","picker_note":"Anota el número que has deducido. Toca un símbolo para descartarlo o recuperarlo.","picker_none":"Ningún candidato. Revisa los tachados y los símbolos descartados.","clear_note":"Borrar nota","declare_title":"Declarar secuencia","one_try":"Solo tienes un intento. Si fallas, quedas fuera.","confirm_declare":"CONFIRMAR DECLARACIÓN","giveup_title":"¿Renunciar a la declaración?","giveup_text":"Tu partida terminará como «Se rindió».","declares":"{1} declara","provisional_ranking":"Clasificación provisional","moves":"Jugadas","back_to_table":"VOLVER A LA MESA","pref_session":"Ajuste válido solo para esta sesión.","storage_off":"El almacenamiento local está desactivado. Actívalo para recuperar la partida.","page_title":"Crack the Sequence! · Jugar","decl_closed_other":"{1} ha terminado en el turno {2}: {3}.","decl_closed_other_so_far":"{1} ha terminado en el turno {2}: por ahora {3}.","decl_closed_you":"Has terminado en el turno {1}: {2}.","decl_closed_you_so_far":"Has terminado en el turno {1}: por ahora {2}.","decl_game_goes_on_caps":"▸ LA PARTIDA SIGUE…","decl_other":"¡{1} ha declarado su secuencia!","decl_out_other":"{1} queda fuera con 0 puntos.","decl_out_you":"Quedas fuera con 0 puntos.","decl_right_title":"¡Declaración correcta!","decl_wrong_title":"¡Declaración incorrecta!","decl_you":"¡Has declarado tu secuencia!","guide_step":"Paso {1} de 4 · {2}","guide_t_sequence":"Tu secuencia","guide_t_phase1":"Fase 1","guide_t_phase2":"Fase 2","guide_t_insert":"Insertar","guide_t_deduce":"Deduce","guide_t_symbol":"Comparar símbolo","guide_done_title":"Tutorial completado","guide_seq1":"Arriba está *tu secuencia secreta*: 5 fichas, una por color, del número *menor* al *mayor*.","guide_seq2":"De cada casilla conoces el *color*, pero no el *número*: eso tienes que descubrirlo tú.","guide_draw":"*Fase 1:* roba una ficha del montón del color que quieras.","guide_drawn":"Has descubierto el *{1}*: está en la mesa, así que *no puede estar en tu secuencia*.","guide_ask":"*Fase 2:* toca una ficha revelada y pide una pista.","guide_where":"El *{1}* va entre el rosa y el amarillo: el *amarillo* es mayor que {1}, *todas las demás* son menores.","guide_elim":"Ahora *elimina a mano* los números imposibles: tócalos uno a uno.","guide_elim_done":"¡Genial! El tablero ahora solo muestra los números aún posibles.","guide_symbol":"O pregunta si una de tus casillas tiene *el mismo símbolo* que una ficha revelada.","guide_pick":"Ahora elige la casilla que comparar: la *violeta*, la primera de la secuencia.","guide_cands":"La casilla violeta tiene el círculo: *la primera ficha será una de estas* ({1}).","guide_end":"Roba, pide pistas y elimina los números imposibles hasta descubrir toda la secuencia. ¡Buena partida!","guide_hint_pile":"Toca un montón","guide_hint_tile":"Toca el {1}","guide_hint_left":"Quedan {1}","guide_hint_56":"Toca el 56 (círculo)","guide_hint_violet":"Toca la casilla violeta","guide_next":"Siguiente","guide_grey":"Marcar en gris","guide_elim_all":"Eliminar todos","guide_finish":"Fin","guide_replay":"Repetir","guide_review":"Repetir tutorial","guide_min":"▲ número menor","guide_max":"número mayor ▲","guide_up":"orden creciente","guide_low":"menores","guide_high":"mayor","guide_yes":"Círculo: SÍ ✓","decl_label_you":"Tu declaración","decl_label_other":"Declaración de {1}","decl_wrong_detail":"La {1} ficha era {2}, no {3}.","decl_ordinals":"primera|segunda|tercera|cuarta|quinta|sexta|séptima","point_one":"punto"}
 };
 const LANGUAGES = [["auto", null], ["en", "English"], ["it", "Italiano"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"]];
 function savedLanguage() {
@@ -848,6 +995,7 @@ function setLanguage(choice) {
   catch { /* la scelta vale per questa visita */ }
   applyStaticTexts();
   Tutorial.reset();
+  Guide.reset();
   render();
 }
 function languagePicker() {
@@ -907,7 +1055,7 @@ let roomCode = (params.get("room") || "").toUpperCase().slice(0, 5);
 let playerName = "", token = "", currentGameId = "", sequence = 0, pending = null;
 let socket = null, reconnectTimer = null, handshakeTimer = null, retryDelay = 1000;
 let active = false, ready = false, synchronized = false, lastHostReply = 0;
-let selectedTile = null, compareMode = false, detailsOpen = false;
+let selectedTile = null, compareMode = false, detailsOpen = false, waveStart = 0;
 let view = null, lobby = null, screen = "entry", autoCross = true;
 let notes = [], crossedByHand = new Set(), excludedSymbols = [];
 let dialogState = null, declarationQueue = [], seenDeclarations = new Set(), finalShown = false;
@@ -1351,7 +1499,7 @@ async function playIntro() {
   const back = number => `<div class="ix-back" style="--tile:${TILE_COLORS[colorOf(number)]}"></div>`;
   try {
     // Al primo accesso c'è il tutorial: l'animazione parte quando lo si chiude.
-    while (document.getElementById("tutorial")?.open) await sleep(200);
+    while (document.getElementById("tutorial")?.open || Guide.isOpen()) await sleep(200);
     document.body.append(layer);
     await sleep(400);
     for (const { player, seat } of opponents) {
@@ -1975,7 +2123,7 @@ const Tutorial = (() => {
   function markup() {
     const slides = SLIDES.map((S, i) => `<section class="tu-slide" aria-label="${t('slide_label', i + 1, SLIDES.length)}"><header class="tu-hd"><h2>${escapeHtml(t(S.title))}</h2><p>${escapeHtml(t(S.text))}</p></header><div class="tu-scene"></div></section>`).join('');
     const dotsHtml = SLIDES.map((S, i) => `<button type="button" class="tu-dot" data-tut="dot" data-value="${i}" aria-label="${t('slide_go', i + 1)}"></button>`).join('');
-    return `<div class="tu-head"><span>${t('rules_title_caps')}</span><button type="button" class="ghost" data-tut="close" aria-label="${t('common_close')}">×</button></div><div class="tu-stage"><div class="tu-fit"><div class="tu-device"><div class="tu-track">${slides}</div></div></div></div><div class="tu-ctrl"><button type="button" class="tu-arw" data-tut="prev" aria-label="${t('slide_prev')}">‹</button><div class="tu-dots">${dotsHtml}</div><button type="button" class="tu-arw" data-tut="next" aria-label="${t('slide_next')}">›</button></div>`;
+    return `<div class="tu-head"><span>${t('rules_title_caps')}</span><div><button type="button" data-tut="guide">${t('guide_review')}</button><button type="button" class="ghost" data-tut="close" aria-label="${t('common_close')}">×</button></div></div><div class="tu-stage"><div class="tu-fit"><div class="tu-device"><div class="tu-track">${slides}</div></div></div></div><div class="tu-ctrl"><button type="button" class="tu-arw" data-tut="prev" aria-label="${t('slide_prev')}">‹</button><div class="tu-dots">${dotsHtml}</div><button type="button" class="tu-arw" data-tut="next" aria-label="${t('slide_next')}">›</button></div>`;
   }
   function setActive(i) {
     i = Math.max(0, Math.min(SLIDES.length - 1, i));
@@ -2011,6 +2159,7 @@ const Tutorial = (() => {
       if (!b || b.disabled) return;
       const act = b.dataset.tut;
       if (act === 'close') close();
+      else if (act === 'guide') { close(); Guide.open(); }
       else if (act === 'prev') goTo(cur - 1);
       else if (act === 'next') goTo(cur + 1);
       else if (act === 'dot') goTo(Number(b.dataset.value));
@@ -2081,13 +2230,322 @@ const Tutorial = (() => {
   }
   return { open, close, reset };
 })();
-/** Alla prima partita vista in questo browser il tutorial si apre da solo, una volta. */
+/**
+ * Tutorial guidato della prima partita: una partita d'esempio, sempre con gli stessi numeri, in un
+ * dialog a tutto schermo. Fumetti e riflettore guidano in quattro passi; si avanza toccando gli
+ * elementi indicati. Porting di "Tutorial partita.html", come GuidedTutorial.kt nell'app.
+ */
+const Guide = (() => {
+  const COLORS = TILE_COLORS.slice(0, 5);
+  const gColor = n => COLORS[(n - 1) % 5];
+  const gShape = n => ["tr", "sq", "ci"][Math.floor((n - 1) / 5) % 3];
+  const REVEALED = [56, 17, 3, 54, 10];
+  const OPPONENTS = [[8, 11, 25, 37, 59], [5, 12, 14, 31, 38]];
+  const DRAW = [46, 47, 43, 44, 45];
+  const SLOT_COLORS = [4, 2, 3, 0, 1];
+  const PILE_X = [83, 146, 209, 273, 336];
+  const SLOT_X = i => 455 + i * 163.5;
+  const CELL = n => ({ x: 428 + Math.floor((n - 1) / 5) * 70, y: 115 + ((n - 1) % 5) * 89 });
+  let dialog = null, scene = null, cells = {}, timers = [], st = {}, reduce = false;
+  const $ = id => scene.querySelector("#gt-" + id);
+  const at = (ms, action) => timers.push(setTimeout(action, reduce ? 0 : ms));
+  const shape = (n, small) => `<span class="gt-sh ${gShape(n)}"${small ? ' style="transform:scale(.62)"' : ""}>${n}</span>`;
+  /** I testi usano *…* per il grassetto, come nell'app. */
+  const rich = text => escapeHtml(text).replace(/\*([^*]+)\*/g, "<b>$1</b>");
+  const reflow = element => void element.offsetWidth;
+  const pressable = (element, label, action) => {
+    element.setAttribute("role", "button");
+    element.tabIndex = 0;
+    element.setAttribute("aria-label", label);
+    element.onclick = action;
+    element.onkeydown = event => { if (event.key === "Enter" || event.key === " ") { event.preventDefault(); action(); } };
+  };
+  const unpress = element => {
+    element.onclick = element.onkeydown = null;
+    element.removeAttribute("role");
+    element.tabIndex = -1;
+  };
+
+  function build() {
+    const side = `<div class="gt-abs gt-side">
+      <div class="gt-abs gt-who"><span class="gt-av">${escapeHtml(t("common_you").slice(0, 1).toUpperCase())}</span><b>${t("common_you")}</b><span class="gt-turn">${t("turn_mine")}</span></div>
+      <div class="gt-abs gt-t19" style="left:13px;top:96px">${t("panel_piles")}</div>
+      <div class="gt-abs" style="left:13px;top:124px;width:310px;font-size:17px;font-weight:800;line-height:1.15;color:#F2E04A">${t("panel_draw_guide")}</div>
+      ${PILE_X.map((x, i) => `<div class="gt-abs gt-pile" id="gt-pile${i}" style="left:${x - 70}px;top:176px;background:${COLORS[i]};--d:color-mix(in srgb,${COLORS[i]},#000 18%)"></div><div class="gt-abs gt-cnt" id="gt-cnt${i}" style="left:${x - 70}px;top:220px">7</div>`).join("")}
+      <div class="gt-abs" style="left:13px;top:251px;width:309px;height:2px;background:#2C3A5A"></div>
+      <div class="gt-abs gt-t19" style="left:13px;top:262px;color:#7D879E">${t("panel_revealed", 5)}</div>
+      ${REVEALED.map((n, i) => `<div class="gt-abs gt-rvt on up dim" id="gt-rv${i}" style="left:${16 + i * 53}px;top:294px;background:${gColor(n)}"><span class="gt-face">${shape(n, true)}</span></div>`).join("")}
+      <div class="gt-abs" style="left:278px;top:294px;width:40px;height:50px;border:3px dashed #7D879E;border-radius:9px;display:flex;align-items:center;justify-content:center;font-size:24px;color:#A9B4CC">+</div>
+      <div class="gt-abs gt-phase"><span class="gt-p">${t("phase_n", "1/2")}</span><span class="gt-pt">${t("you_draw")}</span><span style="margin-left:auto">▸</span></div>
+      <div class="gt-abs gt-foot">${t("turn_footer", 1, 1, 3)} <span style="color:#17D9C6">${t("footer_history")}</span><span style="color:#B9A6FF">${t("footer_rules")}</span><span style="color:#FF8C69">${t("footer_exit")}</span></div>
+    </div>`;
+    let board = "";
+    for (let i = 0; i < 6; i++) board += `<div class="gt-abs gt-gap" id="gt-g${i}" style="left:${18 + i * 163.5}px;top:23px"></div>`;
+    SLOT_COLORS.forEach((color, i) => {
+      board += `<div class="gt-abs gt-slot" id="gt-s${i}" style="left:${38 + i * 163.5}px;top:11px;border-color:${COLORS[color]}"><span class="gt-q">?</span><div class="gt-col">
+        <svg width="14" height="14" viewBox="0 0 20 20"><polygon points="10,2 19,18 1,18" fill="#1A2236"/></svg>
+        <svg width="13" height="13" viewBox="0 0 20 20"><rect x="2" y="2" width="16" height="16" fill="#1A2236"/></svg>
+        <svg width="14" height="14" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8" fill="#1A2236"/></svg></div></div>`;
+    });
+    const off = new Set([...OPPONENTS.flat(), ...REVEALED]);
+    for (let r = 0; r < 5; r++) for (let c = 0; c < 12; c++) {
+      const n = r + 1 + 5 * c;
+      board += `<div class="gt-abs gt-cell${off.has(n) ? " off" : ""}" data-n="${n}" style="left:${11 + c * 70}px;top:${104 + r * 89}px;background-color:${gColor(n)}">${shape(n)}<span class="gt-ring"></span></div>`;
+    }
+    scene.innerHTML = `${side}<div class="gt-abs gt-board">${board}</div><div class="gt-spot off" id="gt-spot"></div><div id="gt-ui"></div>`;
+    cells = {};
+    scene.querySelectorAll(".gt-cell").forEach(element => { cells[Number(element.dataset.n)] = element; });
+  }
+  function grey(n) {
+    const element = cells[n];
+    element.classList.remove("hit", "flag");
+    reflow(element);
+    element.classList.add("hit", "off");
+    unpress(element);
+  }
+  function spot(x, y, w, h, r = 22) {
+    const element = $("spot");
+    element.classList.remove("off");
+    Object.assign(element.style, { left: x + "px", top: y + "px", width: w + "px", height: h + "px", borderRadius: r + "px" });
+  }
+  function coach({ x, y, step, text, hint = "", buttons = [] }) {
+    $("coach")?.remove();
+    const box = document.createElement("div");
+    box.className = "gt-coach";
+    box.id = "gt-coach";
+    box.setAttribute("aria-live", "polite");
+    Object.assign(box.style, { left: x + "px", top: y + "px" });
+    box.innerHTML = `<div class="gt-step"><i>${escapeHtml(step)}</i></div><p>${rich(text)}</p>${hint || buttons.length ? `<div class="gt-row"><span class="gt-hint">${escapeHtml(hint)}</span></div>` : ""}`;
+    const row = box.querySelector(".gt-row");
+    for (const spec of buttons) {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "gt-cbtn " + (spec.cls || "");
+      button.textContent = spec.label;
+      button.addEventListener("click", spec.action);
+      row.append(button);
+    }
+    $("ui").append(box);
+    box.querySelector("button")?.focus({ preventScroll: true });
+  }
+  function tag(id, text, x, y, cls = "") {
+    $("ui").insertAdjacentHTML("beforeend", `<div class="gt-tag ${cls}" id="gt-${id}" style="left:${x}px;top:${y}px">${escapeHtml(text)}</div>`);
+    reflow($(id));
+    $(id).classList.add("in");
+  }
+  function clearUI() { $("ui").innerHTML = ""; $("menu")?.remove(); }
+  function setPhase(pill, title) { scene.querySelector(".gt-p").textContent = t("phase_n", pill); scene.querySelector(".gt-pt").textContent = title; }
+  const stepLabel = (n, name) => t("guide_step", n, name);
+
+  // Passo 1: la propria sequenza.
+  function step1() {
+    clearUI();
+    spot(440, 14, 826, 100);
+    scene.querySelectorAll(".gt-slot").forEach((slot, i) => at(200 + i * 120, () => { slot.classList.remove("pop"); reflow(slot); slot.classList.add("pop"); }));
+    at(900, () => tag("min", t("guide_min"), SLOT_X(0) + 65, 126));
+    at(1100, () => tag("max", t("guide_max"), SLOT_X(4) + 65, 126));
+    at(1300, () => {
+      $("ui").insertAdjacentHTML("beforeend", `<div class="gt-arrow" id="gt-arr" style="left:${SLOT_X(0) + 140}px;top:142px;width:${SLOT_X(4) - SLOT_X(0) - 160}px"></div>`);
+      reflow($("arr"));
+      $("arr").classList.add("in");
+      tag("up", t("guide_up"), (SLOT_X(0) + SLOT_X(4)) / 2 + 65, 160);
+    });
+    at(1500, () => coach({ x: 620, y: 230, step: stepLabel(1, t("guide_t_sequence")), text: t("guide_seq1"), buttons: [{ label: t("guide_next"), action: step1b }] }));
+  }
+  function step1b() {
+    scene.querySelectorAll(".gt-q").forEach((q, i) => at(i * 120, () => q.classList.add("in")));
+    coach({ x: 620, y: 230, step: stepLabel(1, t("guide_t_sequence")), text: t("guide_seq2"), buttons: [{ label: t("guide_next"), action: step2 }] });
+  }
+  // Passo 2: fase 1, si pesca.
+  function step2() {
+    clearUI();
+    setPhase("1/2", t("you_draw"));
+    spot(76, 180, 323, 90, 16);
+    PILE_X.forEach((_, i) => {
+      const pile = $("pile" + i);
+      pile.classList.add("ask");
+      pressable(pile, t("pile_label", i + 1, 7), () => draw(i));
+    });
+    coach({ x: 440, y: 150, step: stepLabel(2, t("guide_t_phase1")), text: t("guide_draw"), hint: t("guide_hint_pile") });
+  }
+  function draw(i) {
+    if (st.drawn) return;
+    const n = DRAW[i];
+    st.drawn = n;
+    PILE_X.forEach((_, k) => { const pile = $("pile" + k); pile.classList.remove("ask"); unpress(pile); });
+    $("cnt" + i).textContent = "6";
+    scene.querySelector(".gt-side").insertAdjacentHTML("beforeend", `<div class="gt-abs gt-rvt" id="gt-rvN" style="left:278px;top:294px;background:${gColor(n)}"><span class="gt-back"></span><span class="gt-face">${shape(n, true)}</span></div>`);
+    const card = $("rvN");
+    card.style.transition = "none";
+    card.style.transform = `translate(${PILE_X[i] - 70 + 7 - 278}px,${176 - 4 - 294}px)`;
+    reflow(card);
+    card.style.transition = "";
+    card.classList.add("on");
+    at(60, () => { card.style.transform = ""; });
+    at(650, () => card.classList.add("half"));
+    at(830, () => { card.classList.add("up"); card.classList.remove("half"); });
+    const c = CELL(n);
+    at(1300, () => {
+      spot(c.x - 12, c.y - 12, 90, 109, 16);
+      coach({ x: c.x > 900 ? c.x - 400 : c.x + 110, y: 300, step: stepLabel(2, t("guide_t_phase1")), text: t("guide_drawn", n),
+        buttons: [{ label: t("guide_grey"), action: () => { grey(n); at(500, step3); } }] });
+    });
+  }
+  // Passo 3: fase 2, dove si inserisce la tessera e cosa si deduce.
+  function step3() {
+    clearUI();
+    setPhase("2/2", t("you_choose"));
+    spot(339, 299, 58, 68, 14);
+    const card = $("rvN");
+    card.classList.add("ask");
+    pressable(card, t("tile_label", st.drawn, symbolName(["tr", "sq", "ci"].indexOf(gShape(st.drawn)))), () => openMenu(card, "pos"));
+    coach({ x: 440, y: 250, step: stepLabel(3, t("guide_t_phase2")), text: t("guide_ask"), hint: t("guide_hint_tile", st.drawn) });
+  }
+  function openMenu(card, mode) {
+    card.classList.remove("ask");
+    card.classList.add("sel");
+    unpress(card);
+    const r = card.getBoundingClientRect(), s = scene.getBoundingClientRect(), k = s.width / 1288;
+    const x = (r.right - s.left) / k + 12, y = (r.top - s.top) / k - 40;
+    scene.insertAdjacentHTML("beforeend", `<div class="gt-menu" id="gt-menu" style="left:${x}px;top:${y}px"><button type="button" class="gt-mbtn" id="gt-mPos" ${mode === "pos" ? "" : "disabled"}>${t("action_insert")}</button><button type="button" class="gt-mbtn" id="gt-mSym" ${mode === "sym" ? "" : "disabled"}>${t("action_compare")}</button></div>`);
+    spot(76, 290, 330, 130, 16);
+    const button = $(mode === "pos" ? "mPos" : "mSym");
+    button.onclick = mode === "pos" ? insert : pickSlot;
+    button.focus({ preventScroll: true });
+    $("coach")?.remove();
+  }
+  function insert() {
+    $("menu").remove();
+    const n = st.drawn;
+    spot(440, 14, 826, 100);
+    [0, 1, 2, 3].forEach(i => { $("s" + i).style.transform = "translateX(-12px)"; $("g" + i).style.transform = "translateX(-12px)"; });
+    $("s4").style.transform = "translateX(14px)";
+    $("g5").style.transform = "translateX(14px)";
+    $("g4").style.opacity = "0";
+    const tx = 1099 - 20, ty = 39;
+    scene.insertAdjacentHTML("beforeend", `<div class="gt-fly gt-rvt on up" id="gt-flyN" style="left:${tx}px;top:${ty}px;background:${gColor(n)};opacity:1;border-color:#fff"><span class="gt-face">${shape(n, true)}</span></div>`);
+    const fly = $("flyN");
+    fly.style.transition = "none";
+    fly.style.transform = `translate(${70 + 278 - tx}px,${12 + 294 - ty}px)`;
+    reflow(fly);
+    fly.style.transition = "";
+    at(80, () => { fly.style.transform = ""; });
+    at(900, () => {
+      tag("low", t("guide_low"), (SLOT_X(0) + SLOT_X(3) + 131) / 2, 126);
+      tag("high", t("guide_high"), SLOT_X(4) + 80, 126);
+      coach({ x: 560, y: 210, step: stepLabel(3, t("guide_t_insert")), text: t("guide_where", n), buttons: [{ label: t("guide_next"), action: eliminate }] });
+    });
+  }
+  function eliminate() {
+    clearUI();
+    const n = st.drawn;
+    st.todo = new Set(Object.keys(cells).map(Number).filter(m => !cells[m].classList.contains("off") && (gColor(m) === COLORS[1] ? m < n : m > n)));
+    spot(424, 108, 844, 452, 18);
+    st.todo.forEach(m => {
+      cells[m].classList.add("flag");
+      pressable(cells[m], t("tile_label", m, symbolName(["tr", "sq", "ci"].indexOf(gShape(m)))), () => {
+        if (!st.todo.delete(m)) return;
+        grey(m);
+        updateElim();
+      });
+    });
+    updateElim();
+  }
+  function updateElim() {
+    const left = st.todo.size;
+    if (!left) {
+      coach({ x: 30, y: 130, step: stepLabel(3, t("guide_t_deduce")), text: t("guide_elim_done"), buttons: [{ label: t("guide_next"), action: step4 }] });
+      return;
+    }
+    coach({ x: 30, y: 130, step: stepLabel(3, t("guide_t_deduce")), text: t("guide_elim"), hint: t("guide_hint_left", left),
+      buttons: [{ label: t("guide_elim_all"), cls: "ghost", action: () => [...st.todo].forEach((m, i) => at(i * 70, () => { if (st.todo.delete(m)) grey(m); if (!st.todo.size) updateElim(); })) }] });
+  }
+  // Passo 4: fase 2, stesso simbolo.
+  function step4() {
+    clearUI();
+    const card = $("rv0");
+    st.symTile = card;
+    spot(76, 299, 56, 68, 14);
+    card.classList.remove("dim");
+    card.classList.add("ask");
+    pressable(card, t("tile_label", 56, symbolName(2)), () => openMenu(card, "sym"));
+    coach({ x: 440, y: 250, step: stepLabel(4, t("guide_t_symbol")), text: t("guide_symbol"), hint: t("guide_hint_56") });
+  }
+  function pickSlot() {
+    $("menu").remove();
+    spot(SLOT_X(0) - 22, 14, 158, 100, 18);
+    st.circle = $("s0").querySelectorAll(".gt-col svg")[2];
+    st.circle.classList.add("ask");
+    const slot = $("s0");
+    slot.style.cursor = "pointer";
+    pressable(slot, t("guide_hint_violet"), answer);
+    coach({ x: 640, y: 150, step: stepLabel(4, t("guide_t_symbol")), text: t("guide_pick"), hint: t("guide_hint_violet") });
+    slot.focus({ preventScroll: true });
+  }
+  function answer() {
+    const slot = $("s0");
+    unpress(slot);
+    slot.style.cursor = "";
+    st.circle.classList.remove("ask");
+    st.circle.querySelector("circle").setAttribute("fill", "#2FB36B");
+    st.circle.style.transform = "scale(1.5)";
+    st.symTile.classList.remove("sel");
+    st.symTile.classList.add("dim");
+    tag("yes", t("guide_yes"), SLOT_X(0) + 65, 124, "ok");
+    const cands = Object.keys(cells).map(Number).filter(m => gColor(m) === COLORS[4] && gShape(m) === "ci" && !cells[m].classList.contains("off"));
+    at(700, () => {
+      spot(424, 14, 844, 546, 18);
+      cands.forEach((m, i) => at(i * 180, () => cells[m].classList.add("cand")));
+      at(cands.length * 180 + 300, () => coach({ x: 30, y: 130, step: stepLabel(4, t("guide_t_symbol")), text: t("guide_cands", cands.join(", ")),
+        buttons: [{ label: t("guide_finish"), cls: "go", action: done }] }));
+    });
+  }
+  function done() {
+    clearUI();
+    $("spot").classList.add("off");
+    coach({ x: 464, y: 190, step: t("guide_done_title"), text: t("guide_end"),
+      buttons: [{ label: t("guide_replay"), cls: "ghost", action: start }, { label: t("tut_play_caps"), cls: "go", action: close }] });
+  }
+
+  function start() {
+    timers.forEach(clearTimeout);
+    timers = [];
+    st = {};
+    build();
+    step1();
+  }
+  function fit() { scene?.style.setProperty("--s", Math.min(innerWidth / 1288, innerHeight / 579)); }
+  function open() {
+    dialog = document.getElementById("guide");
+    if (!dialog) return;
+    dialog.innerHTML = `<button type="button" class="gt-x" aria-label="${t("common_close")}">✕</button><div class="gt-scene" role="application" aria-label="${t("how_to_play")}"></div>`;
+    if (!dialog.open) dialog.showModal();
+    scene = dialog.querySelector?.(".gt-scene");
+    if (!scene) return;
+    reduce = !motionOn();
+    dialog.querySelector(".gt-x").addEventListener("click", close);
+    if (!dialog.dataset.wired) {
+      dialog.dataset.wired = "1";
+      dialog.addEventListener("close", stop);
+      window.addEventListener("resize", fit);
+    }
+    fit();
+    start();
+  }
+  function stop() { timers.forEach(clearTimeout); timers = []; }
+  function close() { stop(); if (dialog?.open) dialog.close(); }
+  /** Cambio lingua: se è aperto riparte con i nuovi testi. */
+  function reset() { if (dialog?.open) open(); }
+  const isOpen = () => Boolean(document.getElementById("guide")?.open);
+  return { open, close, reset, isOpen };
+})();
+/** Alla prima partita vista in questo browser il tutorial guidato si apre da solo, una volta. */
 function maybeFirstTutorial() {
   let seen = false;
   try { seen = localStorage.getItem("tutorialSeen") === "1"; } catch { /* memoria non disponibile */ }
   if (seen) return;
   try { localStorage.setItem("tutorialSeen", "1"); } catch { /* memoria non disponibile */ }
-  Tutorial.open();
+  Guide.open();
 }
 function renderLobby() {
   return `<section class="entry stack"><p class="brand">Crack the Sequence!</p><div class="row spread"><h1>${t("room_title", escapeHtml(roomCode))}</h1><button class="small ghost" data-act="leave">${t("footer_exit")}</button></div><div class="panel stack"><h2>${t("connected_players")}</h2><ul class="players">${lobby.names.map((name, index) => `<li class="player ${index === lobby.seat ? "me" : ""}"><span class="avatar" style="background:${PLAYER_COLORS[index % PLAYER_COLORS.length]}">${escapeHtml(name.slice(0, 1).toUpperCase())}</span><span class="player-name">${escapeHtml(name)}</span>${index === lobby.seat ? `<span class="chip">${t("common_you")}</span>` : ""}${index === 0 ? `<span class="chip">${t("host_chip")}</span>` : ""}</li>`).join("")}</ul><p class="muted">${t("mp_waiting_host")}</p><button class="rules-link" data-act="rules">${t("rules_link")}</button></div></section>`;
@@ -2105,6 +2563,7 @@ function cell(number, options = {}) {
   if (options.action) return `<button ${attrs} data-act="${options.action}" data-value="${number}" ${options.disabled ? "disabled" : ""} ${options.pressed !== undefined ? `aria-pressed="${options.pressed}"` : ""}>${symbolSvg(symbolOf(number), number)}</button>`;
   return `<span ${attrs} role="img">${symbolSvg(symbolOf(number), number)}</span>`;
 }
+const PILE_WAVE_STEP = 220;
 function phaseCard(pill, title, body, tint) {
   const open = detailsOpen && body;
   return `<button type="button" class="g-card ${tint}" ${body ? `data-act="details" aria-expanded="${!!open}"` : "disabled"}><span class="g-card-top">${pill ? `<span class="g-pill">${t("phase_n", pill)}</span>` : ""}<span class="g-card-title">${escapeHtml(title)}</span>${body ? `<span aria-hidden="true">${open ? "▾" : "▸"}</span>` : ""}</span>${open ? `<span class="g-card-body">${escapeHtml(body)}</span>` : ""}</button>`;
@@ -2119,7 +2578,9 @@ function renderSide(ownTurn, usable) {
   html += `</section><div class="g-scroll" data-scroll="side">`;
 
   if (ownTurn && view.phase === 0) {
-    html += `<section class="g-section"><h2 class="g-label">${t("panel_piles")}</h2><p class="g-guide">${t("panel_draw_guide")}</p><div class="g-piles">${view.supplyCounts.map((supply, color) => [supply + (intro?.pileBack[color] || 0), color]).map(([count, color]) => `<button class="g-pile${count ? " glow" : " empty"}" style="--tile:${TILE_COLORS[color]}" data-act="reveal" data-value="${color}" aria-label="${t("pile_label", color + 1, count)}" ${usable && count > 0 ? "" : "disabled"}><i></i>${count}</button>`).join("")}</div></section><hr class="g-sep">`;
+    // L'onda riparte da dove era arrivata se intanto il pannello viene ridisegnato.
+    const waveAt = Date.now() - waveStart;
+    html += `<section class="g-section"><h2 class="g-label">${t("panel_piles")}</h2><p class="g-guide">${t("panel_draw_guide")}</p><div class="g-piles">${view.supplyCounts.map((supply, color) => [supply + (intro?.pileBack[color] || 0), color]).map(([count, color]) => `<button class="g-pile${count ? " glow u" + Math.min(3, count - 1) : " empty"}${waveAt < PILE_WAVE_STEP * (view.colors + 1) ? " wave" : ""}" style="--tile:${TILE_COLORS[color]};--wd:${PILE_WAVE_STEP * color - waveAt}ms" data-act="reveal" data-value="${color}" aria-label="${t("pile_label", color + 1, count)}" ${usable && count > 0 ? "" : "disabled"}><i></i>${count}</button>`).join("")}</div></section><hr class="g-sep">`;
   }
   const clueTime = usable && ownTurn && view.phase === 1;
   // Mentre si pesca le tessere rivelate non servono: restano in vista ma attenuate.
@@ -2229,9 +2690,14 @@ function nextOverlay() {
   if (declarationQueue.length) dialogState = { type: "declaration", event: declarationQueue.shift() };
   else if (view?.phase === 4 && !finalShown) { finalShown = true; dialogState = { type: "final" }; }
 }
-function closeDialog() { dialogState = null; nextOverlay(); renderDialog(); }
+function closeDialog() {
+  dialogState?.timers?.forEach(clearTimeout);
+  dialogState = null; nextOverlay(); renderDialog();
+}
 function renderDialog() {
   if (!dialogState) { if (modal.open) modal.close(); return; }
+  // La dichiarazione è animata: si disegna una volta sola, i ridisegni della pagina non la fanno ripartire.
+  if (dialogState.type === "declaration" && dialogState.built && modal.open) return;
   let title = "", body = "";
   const usable = canAct();
   switch (dialogState.type) {
@@ -2254,9 +2720,9 @@ function renderDialog() {
       body = `<p>${t("giveup_text")}</p><div class="dialog-actions"><button class="danger" data-act="confirm-giveup" ${usable ? "" : "disabled"}>${t("give_up_caps")}</button></div>`;
       break;
     case "declaration": {
-      const event = dialogState.event;
-      title = t("declares", view.players[event.player]?.name || t("common_player"));
-      body = `<div class="results">${event.numbers.map((number, index) => `<div class="result ${event.results[index] ? "ok" : "wrong"}" style="--delay:${index * 100}ms">${tile(number)}<strong>${event.results[index] ? t("decl_correct") : t("decl_wrong")}</strong></div>`).join("")}</div><h3>${view.phase === 4 ? t("final_ranking") : t("provisional_ranking")}</h3>${ranking()}<div class="dialog-actions"><button class="primary" data-act="close-dialog">${t("common_continue_caps")}</button></div>`;
+      const event = dialogState.event, name = view.players[event.player]?.name || t("common_player");
+      title = event.player === view.viewer ? t("decl_you") : t("decl_other", name);
+      body = declarationBody(event, name);
       break;
     }
     case "history": {
@@ -2269,15 +2735,143 @@ function renderDialog() {
       body = `${ranking()}<div class="dialog-actions"><button class="primary" data-act="close-dialog">${t("back_to_table")}</button></div>`;
       break;
   }
+  modal.classList?.toggle("decl", dialogState.type === "declaration");
   modal.innerHTML = `<div class="dialog-head"><h2 id="modal-title">${escapeHtml(title)}</h2><button class="ghost" data-act="close-dialog" aria-label="${t("common_close")}">×</button></div>${body}`;
   if (!modal.open) modal.showModal();
+  if (dialogState.type === "declaration") { dialogState.built = true; playDeclaration(dialogState); }
+}
+/** Sequenza vera di chi ha dichiarato; dove non si conosce resta il numero dichiarato. */
+function declarationTruth(event) {
+  const hand = view.players[event.player]?.hand;
+  return event.numbers.map((number, index) => event.results[index] ? number : hand?.[index] ?? number);
+}
+/** Corpo della dichiarazione: tessere coperte della sequenza vera, sotto i numeri dichiarati. */
+function declarationBody(event, name) {
+  const truth = declarationTruth(event);
+  const tiles = truth.map((number, index) => `<div class="sm-tile"><div class="sm-inner"><div class="sm-face sm-back" style="--tile:${TILE_COLORS[colorOf(event.numbers[index])]}"><b>?</b></div><div class="sm-face sm-front" style="--tile:${TILE_COLORS[colorOf(number)]}">${symbolSvg(symbolOf(number), number)}</div></div></div>`).join("");
+  const chips = event.numbers.map(number => `<span class="sm-chip">${number}</span>`).join("");
+  const label = event.player === view.viewer ? t("decl_label_you") : t("decl_label_other", escapeHtml(name));
+  const button = view.phase === 4 ? t("common_continue_caps") : t("decl_game_goes_on_caps");
+  return `<div class="sm" style="--n:${event.numbers.length}"><div class="sm-row" aria-hidden="true">${tiles}</div><span class="sm-lbl">${label}</span><div class="sm-row">${chips}</div><div class="sm-msg" role="status" aria-live="polite"></div><div class="sm-rank"><h3>${view.phase === 4 ? t("final_ranking") : t("provisional_ranking")}</h3>${ranking()}</div><div class="dialog-actions"><button class="primary sm-cont" data-act="close-dialog" disabled>${button}</button></div></div><div class="sm-fx" aria-hidden="true"></div>`;
+}
+/** Messaggio finale della dichiarazione: titolo e riga di dettaglio. */
+function declarationMessage(event) {
+  const player = view.players[event.player], you = event.player === view.viewer, name = player?.name || t("common_player");
+  const wrong = event.results.indexOf(false);
+  if (wrong < 0) {
+    const points = `${player?.points ?? 0} ${t(player?.points === 1 ? "point_one" : "points_word")}`, round = player?.turnsUsed || view.round;
+    const key = (you ? "decl_closed_you" : "decl_closed_other") + (view.phase === 4 ? "" : "_so_far");
+    return { ok: true, title: t("decl_right_title"), detail: you ? t(key, round, points) : t(key, name, round, points) };
+  }
+  const truth = declarationTruth(event);
+  const detail = truth[wrong] !== event.numbers[wrong]
+    ? t("decl_wrong_detail", t("decl_ordinals").split("|")[wrong] || wrong + 1, truth[wrong], event.numbers[wrong])
+    : you ? t("decl_out_you") : t("decl_out_other", name);
+  return { ok: false, title: t("decl_wrong_title"), detail };
+}
+/**
+ * Slot machine: le tessere girano una alla volta, sempre più a lungo, con il numero sfocato finché
+ * non rallentano; poi ogni numero dichiarato diventa verde o rosso. Finale: coriandoli se è esatta,
+ * lampo rosso e scossa se è errata. Un tocco salta alla fine; con le animazioni ridotte si vede subito.
+ */
+function playDeclaration(state) {
+  const root = modal.querySelector?.(".sm");
+  if (!root || typeof root.animate !== "function") return;
+  const event = state.event, count = event.numbers.length;
+  const tiles = [...root.querySelectorAll(".sm-tile")], chips = [...root.querySelectorAll(".sm-chip")];
+  const inners = tiles.map(tile => tile.querySelector(".sm-inner"));
+  const fx = modal.querySelector(".sm-fx"), judged = new Set();
+  const timers = state.timers = [];
+  const at = (ms, action) => timers.push(setTimeout(action, ms));
+  const animate = (element, frames, options) => element.animate(frames, { fill: "forwards", ...options });
+  const judge = (index, motion) => {
+    if (judged.has(index)) return;
+    judged.add(index);
+    const ok = event.results[index];
+    chips[index].classList.remove("now");
+    chips[index].classList.add(ok ? "ok" : "ko");
+    chips[index].textContent = `${ok ? "✓" : "✗"} ${event.numbers[index]}`;
+    tiles[index].classList.remove("spin");
+    tiles[index].classList.add(ok ? "good" : "bad");
+    if (!motion) return;
+    animate(chips[index], [{ transform: "scale(1.3)" }, { transform: "none" }], { duration: 300, easing: "ease-out" });
+    if (!ok) animate(tiles[index], [0, -8, 8, -5, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 400 });
+  };
+  const ending = () => {
+    const message = declarationMessage(event), box = root.querySelector(".sm-msg");
+    box.className = "sm-msg " + (message.ok ? "ok" : "ko");
+    box.innerHTML = `<b>${escapeHtml(message.title)}</b><span>${escapeHtml(message.detail)}</span>`;
+    root.querySelector(".sm-rank").classList.add("on");
+    return box;
+  };
+  const enable = () => {
+    const button = root.querySelector(".sm-cont");
+    button.disabled = false;
+    button.classList.add("on");
+    state.finished = true;
+  };
+  const confetti = (x, y, pieces) => {
+    for (let index = 0; index < pieces; index++) {
+      const piece = document.createElement("i"), width = 6 + Math.random() * 6;
+      Object.assign(piece.style, { left: x + "px", top: y + "px", width: width + "px", height: width * 1.5 + "px", background: TILE_COLORS[index % 5] });
+      fx.append(piece);
+      const angle = Math.random() * Math.PI * 2, speed = 120 + Math.random() * 220;
+      const dx = Math.cos(angle) * speed, dy = Math.sin(angle) * speed - 140;
+      piece.animate([{ transform: "none", opacity: 1 },
+        { transform: `translate(${dx}px,${dy}px) rotate(${360 * Math.random()}deg)`, opacity: 1, offset: 0.45 },
+        { transform: `translate(${dx * 1.25}px,${dy + 360}px) rotate(${720 * Math.random()}deg)`, opacity: 0 }],
+      { duration: 1800 + Math.random() * 900, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" }).finished.then(() => piece.remove(), () => piece.remove());
+    }
+  };
+  state.skip = () => {
+    if (state.finished) return;
+    timers.forEach(clearTimeout);
+    root.getAnimations({ subtree: true }).forEach(animation => animation.cancel());
+    inners.forEach(inner => { inner.style.transform = "rotateY(180deg)"; });
+    tiles.forEach((_, index) => judge(index, false));
+    ending();
+    enable();
+  };
+  if (!motionOn()) { state.skip(); return; }
+  let time = 500;
+  for (let index = 0; index < count; index++) {
+    const last = index === count - 1, pre = last ? 700 : 250, spin = last ? 1900 : 900 + 150 * index;
+    at(time, () => chips[index].classList.add("now"));
+    at(time + pre, () => {
+      tiles[index].classList.add("spin");
+      animate(inners[index], [{ transform: "rotateY(0)" }, { transform: `rotateY(${360 * (2 + index) + 180}deg)` }], { duration: spin, easing: "cubic-bezier(.15,.6,.2,1)" });
+    });
+    at(time + pre + spin - 320, () => tiles[index].classList.remove("spin"));
+    at(time + pre + spin, () => judge(index, true));
+    time += pre + spin + 250;
+  }
+  at(time, () => {
+    if (event.results.every(Boolean)) {
+      const area = fx.getBoundingClientRect(), row = root.querySelector(".sm-row").getBoundingClientRect();
+      const y = row.top + row.height / 2 - area.top;
+      confetti(row.left + row.width / 2 - area.left, y, 80);
+      at(250, () => confetti(area.width * 0.2, y + 20, 50));
+      at(400, () => confetti(area.width * 0.8, y + 20, 50));
+    } else {
+      const flash = document.createElement("div");
+      flash.style.cssText = "position:absolute;inset:0;background:radial-gradient(circle,transparent 30%,#E5383Ba6 100%)";
+      fx.append(flash);
+      flash.animate([{ opacity: 0 }, { opacity: 1, offset: 0.2 }, { opacity: 0 }], { duration: 900 }).finished.then(() => flash.remove(), () => flash.remove());
+      animate(root, [0, -10, 10, -8, 8, -4, 0].map(x => ({ transform: `translateX(${x}px)` })), { duration: 500 });
+    }
+  });
+  at(time + 200, () => animate(ending(), [{ opacity: 0, transform: "scale(.7)" }, { opacity: 1, transform: "none" }], { duration: 450, easing: "cubic-bezier(.34,1.56,.64,1)" }));
+  at(time + 800, enable);
 }
 function handleAction(event) {
   const button = event.target.closest("button[data-act]");
   if (!button || button.disabled) return;
   const value = Number(button.dataset.value);
   switch (button.dataset.act) {
-    case "details": detailsOpen = !detailsOpen; break;
+    case "details":
+      detailsOpen = !detailsOpen;
+      if (isMyTurn() && view.phase === 0) waveStart = Date.now();
+      break;
     case "history": dialogState = { type: "history" }; break;
     case "rules": Tutorial.open(); return;
     case "leave": leave(); return;
@@ -2315,6 +2909,10 @@ function handleAction(event) {
 }
 app.addEventListener("click", handleAction);
 modal.addEventListener("click", handleAction);
+// Un tocco sulla dichiarazione che si sta svelando salta alla fine.
+modal.addEventListener("click", event => {
+  if (dialogState?.type === "declaration" && !event.target.closest("button")) dialogState.skip?.();
+});
 modal.addEventListener("cancel", event => { event.preventDefault(); closeDialog(); });
 app.addEventListener("submit", event => {
   if (event.target.id !== "join-form") return;
@@ -2340,6 +2938,26 @@ try {
 } catch { message(t("storage_off"), true); }
 applyStaticTexts();
 render();
+</script>
+<script>
+// Splash all'apertura: 2,9 s (0,8 s con le animazioni ridotte), poi dissolvenza. Un tocco la salta.
+(() => {
+  const splash = document.getElementById("splash");
+  if (!splash) return;
+  const fit = () => splash.style.setProperty("--s", Math.min(innerWidth / 800, innerHeight / 360));
+  fit();
+  addEventListener("resize", fit);
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let done = false;
+  const end = () => {
+    if (done) return;
+    done = true;
+    splash.classList.add("out");
+    setTimeout(() => { splash.remove(); removeEventListener("resize", fit); }, 260);
+  };
+  splash.addEventListener("click", end);
+  setTimeout(end, reduce ? 800 : 2900);
+})();
 </script>
 </body>
 </html>
