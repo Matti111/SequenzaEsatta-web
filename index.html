@@ -1177,6 +1177,7 @@ function detachSocket() {
   synchronized = false;
 }
 function leave(error = "", forget = false) {
+  try { Sound.stopAll(); } catch { /* suoni non ancora pronti */ }
   active = false;
   clearTimeout(reconnectTimer);
   reconnectTimer = null;
@@ -1490,9 +1491,12 @@ async function playIntro() {
     element.classList.remove("ix-hit"); void element.offsetWidth; element.classList.add("ix-hit");
   };
   // Mezzo giro: la tessera si stringe, cambia faccia e si riapre; a metà il numero si ingrigisce.
+  const soft = name => Sound.play(name, 0, 0.95 + Math.random() * 0.1);
   const flip = async (element, front, number) => {
+    soft("card_flip");
     await element.animate([{ transform: "scaleX(1)" }, { transform: "scaleX(0)" }], { duration: 180, easing: "ease-in", fill: "forwards" }).finished;
     element.innerHTML = front;
+    soft("cell_mark");
     grey(number);
     await element.animate([{ transform: "scaleX(0)" }, { transform: "scaleX(1)" }], { duration: 180, easing: "ease-out", fill: "forwards" }).finished;
   };
@@ -1534,11 +1538,13 @@ async function playIntro() {
         });
       }
       layer.append(group, name);
+      Sound.play("banner_in");
       const lift = -((row?.bottom || 120) + 20);
       name.animate([{ transform: "translateX(-60px)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 450, easing: bounce, fill: "forwards" });
       group.animate([{ transform: `translateY(${lift}px)`, opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 450, easing: bounce, fill: "forwards" });
       await Promise.all(player.hand.map((number, index) => sleep(650 + index * 700).then(() => tiles[index] ? flip(tiles[index], cell(number), number) : grey(number))));
       await sleep(900);
+      Sound.play("banner_out");
       name.animate([{ transform: "none", opacity: 1 }, { transform: "translateX(-60px)", opacity: 0 }], { duration: 450, easing: smooth, fill: "forwards" });
       await group.animate([{ transform: "none", opacity: 1 }, { transform: `translateY(${lift}px)`, opacity: 0 }], { duration: 450, easing: smooth, fill: "forwards" }).finished;
       name.remove(); group.remove();
@@ -1552,6 +1558,7 @@ async function playIntro() {
       const pileButton = app.querySelector(`.g-pile[data-value="${color}"]`);
       const pile = pileButton?.querySelector("i")?.getBoundingClientRect();
       intro.pileBack[color] = (intro.pileBack[color] || 1) - 1;
+      Sound.play("deal");
       if (pileButton?.lastChild) pileButton.lastChild.textContent = String(view.supplyCounts[color] + intro.pileBack[color]);
       pileButton?.querySelector("i")?.animate([{ transform: "none" }, { transform: "translateY(-6px) scale(1.06)" }, { transform: "none" }], { duration: 300, easing: "ease-out" });
       if (!target) { grey(number); return; }
@@ -1569,6 +1576,7 @@ async function playIntro() {
       await flip(element, cell(number), number);
     })));
     await sleep(120);
+    Sound.play("ready");
     // Mentre si pesca le rivelate sono attenuate: le tessere appena scoperte si adeguano.
     if (isMyTurn() && view.phase === 0) await Promise.all(dealt.map(element => element.animate([{ opacity: 1 }, { opacity: .45 }], { duration: 500, fill: "forwards" }).finished));
   } catch { /* un'animazione interrotta non deve fermare la partita */ }
@@ -2742,12 +2750,13 @@ function renderDialog() {
   if (dialogState.type === "declaration") { dialogState.built = true; playDeclaration(dialogState); }
 }
 /**
- * Suoni della dichiarazione (docs/sounds): Web Audio, programmati sull'orologio audio.
+ * Suoni dell'inizio partita e della dichiarazione (docs/sounds): Web Audio, programmati sull'orologio audio.
  * Il browser li sblocca solo dopo un tocco, quindi si caricano al primo tocco sulla pagina.
  * Ogg dove il browser lo decodifica, altrimenti WAV.
  */
 const Sound = (() => {
-  const GAIN = { flip_tick: 0.35, flip_land: 0.6, verdict_ok: 0.7, verdict_ko: 0.6, drumroll: 0.55, win: 0.8, lose: 0.7 };
+  const GAIN = { flip_tick: 0.35, flip_land: 0.6, verdict_ok: 0.7, verdict_ko: 0.6, drumroll: 0.55, win: 0.8, lose: 0.7,
+    banner_in: 0.3, card_flip: 0.3, cell_mark: 0.3, banner_out: 0.25, deal: 0.25, ready: 0.45 };
   const buffers = {};
   let context = null, playing = [];
   let on = true;
