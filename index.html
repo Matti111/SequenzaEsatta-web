@@ -1376,7 +1376,7 @@ if (typeof window.screen?.orientation?.lock === "function" &&
   });
 }
 
-const RELAY_WS_URL = "wss://sequenzaesatta-relay.onrender.com/relay";
+const RELAY_WS_URL = "wss://relay.roncagames.com/relay";
 const params = new URLSearchParams(location.search);
 const relayUrl = params.get("relay") || RELAY_WS_URL;
 const TILE_COLORS = ["#FF3EA5", "#F2E04A", "#FF8C69", "#17D9C6", "#7B5CFF", "#3FA9FF", "#6CCB4A"];
@@ -2983,8 +2983,8 @@ function appInviteLink() {
   if (!/Android/i.test(window.navigator?.userAgent || "")) return "";
   const code = /^[ABCDEFGHJKLMNPQRSTUVWXYZ23456789]{5}$/.test(roomCode) ? roomCode : "";
   if (!code) return "";
-  const fallback = "https://matti111.github.io/SequenzaEsatta-web/?room=" + code;
-  const intent = "intent://matti111.github.io/SequenzaEsatta-web/?room=" + code + "#Intent;scheme=https;package=com.roncadeveloper.sequenzaesatta;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
+  const fallback = "https://play.roncagames.com/?room=" + code;
+  const intent = "intent://play.roncagames.com/?room=" + code + "#Intent;scheme=https;package=com.roncadeveloper.sequenzaesatta;S.browser_fallback_url=" + encodeURIComponent(fallback) + ";end";
   return '<a class="app-link" href="' + intent + '">' + escapeHtml(t("app_link")) + '</a>';
 }
 function renderEntry() {

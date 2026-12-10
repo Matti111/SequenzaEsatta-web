@@ -1,0 +1,16 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.roncadeveloper.sequenzaesatta",
+      "sha256_cert_fingerprints": [
+        "C1:9C:F6:28:7A:DD:A5:20:02:01:22:6B:9F:29:03:49:D5:CE:0C:FC:DA:C7:0B:80:3D:03:E6:BD:71:04:67:4E",
+        "29:AE:81:C9:6B:01:1F:C8:BD:F0:84:21:E6:08:A5:82:32:A6:43:07:F1:97:B2:2B:75:FF:D9:37:CA:F8:AB:2F",
+        "13:EF:22:B2:7A:EA:35:37:77:71:67:0E:2B:CE:0A:65:66:9A:AE:13:F8:25:60:41:90:91:F1:3F:A9:96:9A:4E",
+        "10:C9:32:69:76:13:FF:D6:96:9B:0B:86:07:A6:81:DF:53:53:FB:2C:0C:7D:31:19:A4:49:C6:A3:79:D7:B4:74",
+        "AA:33:F0:52:27:61:AB:21:AF:47:A1:21:C2:8A:9D:31:62:7F:76:E5:CE:8F:F9:0E:40:34:06:51:B7:FC:D5:07"
+      ]
+    }
+  }
+]
