@@ -1169,6 +1169,7 @@ dialog::backdrop{
 :is(#tutorial,.tu-host) .tu-play{background:var(--accent);color:#fff;border:3px solid #fff;border-radius:16px;font:800 26px/1 var(--font);letter-spacing:2px; cursor:pointer;box-shadow:0 5px 0 var(--accent-dk);z-index:5}
 :is(#tutorial,.tu-host) .tu-play:active{filter:brightness(.88)}
 .entry .rules-link{justify-self:start}
+.watch-hint{display:block;font-size:.8rem;font-weight:600;color:var(--muted)}
 /* --- scheda --- */
 .g-board{min-width:0;min-height:0;background:#E3E8F1;border-radius:clamp(14px,1.7vw,28px);padding:clamp(6px,1.2vw,22px);container-type:size;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#1A2236}
 .g-board-in{--bw:min(100cqw,calc((100cqh - 10px) / var(--k) * 1.35));width:var(--bw);height:min(calc(100cqh - 10px),calc(var(--bw) * var(--k) * 1.12));display:flex;flex-direction:column;gap:clamp(5px,1.2cqw,18px);container-type:inline-size}
@@ -1420,6 +1421,128 @@ button.g-cell:disabled{opacity:1}
 @keyframes twpulse{0%,100%{transform:scale(.95);opacity:.86}50%{transform:scale(1.08);opacity:1}}
 @keyframes twflip{from{transform:scale(.9) rotateX(18deg);opacity:.6}to{transform:none;opacity:1}}
 @media (prefers-reduced-motion: reduce){.tw-q,.tw-box.landed{animation:none}}
+/* ---------- Schermo condiviso (?video=CODICE): scena 1920 x 1080 ingrandita per TV e PC ---------- */
+body.tv-on{overflow:hidden}
+body.tv-on .page,body.tv-on .orientation-notice,body.tv-on #emotes{display:none}
+#tv{position:fixed;inset:0;z-index:30;background:#1D1550;overflow:hidden;color:#F1F3FB}
+#tv[hidden]{display:none}
+.tv{position:absolute;left:0;top:0;width:1920px;height:1080px;transform-origin:0 0;font-size:24px;font-weight:700;line-height:1.2;background:radial-gradient(circle at 18% 0%,#3A2690 0,transparent 45%),radial-gradient(circle at 90% 100%,#4A1E6E 0,transparent 50%),#1D1550}
+.tv h2{margin:0;font-size:24px;font-weight:800;color:#B9B2E6;display:flex;justify-content:space-between;gap:10px}
+.tv-hd{position:absolute;left:40px;right:40px;top:24px;height:84px;display:flex;align-items:center;gap:24px}
+.tv-logo{font-size:44px;font-weight:800;line-height:1.1;background:linear-gradient(90deg,#FF3EA5,#F2E04A,#17D9C6,#A48DFF);-webkit-background-clip:text;background-clip:text;color:transparent;white-space:nowrap}
+.tv-pill{height:62px;border-radius:999px;background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);display:flex;align-items:center;padding:0 26px;font-size:30px;font-weight:800;white-space:nowrap}
+.tv-code{margin-left:auto;text-align:right;font-size:20px;color:#B9B2E6;line-height:1}
+.tv-code b{display:block;color:#fff;font-size:42px;letter-spacing:6px;margin-right:-6px;line-height:1.1}
+.tv-ctl{position:absolute;right:40px;bottom:24px;z-index:9;display:flex;gap:12px;opacity:0;transition:opacity .25s}
+#tv.tv-awake .tv-ctl,.tv-ctl:focus-within{opacity:1}
+.tv-ctl button{font-size:22px;border-radius:16px;background:#283c57;border:2px solid #fff;padding:10px 20px}
+.tv-note{position:absolute;left:1300px;top:22px;transform:translateX(-50%);z-index:8;background:#F2E04A;color:#1B2440;border-radius:999px;padding:14px 34px;font-size:30px;font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.35);white-space:nowrap}
+.tv-col{position:absolute;top:132px;bottom:36px;display:flex;flex-direction:column;gap:18px}
+.tv-box{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);border-radius:28px;padding:18px 22px;min-height:0;overflow:hidden}
+.tv .avatar{display:block;flex:none;width:var(--a);height:var(--a)}
+.tv-t{position:relative;flex:none;width:var(--s);height:var(--s);border-radius:22%;border:3px solid #fff;box-shadow:0 4px 0 rgba(0,0,0,.32);display:inline-flex;align-items:center;justify-content:center;background:var(--c)}
+.tv-t svg{position:absolute;inset:9%;width:82%;height:82%;fill:#fff}
+.tv-t b{position:relative;font-weight:800;color:#1B2440;line-height:1;font-size:calc(var(--s)*.42)}
+.tv-t.long b{font-size:calc(var(--s)*.34)}
+.tv-t.tri b{top:9%}
+.tv-t.cov b{color:rgba(255,255,255,.95);font-size:calc(var(--s)*.56);text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.tv-t.cov::after{content:"";position:absolute;inset:9%;border-radius:16%;border:2px solid rgba(255,255,255,.55)}
+.tv-t.gho{border-style:dashed;border-color:#CBD5E1}
+.tv-t.new{box-shadow:0 0 0 5px #F2E04A,0 0 22px rgba(242,224,74,.8)}
+/* A chi tocca e ultima mossa */
+.tv-now{background:linear-gradient(160deg,rgba(123,92,255,.45),rgba(123,92,255,.15));border-color:rgba(160,140,255,.55);display:flex;flex-direction:column;gap:18px;flex:1}
+.tv-who{display:flex;align-items:center;gap:20px}
+.tv-who>div{min-width:0}
+.tv-who small{display:block;font-size:22px;font-weight:800;color:#F2E04A;letter-spacing:1px}
+.tv-who strong{display:block;font-size:46px;font-weight:800;line-height:1.05;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-who strong.small{font-size:32px;white-space:normal;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical}
+.tv-ph{display:inline-block;margin-top:8px;border-radius:999px;padding:5px 18px;font-size:23px;font-weight:800;background:#fff;color:#1B2440}
+.tv-last{flex:1;border-radius:22px;background:rgba(10,6,40,.4);padding:12px 16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;text-align:center;min-height:0}
+.tv-last small{display:block;font-size:18px;font-weight:800;color:#B9B2E6;letter-spacing:1px}
+.tv-last b{display:block;font-size:33px;font-weight:800;line-height:1.12}
+.tv-last .tv-t b{font-size:calc(var(--s)*.42)}
+.tv-last em{display:block;font-style:normal;font-size:35px;font-weight:800;line-height:1.15;color:#F2E04A;margin-top:4px}
+.tv-last em.ok{color:#5BE3A0}
+.tv-last em.no{color:#FF8A8C}
+.tv-last>svg{flex:none}
+.tv-params{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.tv-params span{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.08);border-radius:14px;padding:6px 14px;font-size:24px;font-weight:800}
+.tv-params i{width:22px;height:22px;border-radius:50%;border:2px solid #fff}
+.tv-params svg{width:26px;height:26px;fill:#fff}
+.tv-var{display:flex;align-items:center;gap:14px;margin-top:12px;border-radius:20px;padding:10px 14px;background:linear-gradient(110deg,#6E4CF0,#4F37B8);border:3px solid #fff}
+.tv-var svg{flex:none}
+.tv-var strong{display:block;font-size:26px;font-weight:800;line-height:1.05}
+.tv-var div>span{display:block;font-size:19px;line-height:1.18;color:#E5DEFF;margin-top:3px}
+/* Le sequenze */
+.tv-seqs{gap:8px}
+.tv-row{position:relative;border-radius:22px;background:rgba(255,255,255,.07);border:3px solid rgba(255,255,255,.13);padding:4px 14px;display:flex;align-items:center;gap:12px;height:var(--h);flex:none;overflow:hidden}
+.tv-row.big{flex-direction:column;align-items:stretch;justify-content:center;gap:0}
+.tv-row.cur{background:rgba(123,92,255,.38);border-color:#F2E04A}
+.tv-row.won{background:rgba(47,179,107,.2);border-color:rgba(91,227,160,.6)}
+.tv-row.lost{background:rgba(229,56,59,.17);border-color:rgba(255,138,140,.5)}
+.tv-nm{display:flex;align-items:center;gap:12px;min-width:0}
+.tv-row:not(.big) .tv-nm{width:212px;flex:none}
+.tv-nm>div{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.tv-row.big .tv-nm>div{flex:1;flex-direction:row;align-items:center;gap:14px}
+.tv-nm strong{font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.tv-row.big .tv-nm strong{font-size:32px}
+.tv-st{border-radius:999px;padding:1px 12px;font-size:17px;font-weight:800;white-space:nowrap;background:#3A4766}
+.tv-row.big .tv-st{font-size:21px;margin-left:auto}
+.tv-st.ok{background:#1E7A48}
+.tv-st.bad{background:#A3262A}
+.tv-track{display:flex;align-items:flex-end;flex:1;justify-content:center}
+.tv-row.big .tv-track{flex:none}
+.tv-slot{display:flex;flex-direction:column;align-items:center;flex:none}
+.tv-sy{height:var(--y);display:flex;align-items:center;justify-content:center;gap:2px;width:0}
+.tv-sy svg{flex:none;overflow:visible}
+.tv-gap{width:var(--g);height:var(--s);flex:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}
+.tv-n{background:#fff;color:#1B2440;border-radius:8px;padding:1px 5px;line-height:1.05;font-weight:800;font-size:var(--f);box-shadow:0 2px 0 rgba(0,0,0,.35);font-variant-numeric:tabular-nums}
+.tv-free{flex:none;width:var(--w);display:flex;flex-wrap:wrap;align-content:center;align-items:center;gap:5px;margin-left:12px;align-self:center}
+.tv-free small{font-size:18px;color:#B9B2E6;font-weight:800;width:100%}
+/* Classifica, rivelate, pile */
+.tv-rk{display:flex;flex-direction:column;gap:6px;margin-top:10px}
+.tv-rk>div{display:flex;align-items:center;gap:10px;height:var(--h);border-radius:16px;background:rgba(255,255,255,.08);padding:0 12px}
+.tv-rk i{font-style:normal;flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:19px;font-weight:800}
+.tv-rk .nm{flex:1;min-width:0;font-size:25px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-rk b{font-size:31px;font-weight:800;font-variant-numeric:tabular-nums}
+.tv-rv{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;justify-items:center;margin-top:12px}
+.tv-rv.five{grid-template-columns:repeat(5,1fr);gap:8px 4px}
+.tv-pl{display:flex;justify-content:space-between;gap:6px;margin-top:10px}
+.tv-pl div{flex:1;max-width:62px;height:56px;border-radius:13px;border:3px solid #fff;background:var(--c);display:grid;place-items:center;font-size:27px;font-weight:800;color:#1B2440;box-shadow:0 4px 0 rgba(0,0,0,.35)}
+.tv-pl .nil{background:none;border-style:dashed;border-color:var(--c);color:#B9B2E6;box-shadow:none}
+/* Sala d'attesa */
+.tv-lob{position:absolute;left:110px;right:110px;top:150px;bottom:60px;display:grid;grid-template-columns:620px 1fr;gap:80px;align-items:center}
+.tv-join{background:#fff;color:#1B2440;border-radius:40px;padding:34px;text-align:center;box-shadow:0 12px 0 #4F37B8}
+.tv-join svg{display:block;width:460px;height:460px;margin:0 auto}
+.tv-join p{margin:10px 0 0;font-size:30px;font-weight:800}
+.tv-join small{display:block;font-size:26px;color:#5F6687;font-weight:700}
+.tv-join strong{display:block;font-size:92px;font-weight:800;letter-spacing:14px;margin-right:-14px;line-height:1.05;color:#5B3FE0}
+.tv-in h2{font-size:38px;color:#fff}
+.tv-pp{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:24px 0}
+.tv-pp div{display:flex;align-items:center;gap:18px;height:104px;border-radius:26px;background:rgba(255,255,255,.09);padding:0 22px;font-size:36px;font-weight:800;min-width:0}
+.tv-pp .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-pp .off{opacity:.5}
+.tv-wait{font-size:34px;font-weight:800;color:#F2E04A}
+.tv-set{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:26px}
+.tv-set .tv-pill{font-size:26px;height:54px;padding:0 22px}
+/* Fine partita e classifica finale */
+.tv-ban{position:absolute;inset:0;z-index:6;display:grid;place-items:center;background:rgba(14,8,40,.72)}
+.tv-ban>div{background:#fff;color:#1B2440;border-radius:44px;border:8px solid #7B5CFF;box-shadow:0 14px 0 #4F37B8;padding:40px 70px;text-align:center;max-width:1500px}
+.tv-ban .avs{display:flex;justify-content:center;gap:20px}
+.tv-ban h3{margin:14px 0 0;font-size:84px;line-height:1.05;font-weight:800}
+.tv-ban p{margin:10px 0 0;font-size:38px;font-weight:700;color:#5F6687}
+.tv-fin{position:absolute;left:310px;right:310px;top:140px;bottom:50px;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.tv-fin h3{margin:0 0 20px;font-size:64px;font-weight:800}
+.tv-fin .tv-rk{width:100%;gap:12px}
+.tv-fin .tv-rk>div{padding:0 30px;gap:24px;border-radius:24px}
+.tv-fin .tv-rk>div.top{background:linear-gradient(90deg,rgba(245,183,0,.5),rgba(245,183,0,.15))}
+.tv-fin .tv-rk i{width:54px;height:54px;font-size:30px}
+.tv-fin .tv-rk .nm{font-size:40px}
+.tv-fin .tv-rk b{font-size:46px}
+.tv-fx{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.tv-msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:20px;font-size:44px;font-weight:800;padding:0 200px}
+@media (prefers-reduced-motion:no-preference){.tv-ban.pop>div{animation:tv-in .45s cubic-bezier(.34,1.5,.64,1)}.tv-last.pop>:first-child{animation:tv-in .35s cubic-bezier(.34,1.5,.64,1)}}
+@keyframes tv-in{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 </style>
 </head>
 <body>
@@ -1443,6 +1566,7 @@ button.g-cell:disabled{opacity:1}
   <div id="app"></div>
 </main>
 <div id="emotes" aria-live="polite"></div>
+<div id="tv" hidden></div>
 <dialog id="modal" aria-labelledby="modal-title"></dialog>
 <dialog id="tutorial" data-i18n-label="how_to_play" aria-label="How to play"></dialog>
 <dialog id="guide" data-i18n-label="how_to_play" aria-label="How to play"></dialog>
@@ -1470,6 +1594,12 @@ Object.assign(I18N.it, {"menu_title": "Menu di partita", "menu_rules": "Regole d
 Object.assign(I18N.fr, {"menu_title": "Menu de partie", "menu_rules": "Règles du tour", "menu_how_to": "Comment jouer", "menu_emotes": "Émoticônes", "menu_turns": "Comment on compte les tours", "menu_exit_title": "Quitter la partie", "menu_exit_question": "Veux-tu vraiment quitter la partie ?", "menu_exit_guest": "Ta place est gardée : tu peux revenir avec le même code.", "menu_stay_caps": "RESTER", "emote_title": "Envoyer une émoticône", "emote_to": "À", "emote_mute": "Muet", "emote_mute_note": "Tu ne vois plus leurs émoticônes tant que tu es dans cette salle. Ils ne le savent pas.", "emote_wait": "Attends {1} s", "emote_old_host": "L'hôte doit mettre à jour l'appli", "emote_spoken": "{1}: {2}", "emote_waiting": "Trop long !", "emote_happy": "Joie", "emote_lucky": "Quelle chance !", "emote_nod": "Oui oui", "emote_disbelief": "Pas possible !", "emote_cry": "En larmes", "variants_rules_title": "Les règles de cette partie", "common_exit_caps": "QUITTER"});
 Object.assign(I18N.de, {"menu_title": "Spielmenü", "menu_rules": "Zugregeln", "menu_how_to": "Spielanleitung", "menu_emotes": "Emoticons", "menu_turns": "So werden die Züge gezählt", "menu_exit_title": "Spiel verlassen", "menu_exit_question": "Möchtest du das Spiel wirklich verlassen?", "menu_exit_guest": "Dein Platz bleibt frei: Mit demselben Code kannst du zurückkehren.", "menu_stay_caps": "BLEIBEN", "emote_title": "Emoticon senden", "emote_to": "An", "emote_mute": "Stumm", "emote_mute_note": "Du siehst ihre Emoticons nicht mehr, solange du in diesem Raum bist. Sie erfahren es nicht.", "emote_wait": "Warte {1} s", "emote_old_host": "Der Gastgeber muss die App aktualisieren", "emote_spoken": "{1}: {2}", "emote_waiting": "Beeil dich!", "emote_happy": "Freude", "emote_lucky": "So ein Glück!", "emote_nod": "Nicken", "emote_disbelief": "Unglaublich!", "emote_cry": "Heulen", "variants_rules_title": "Die Regeln dieser Partie", "common_exit_caps": "BEENDEN"});
 Object.assign(I18N.es, {"menu_title": "Menú de partida", "menu_rules": "Reglas del turno", "menu_how_to": "Cómo se juega", "menu_emotes": "Emoticonos", "menu_turns": "Cómo se cuentan los turnos", "menu_exit_title": "Salir de la partida", "menu_exit_question": "¿Seguro que quieres salir de la partida?", "menu_exit_guest": "Tu sitio se guarda: puedes volver con el mismo código.", "menu_stay_caps": "QUEDARME", "emote_title": "Envía un emoticono", "emote_to": "A", "emote_mute": "Silenciar", "emote_mute_note": "Dejas de ver sus emoticonos mientras estés en esta sala. No se les avisa.", "emote_wait": "Espera {1} s", "emote_old_host": "El anfitrión debe actualizar la app", "emote_spoken": "{1}: {2}", "emote_waiting": "¡Date prisa!", "emote_happy": "Felicidad", "emote_lucky": "¡Qué suerte!", "emote_nod": "Asiente", "emote_disbelief": "No me lo creo", "emote_cry": "Llanto", "variants_rules_title": "Las reglas de esta partida", "common_exit_caps": "SALIR"});
+// Schermo condiviso (?video=CODICE): TV o PC che mostra la partita a tutti.
+Object.assign(I18N.en, {"tv_watch": "Watch on a big screen", "tv_watch_hint": "TV or PC: the whole game, without playing", "tv_exit": "Exit", "tv_fullscreen": "Full screen", "tv_connecting": "Connecting to room {1}…", "tv_outdated": "The host needs to update the app to use the screen", "err_screens_full": "This room already has 3 screens connected.", "tv_scan": "Scan to join", "tv_or_code": "or enter the code on play.roncagames.com", "tv_players": "Players {1} of {2}", "tv_waiting_players": "Waiting for players…", "tv_waiting_start": "Waiting for {1} to start", "tv_tournament": "Tournament · {1} games", "tv_board": "{1} colors · {2} symbols", "tv_drawing": "Drawing game {1} of {2}…", "tv_next": "Game {1} of {2} is ready!", "tv_game": "Game {1}", "tv_game_of": "Game {1} of {2}", "tv_now": "NOW PLAYING", "tv_phase_0": "Draws a tile", "tv_phase_1": "Chooses a clue", "tv_phase_2": "Can only declare", "tv_phase_3": "Last chance", "tv_last": "LAST MOVE", "tv_ev_draw": "{1} draws {2}", "tv_ev_insert": "{1} inserts {2}", "tv_ev_compare": "{1} compares the symbol of slot {2}", "tv_secret": "The answer is secret", "tv_yes": "Same symbol", "tv_no": "Different symbol", "tv_ev_declare": "{1} declares!", "tv_ev_gave_up": "{1} gives up", "tv_ev_kicked": "{1} is out of the game", "tv_ev_lost": "{1}: connection lost", "tv_ev_back": "{1}: back online", "tv_offline": "Offline", "tv_inserted": "Inserted", "tv_this_game": "This game", "tv_rule_shared": "<b>The sequence is the same for everyone</b>: answers stay secret until the end.", "tv_rule_hidden": "In <b>{1} slots</b> of each sequence <b>the color is hidden</b>.", "tv_ranking": "Ranking", "tv_revealed": "Revealed tiles", "tv_piles": "Tiles in the piles", "tv_over": "GAME OVER", "tv_nobody": "No one got it", "tv_win": "{1} wins!", "tv_win_many": "{1} win!", "tv_final": "Final ranking"});
+Object.assign(I18N.it, {"tv_watch": "Guarda su uno schermo", "tv_watch_hint": "TV o PC: tutta la partita in grande, senza giocare", "tv_exit": "Esci", "tv_fullscreen": "Schermo intero", "tv_connecting": "Collegamento alla stanza {1}…", "tv_outdated": "Chi ospita deve aggiornare l’app per usare lo schermo", "err_screens_full": "Questa stanza ha già 3 schermi collegati.", "tv_scan": "Inquadra per entrare", "tv_or_code": "oppure scrivi il codice su play.roncagames.com", "tv_players": "Giocatori {1} di {2}", "tv_waiting_players": "In attesa dei giocatori…", "tv_waiting_start": "In attesa che {1} inizi", "tv_tournament": "Torneo · {1} partite", "tv_board": "{1} colori · {2} simboli", "tv_drawing": "Estrazione della partita {1} di {2}…", "tv_next": "Partita {1} di {2} pronta!", "tv_game": "Partita {1}", "tv_game_of": "Partita {1} di {2}", "tv_now": "TOCCA A", "tv_phase_0": "Pesca una tessera", "tv_phase_1": "Sceglie un indizio", "tv_phase_2": "Può solo dichiarare", "tv_phase_3": "Ultima possibilità", "tv_last": "ULTIMA MOSSA", "tv_ev_draw": "{1} pesca il {2}", "tv_ev_insert": "{1} inserisce il {2}", "tv_ev_compare": "{1} confronta il simbolo della {2}ª", "tv_secret": "La risposta è segreta", "tv_yes": "Simbolo uguale", "tv_no": "Simbolo diverso", "tv_ev_declare": "{1} dichiara!", "tv_ev_gave_up": "{1} rinuncia", "tv_ev_kicked": "{1} è fuori dalla partita", "tv_ev_lost": "{1}: collegamento perso", "tv_ev_back": "{1}: di nuovo in linea", "tv_offline": "Offline", "tv_inserted": "Inserite", "tv_this_game": "Questa partita", "tv_rule_shared": "<b>La sequenza è la stessa per tutti</b>: le risposte restano segrete fino alla fine.", "tv_rule_hidden": "In <b>{1} caselle</b> di ogni sequenza <b>il colore è nascosto</b>.", "tv_ranking": "Classifica", "tv_revealed": "Tessere rivelate", "tv_piles": "Tessere nelle pile", "tv_over": "PARTITA FINITA", "tv_nobody": "Nessuno ha indovinato", "tv_win": "{1} vince!", "tv_win_many": "Vincono {1}!", "tv_final": "Classifica finale"});
+Object.assign(I18N.fr, {"tv_watch": "Voir sur un écran", "tv_watch_hint": "TV ou PC : toute la partie en grand, sans jouer", "tv_exit": "Quitter", "tv_fullscreen": "Plein écran", "tv_connecting": "Connexion au salon {1}…", "tv_outdated": "L’hôte doit mettre l’appli à jour pour utiliser l’écran", "err_screens_full": "Ce salon a déjà 3 écrans connectés.", "tv_scan": "Scanne pour entrer", "tv_or_code": "ou saisis le code sur play.roncagames.com", "tv_players": "Joueurs {1} sur {2}", "tv_waiting_players": "En attente de joueurs…", "tv_waiting_start": "En attente de {1} pour commencer", "tv_tournament": "Tournoi · {1} parties", "tv_board": "{1} couleurs · {2} symboles", "tv_drawing": "Tirage de la partie {1} sur {2}…", "tv_next": "Partie {1} sur {2} prête !", "tv_game": "Partie {1}", "tv_game_of": "Partie {1} sur {2}", "tv_now": "C’EST À", "tv_phase_0": "Pioche une tuile", "tv_phase_1": "Choisit un indice", "tv_phase_2": "Peut seulement déclarer", "tv_phase_3": "Dernière chance", "tv_last": "DERNIER COUP", "tv_ev_draw": "{1} pioche le {2}", "tv_ev_insert": "{1} insère le {2}", "tv_ev_compare": "{1} compare le symbole de la case {2}", "tv_secret": "La réponse est secrète", "tv_yes": "Même symbole", "tv_no": "Symbole différent", "tv_ev_declare": "{1} déclare !", "tv_ev_gave_up": "{1} renonce", "tv_ev_kicked": "{1} ne joue plus", "tv_ev_lost": "{1} : connexion perdue", "tv_ev_back": "{1} : de retour", "tv_offline": "Hors ligne", "tv_inserted": "Insérées", "tv_this_game": "Cette partie", "tv_rule_shared": "<b>La séquence est la même pour tous</b> : les réponses restent secrètes jusqu’à la fin.", "tv_rule_hidden": "Dans <b>{1} cases</b> de chaque séquence, <b>la couleur est cachée</b>.", "tv_ranking": "Classement", "tv_revealed": "Tuiles révélées", "tv_piles": "Tuiles dans les piles", "tv_over": "PARTIE TERMINÉE", "tv_nobody": "Personne n’a trouvé", "tv_win": "{1} gagne !", "tv_win_many": "{1} gagnent !", "tv_final": "Classement final"});
+Object.assign(I18N.de, {"tv_watch": "Auf einem Bildschirm ansehen", "tv_watch_hint": "TV oder PC: das ganze Spiel in groß, ohne mitzuspielen", "tv_exit": "Beenden", "tv_fullscreen": "Vollbild", "tv_connecting": "Verbinde mit Raum {1}…", "tv_outdated": "Der Host muss die App aktualisieren, um den Bildschirm zu nutzen", "err_screens_full": "Dieser Raum hat schon 3 Bildschirme.", "tv_scan": "Zum Mitspielen scannen", "tv_or_code": "oder Code auf play.roncagames.com eingeben", "tv_players": "Spieler {1} von {2}", "tv_waiting_players": "Warten auf Spieler…", "tv_waiting_start": "Warten auf den Start durch {1}", "tv_tournament": "Turnier · {1} Spiele", "tv_board": "{1} Farben · {2} Symbole", "tv_drawing": "Spiel {1} von {2} wird ausgelost…", "tv_next": "Spiel {1} von {2} ist bereit!", "tv_game": "Spiel {1}", "tv_game_of": "Spiel {1} von {2}", "tv_now": "AM ZUG", "tv_phase_0": "Zieht einen Stein", "tv_phase_1": "Wählt einen Hinweis", "tv_phase_2": "Kann nur noch lösen", "tv_phase_3": "Letzte Chance", "tv_last": "LETZTER ZUG", "tv_ev_draw": "{1} zieht die {2}", "tv_ev_insert": "{1} fügt die {2} ein", "tv_ev_compare": "{1} vergleicht das Symbol von Feld {2}", "tv_secret": "Die Antwort ist geheim", "tv_yes": "Gleiches Symbol", "tv_no": "Anderes Symbol", "tv_ev_declare": "{1} löst auf!", "tv_ev_gave_up": "{1} gibt auf", "tv_ev_kicked": "{1} ist nicht mehr dabei", "tv_ev_lost": "{1}: Verbindung weg", "tv_ev_back": "{1}: wieder da", "tv_offline": "Offline", "tv_inserted": "Eingefügt", "tv_this_game": "Dieses Spiel", "tv_rule_shared": "<b>Alle haben dieselbe Folge</b>: Die Antworten bleiben bis zum Ende geheim.", "tv_rule_hidden": "Bei <b>{1} Feldern</b> jeder Folge ist <b>die Farbe verborgen</b>.", "tv_ranking": "Rangliste", "tv_revealed": "Aufgedeckte Steine", "tv_piles": "Steine in den Stapeln", "tv_over": "SPIEL VORBEI", "tv_nobody": "Niemand hat es gelöst", "tv_win": "{1} gewinnt!", "tv_win_many": "{1} gewinnen!", "tv_final": "Endstand"});
+Object.assign(I18N.es, {"tv_watch": "Ver en una pantalla", "tv_watch_hint": "TV o PC: toda la partida en grande, sin jugar", "tv_exit": "Salir", "tv_fullscreen": "Pantalla completa", "tv_connecting": "Conectando con la sala {1}…", "tv_outdated": "El anfitrión debe actualizar la app para usar la pantalla", "err_screens_full": "Esta sala ya tiene 3 pantallas conectadas.", "tv_scan": "Escanea para entrar", "tv_or_code": "o escribe el código en play.roncagames.com", "tv_players": "Jugadores {1} de {2}", "tv_waiting_players": "Esperando jugadores…", "tv_waiting_start": "Esperando a que {1} empiece", "tv_tournament": "Torneo · {1} partidas", "tv_board": "{1} colores · {2} símbolos", "tv_drawing": "Sorteo de la partida {1} de {2}…", "tv_next": "¡Partida {1} de {2} lista!", "tv_game": "Partida {1}", "tv_game_of": "Partida {1} de {2}", "tv_now": "LE TOCA A", "tv_phase_0": "Roba una ficha", "tv_phase_1": "Elige una pista", "tv_phase_2": "Solo puede declarar", "tv_phase_3": "Última oportunidad", "tv_last": "ÚLTIMA JUGADA", "tv_ev_draw": "{1} roba el {2}", "tv_ev_insert": "{1} inserta el {2}", "tv_ev_compare": "{1} compara el símbolo de la casilla {2}", "tv_secret": "La respuesta es secreta", "tv_yes": "Mismo símbolo", "tv_no": "Símbolo distinto", "tv_ev_declare": "¡{1} declara!", "tv_ev_gave_up": "{1} se rinde", "tv_ev_kicked": "{1} queda fuera de la partida", "tv_ev_lost": "{1}: conexión perdida", "tv_ev_back": "{1}: de vuelta", "tv_offline": "Sin conexión", "tv_inserted": "Insertadas", "tv_this_game": "Esta partida", "tv_rule_shared": "<b>La secuencia es la misma para todos</b>: las respuestas son secretas hasta el final.", "tv_rule_hidden": "En <b>{1} casillas</b> de cada secuencia <b>el color está oculto</b>.", "tv_ranking": "Clasificación", "tv_revealed": "Fichas reveladas", "tv_piles": "Fichas en los montones", "tv_over": "FIN DE LA PARTIDA", "tv_nobody": "Nadie ha acertado", "tv_win": "¡Gana {1}!", "tv_win_many": "¡Ganan {1}!", "tv_final": "Clasificación final"});
 const LANGUAGES = [["auto", null], ["en", "English"], ["it", "Italiano"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"]];
 function savedLanguage() {
   try { return localStorage.getItem("language") || "auto"; } catch { return "auto"; }
@@ -1509,7 +1639,7 @@ function languagePicker() {
 }
 /** Errore del relay o dell'host: per codice, poi per testo italiano noto (versioni precedenti), altrimenti com'è. */
 const SERVER_CODES = { ROOM_NOT_FOUND: "err_room_not_found", ACCESS_DENIED: "err_access_denied", IDENTITY_EXPIRED: "err_identity_expired",
-  ROOM_FULL: "err_room_full", RELAY_FULL: "err_relay_full", INVALID_REQUEST: "err_invalid_request", HOST_CLOSED: "err_host_closed", HOST_GONE: "err_host_gone" };
+  ROOM_FULL: "err_room_full", RELAY_FULL: "err_relay_full", INVALID_REQUEST: "err_invalid_request", HOST_CLOSED: "err_host_closed", HOST_GONE: "err_host_gone", SCREENS_FULL: "err_screens_full" };
 const SERVER_TEXTS = { "Stanza inesistente o scaduta": "err_room_not_found", "Accesso negato": "err_access_denied",
   "Identità scaduta. Entra di nuovo nella stanza.": "err_identity_expired", "Stanza piena": "err_room_full", "La stanza è piena.": "err_room_full",
   "Relay pieno": "err_relay_full", "L'host ha chiuso la stanza.": "err_host_closed", "L'host non è tornato. Stanza scaduta.": "err_host_gone",
@@ -1690,7 +1820,7 @@ function portalGameFor(code) {
   if (!clean) return PORTAL_GAMES.C;
   return PORTAL_GAMES[clean[0]] || null;
 }
-let roomCode = (params.get("room") || "").toUpperCase().slice(0, 5);
+let roomCode = (params.get("room") || params.get("video") || "").toUpperCase().slice(0, 5);
 let playerName = "", token = "", playerToken = "", currentGameId = "", sequence = 0, pending = null;
 let socket = null, reconnectTimer = null, handshakeTimer = null, retryDelay = 1000, screenWakeLock = null;
 let active = false, ready = false, synchronized = false, lastHostReply = 0;
@@ -1759,7 +1889,7 @@ function generatePlayerToken() {
   });
 }
 function isWakeLockDesired() {
-  return active || screen === "lobby" || screen === "connecting" || screen === "game";
+  return active || screen === "tv" || screen === "lobby" || screen === "connecting" || screen === "game";
 }
 async function acquireWakeLock() {
   if (!isWakeLockDesired()) return;
@@ -3705,7 +3835,7 @@ function updateEntryPortal(code) {
 }
 function renderEntry() {
   const game = portalGameFor(roomCode);
-  return `<section class="entry"><header><div class="dots" aria-hidden="true">${TILE_COLORS.slice(0, 5).map(color => `<i style="background:${color}"></i>`).join("")}</div><p class="brand" id="entry-brand">${escapeHtml(game ? game.brand : "Ronca Games")}</p><h1>${t("entry_title")}</h1><p class="muted">${t("entry_text")}</p></header><form id="join-form" class="panel stack"><label>${t("common_your_name")}<input name="name" maxlength="16" autocomplete="nickname" value="${escapeHtml(playerName)}" placeholder="${escapeHtml(t("common_player"))}"></label><label>${t("room_code")}<input name="room" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${escapeHtml(roomCode)}" placeholder="C7M9P" required></label><button class="primary wide" type="submit">${t("join_browser")}</button><span id="entry-app-link">${appInviteLink()}</span>${languagePicker()}</form></section>`;
+  return `<section class="entry"><header><div class="dots" aria-hidden="true">${TILE_COLORS.slice(0, 5).map(color => `<i style="background:${color}"></i>`).join("")}</div><p class="brand" id="entry-brand">${escapeHtml(game ? game.brand : "Ronca Games")}</p><h1>${t("entry_title")}</h1><p class="muted">${t("entry_text")}</p></header><form id="join-form" class="panel stack"><label>${t("common_your_name")}<input name="name" maxlength="16" autocomplete="nickname" value="${escapeHtml(playerName)}" placeholder="${escapeHtml(t("common_player"))}"></label><label>${t("room_code")}<input name="room" maxlength="5" autocapitalize="characters" autocomplete="off" spellcheck="false" value="${escapeHtml(roomCode)}" placeholder="C7M9P" required></label><button class="primary wide" type="submit">${t("join_browser")}</button><button class="wide" type="button" data-act="watch">${t("tv_watch")}<small class="watch-hint">${t("tv_watch_hint")}</small></button><span id="entry-app-link">${appInviteLink()}</span>${languagePicker()}</form></section>`;
 }
 /**
  * Tutorial "Come si gioca": sette slide animate a scorrimento orizzontale, in un dialog a parte
@@ -4852,6 +4982,7 @@ function renderTournamentWheelOverlay() {
   return `<div class="tw-wrap" role="dialog" aria-modal="true"><div class="tw-card"><div class="tw-top"><span class="tw-badge">${t("tw_badge")}</span><span class="tw-step">${t("tw_match_of_n", w.matchIndex, w.totalMatches)}</span></div>${inner}<p class="tw-wait">${t("tw_waiting_host", host)}</p></div></div>`;
 }
 function render() {
+  if (screen === "tv") { Tv.paint(); return; }
   const scrollPositions = new Map([...app.querySelectorAll("[data-scroll]")].map(element => [element.dataset.scroll, { left: element.scrollLeft, top: element.scrollTop }]));
   const focused = document.activeElement;
   const action = focused?.dataset?.act, value = focused?.dataset?.value, position = focused?.dataset?.pos;
@@ -5220,6 +5351,7 @@ function handleAction(event) {
   if (!button || button.disabled) return;
   const value = Number(button.dataset.value);
   switch (button.dataset.act) {
+    case "watch": Tv.start(app.querySelector?.("[name=room]")?.value ?? roomCode); return;
     case "details":
       detailsOpen = !detailsOpen;
       if (isMyTurn() && view.phase === 0) waveStart = Date.now();
@@ -5302,6 +5434,393 @@ function handleAction(event) {
   }
   render();
 }
+// ---------- Schermo condiviso (TV o PC): ?video=CODICE ----------
+/**
+ * QR Code dell'invito, senza librerie: sempre versione 3 (29 x 29), correzione M, testo fino a 42 caratteri
+ * ("https://play.roncagames.com/?room=" più 5 lettere ne ha 39). Restituisce le righe di moduli (true = nero).
+ */
+function inviteQr(text) {
+  const size = 29, DATA = 44, EC = 26, bytes = [...text].map(letter => letter.charCodeAt(0));
+  if (bytes.length > 42 || bytes.some(byte => byte > 127)) throw new Error("QR text too long");
+  const bits = [], push = (value, length) => { for (let i = length - 1; i >= 0; i--) bits.push(value >> i & 1); };
+  push(4, 4); push(bytes.length, 8); bytes.forEach(byte => push(byte, 8)); push(0, Math.min(4, DATA * 8 - bits.length));
+  while (bits.length % 8) bits.push(0);
+  const words = [];
+  for (let i = 0; i < bits.length; i += 8) words.push(parseInt(bits.slice(i, i + 8).join(""), 2));
+  for (let pad = 0xEC; words.length < DATA; pad ^= 0xEC ^ 0x11) words.push(pad);
+  // Reed-Solomon su GF(256), polinomio 0x11D.
+  const times = (a, b) => { let product = 0; for (; b; b >>= 1) { if (b & 1) product ^= a; a = a << 1 ^ (a & 128 ? 0x11D : 0); } return product; };
+  let generator = [1], root = 1;
+  for (let i = 0; i < EC; i++) {
+    const next = [...generator, 0];
+    generator.forEach((value, index) => { next[index + 1] ^= times(value, root); });
+    generator = next; root = times(root, 2);
+  }
+  const rest = [...words, ...Array(EC).fill(0)];
+  for (let i = 0; i < DATA; i++) { const lead = rest[i]; if (lead) generator.forEach((value, index) => { rest[i + index] ^= times(value, lead); }); }
+  const stream = [...words, ...rest.slice(DATA)].flatMap(word => Array.from({ length: 8 }, (_, i) => word >> (7 - i) & 1));
+  const base = Array.from({ length: size }, () => Array(size).fill(null));
+  const square = (x, y, radius, dark) => { for (let dy = -radius; dy <= radius; dy++) for (let dx = -radius; dx <= radius; dx++) if (base[y + dy]?.[x + dx] !== undefined) base[y + dy][x + dx] = dark(Math.max(Math.abs(dx), Math.abs(dy))); };
+  for (const [x, y] of [[3, 3], [size - 4, 3], [3, size - 4]]) square(x, y, 4, ring => ring !== 2 && ring !== 4);
+  square(22, 22, 2, ring => ring !== 1);
+  for (let i = 8; i < size - 8; i++) base[6][i] = base[i][6] = i % 2 === 0;
+  // Posizioni del formato: due copie, più il modulo sempre nero.
+  const format = [];
+  for (let i = 0; i < 15; i++) format.push([
+    i < 6 ? [8, i] : i < 8 ? [8, i + 1] : i === 8 ? [7, 8] : [14 - i, 8],
+    i < 8 ? [size - 1 - i, 8] : [8, size - 15 + i]]);
+  for (const pair of format) for (const [x, y] of pair) base[y][x] = false;
+  base[size - 8][8] = true;
+  const MASKS = [(x, y) => (x + y) % 2, (x, y) => y % 2, x => x % 3, (x, y) => (x + y) % 3, (x, y) => ((y >> 1) + Math.floor(x / 3)) % 2,
+    (x, y) => x * y % 2 + x * y % 3, (x, y) => (x * y % 2 + x * y % 3) % 2, (x, y) => ((x + y) % 2 + x * y % 3) % 2];
+  let best = null, bestScore = Infinity;
+  MASKS.forEach((mask, number) => {
+    const grid = base.map(row => [...row]);
+    let index = 0, up = true;
+    for (let right = size - 1; right > 0; right -= 2, up = !up) {
+      if (right === 6) right--;
+      for (let step = 0; step < size; step++) for (const x of [right, right - 1]) {
+        const y = up ? size - 1 - step : step;
+        if (base[y][x] === null) grid[y][x] = Boolean(stream[index++]) !== (mask(x, y) === 0);
+      }
+    }
+    // Formato: correzione M (00) e maschera, con BCH e 0x5412.
+    let code = number << 10;
+    for (let i = 14; i >= 10; i--) if (code >> i & 1) code ^= 0x537 << (i - 10);
+    code = (number << 10 | code) ^ 0x5412;
+    format.forEach((pair, i) => { for (const [x, y] of pair) grid[y][x] = Boolean(code >> i & 1); });
+    // Tra le maschere si tiene quella con meno file lunghe e meno blocchi dello stesso colore.
+    let score = 0;
+    for (const at of [(a, b) => grid[a][b], (a, b) => grid[b][a]]) for (let a = 0; a < size; a++) for (let b = 1, run = 1; b < size; b++) {
+      run = at(a, b) === at(a, b - 1) ? run + 1 : 1;
+      if (run === 5) score += 3; else if (run > 5) score++;
+    }
+    for (let y = 1; y < size; y++) for (let x = 1; x < size; x++) if (grid[y][x] === grid[y - 1][x] && grid[y][x] === grid[y][x - 1] && grid[y][x] === grid[y - 1][x - 1]) score += 3;
+    if (score < bestScore) { bestScore = score; best = grid; }
+  });
+  return best;
+}
+/**
+ * Lo schermo guarda e basta: non occupa un posto e non manda mosse. Chi ospita gli manda solo ciò che sanno tutti
+ * (net/SharedScreen.kt nell'app): quello che è coperto qui non c'è proprio.
+ */
+const Tv = (() => {
+  const W = 1920, H = 1080, ROWS_W = 1020, ROWS_H = 912, GOOD = "#2FB36B", BAD = "#E5383B", ASKED = "#9AA6BC";
+  const PLACES = ["#F5B700", "#9AA6BC", "#E08A4F", "#7B5CFF"];
+  let code = "", link = null, open = false, linked = false, hostHere = true, heard = false, outdated = false, delay = 1000;
+  let retryTimer = null, pingTimer = null, quietTimer = null, banTimer = null, calmTimer = null, lastPong = 0, matchId = "";
+  let lobbyNow = null, seatingNow = false, wheelNow = null, last = null, banner = "", finale = false;
+  const stage = () => document.getElementById("tv");
+  const face = (seat, name, size) => `<span style="--a:${size}px">${avatarSvg(seat, name)}</span>`;
+  const nameOf = seat => escapeHtml(view.players[seat]?.name || "");
+
+  function start(raw) {
+    const wanted = String(raw || "").trim().toUpperCase();
+    if (!ROOM_CODE_RE.test(wanted)) { message(t("err_code_host"), true); return; }
+    if (!PORTAL_GAMES[wanted[0]]) { message(t("err_wrong_game_code"), true); return; }
+    code = roomCode = wanted;
+    open = true; delay = 1000; screen = "tv";
+    reset();
+    message(); connection();
+    document.body?.classList.add("tv-on");
+    address(`?video=${code}${params.get("relay") ? `&relay=${encodeURIComponent(params.get("relay"))}` : ""}`);
+    acquireWakeLock();
+    awake();
+    paint();
+    dial();
+  }
+  /** L'indirizzo segue la pagina: ricaricando, lo schermo si ricollega da solo. */
+  function address(url) { try { window.history?.replaceState(null, "", url); } catch { /* resta com'era */ } }
+  function reset() {
+    view = null; looks = []; lobbyNow = null; seatingNow = false; wheelNow = null; last = null; banner = ""; finale = false; matchId = "";
+    clearTimeout(banTimer);
+  }
+  function stop(error = "") {
+    open = false;
+    hangUp();
+    clearTimeout(retryTimer);
+    reset();
+    document.body?.classList.remove("tv-on");
+    const box = stage();
+    if (box) { box.hidden = true; box.innerHTML = ""; }
+    if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+    address(window.location?.pathname || "/");
+    leave(error);
+  }
+  function hangUp() {
+    clearInterval(pingTimer); clearTimeout(quietTimer);
+    linked = false;
+    const old = link;
+    link = null;
+    try { old?.close(1000, "Leaving"); } catch { /* già chiuso */ }
+  }
+  function retry() {
+    hangUp();
+    if (!open) return;
+    paint();
+    clearTimeout(retryTimer);
+    retryTimer = setTimeout(dial, delay);
+    delay = Math.min(delay * 2, 10000);
+  }
+  async function dial() {
+    await wakeRelay();
+    if (!open || link) return;
+    let current;
+    try { current = new WebSocket(relayUrl); } catch { stop(t("err_relay_url")); return; }
+    link = current;
+    lastPong = Date.now();
+    current.onopen = () => { if (link === current) current.send(JSON.stringify({ type: "watch", room: code })); };
+    current.onmessage = event => {
+      if (link !== current) return;
+      try { receiveTv(JSON.parse(event.data)); } catch (error) { console.error(error); }
+    };
+    current.onclose = current.onerror = () => { if (link === current) retry(); };
+    // Una TV resta accesa per ore: se il server non risponde più, si ricomincia da capo.
+    clearInterval(pingTimer);
+    pingTimer = setInterval(() => {
+      if (Date.now() - lastPong > 35000) { retry(); return; }
+      if (linked) current.send(JSON.stringify({ type: "ping" }));
+    }, 10000);
+  }
+  function receiveTv(envelope) {
+    lastPong = Date.now();
+    switch (envelope.type) {
+      case "ready":
+        linked = true; delay = 1000; heard = false; hostHere = envelope.hostOnline !== false;
+        waitHost();
+        break;
+      case "hostOffline": hostHere = false; break;
+      case "hostOnline": hostHere = true; waitHost(); break;
+      case "closed": case "error":
+        // Serata finita: la classifica finale resta sullo schermo.
+        if (finale) { open = false; hangUp(); linked = hostHere = true; paint(); return; }
+        stop(serverMessage(envelope.code, envelope.message));
+        return;
+      case "host":
+        if (envelope.payload?.type !== "state") return;
+        heard = true; hostHere = true; outdated = false;
+        update(decodeHostMessage(envelope.payload.wire), envelope.payload.gameId);
+        break;
+      default: return;
+    }
+    paint();
+  }
+  /** Un'app vecchia non sa di avere uno schermo e non manda niente: dopo un po' lo si dice. */
+  function waitHost() {
+    clearTimeout(quietTimer);
+    quietTimer = setTimeout(() => { if (!heard && hostHere && linked) { outdated = true; paint(); } }, 12000);
+  }
+  function update(decoded, gameId) {
+    if (decoded.type === "looks") { looks = decoded.looks; return; }
+    if (decoded.type === "seating") { seatingNow = Boolean(decoded.seating); return; }
+    if (decoded.type === "tournamentWheel") { wheelNow = decoded.wheel; seatingNow = false; return; }
+    if (decoded.type === "seriesEnd") {
+      if (view && !finale) { finale = true; banner = ""; clearTimeout(banTimer); paint(); confetti(); }
+      return;
+    }
+    if (decoded.type === "lobby") {
+      // Di ritorno dopo un collegamento perso arriva prima la sala e subito dopo la partita: l'ultima mossa resta.
+      lobbyNow = decoded; seatingNow = false; wheelNow = null;
+      if (gameId) return;
+      view = null; last = null; banner = ""; finale = false; matchId = ""; clearTimeout(banTimer);
+      return;
+    }
+    if (decoded.type !== "update") return;
+    const before = view, fresh = matchId !== gameId;
+    matchId = gameId;
+    view = decoded.view;
+    // Nessuno dei posti è "il mio".
+    view.viewer = -1;
+    seatingNow = false; wheelNow = null;
+    if (fresh) { last = null; banner = ""; finale = false; clearTimeout(banTimer); }
+    if (decoded.event) last = { ...decoded.event, pop: true };
+    if (before && !fresh && before.phase !== 4 && view.phase === 4) {
+      banTimer = setTimeout(() => {
+        banner = "pop"; paint(); banner = "still"; confetti();
+        banTimer = setTimeout(() => { banner = ""; paint(); }, 9000);
+      }, 2500);
+    }
+  }
+
+  /* ----- disegno ----- */
+  function tvTile(number, size, cls = "") {
+    const symbol = symbolOf(number);
+    return `<span class="tv-t${number > 99 ? " long" : ""}${symbol === 0 ? " tri" : ""} ${cls}" style="--s:${size}px;--c:${TILE_COLORS[colorOf(number)]}"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[symbol]}</svg><b>${number}</b></span>`;
+  }
+  const covered = (color, size) => `<span class="tv-t cov${color < 0 ? " gho" : ""}" style="--s:${size}px;--c:${color < 0 ? "#3A4766" : TILE_COLORS[color]}"><b>?</b></span>`;
+  const mark = (symbol, same, size) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g fill="${same === null ? ASKED : same ? GOOD : BAD}" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke">${SHAPES[symbol]}</g></svg>`;
+  /** Tra due tessere bastano gli estremi: il numero più piccolo e il più grande. */
+  const ends = numbers => numbers.length > 2 ? [numbers[0], numbers[numbers.length - 1]] : numbers;
+  /** Sopra una tessera: se il simbolo giusto si sa, gli altri non servono. */
+  const marksShown = marks => marks.some(([, same]) => same === true) ? marks.filter(([, same]) => same === true) : marks;
+
+  function row(seat, height, current) {
+    const player = view.players[seat], big = height >= 140, shared = view.variants.shared, length = view.length;
+    const known = hpKnown(player.clues, length), hand = player.hand, digits = String(boardTotal()).length;
+    const font = big ? (length >= 7 ? 28 : 32) : 22, gap = shared || hand ? 12 : Math.round(font * .6 * digits) + 13;
+    const width = big ? ROWS_W - 40 : ROWS_W - 264, marks = big ? Math.min(36, Math.round(height * .17)) : 24;
+    const free = shared && !hand ? (big ? 330 : 260) : 0;
+    const size = Math.floor(Math.min(150, height - 18 - (hand ? 4 : marks) - (big ? 46 : 0), (width - free - 12 - (length + 1) * gap) / length));
+    let track = "";
+    for (let slot = 0; slot <= length; slot++) {
+      const numbers = hand || shared ? [] : ends(known.gaps[slot]);
+      track += `<span class="tv-gap">${numbers.map(number => `<b class="tv-n">${number}</b>`).join("")}</span>`;
+      if (slot === length) break;
+      const shown = hand ? [] : marksShown(known.symbols[slot]);
+      const each = Math.min(marks - 4, Math.floor((size + gap * .5) / Math.max(1, shown.length)) - 2);
+      track += `<span class="tv-slot"><span class="tv-sy">${shown.map(([symbol, same]) => mark(symbol, same, each)).join("")}</span>${hand ? tvTile(hand[slot], size) : covered(player.handColors[slot], size)}</span>`;
+    }
+    // Sfida speculare: dove è finita la tessera lo sa solo chi l'ha usata. Si vedono le ultime.
+    if (shared && !hand) {
+      const room = Math.floor(free / (font * .62 * digits + 17)) * (big ? 3 : 2), all = known.unplaced, shown = all.length > room ? all.slice(-(room - 1)) : all;
+      track += `<span class="tv-free" style="--w:${free}px">${all.length ? `${big ? `<small>${t("tv_inserted")}</small>` : ""}${shown.length < all.length ? `<b>+${all.length - shown.length}</b>` : ""}${shown.map(number => `<b class="tv-n">${number}</b>`).join("")}` : ""}</span>`;
+    }
+    const status = player.status === 0 ? `<span class="tv-st ok">✓ ${t("hp_turn", player.turnsUsed)}</span>` : player.status !== 1 ? `<span class="tv-st bad">${t("status_" + player.status)}</span>`
+      : !player.connected ? `<span class="tv-st">${t("tv_offline")}</span>` : "";
+    const state = player.status === 0 ? " won" : player.status !== 1 ? " lost" : current ? " cur" : "";
+    return `<div class="tv-row${big ? " big" : ""}${state}" style="--h:${height}px;--s:${size}px;--y:${hand ? 4 : marks}px;--g:${gap}px;--f:${font}px"><div class="tv-nm">${face(seat, player.name, big ? 44 : 50)}<div><strong>${escapeHtml(player.name)}</strong>${status}</div></div><div class="tv-track">${track}</div></div>`;
+  }
+  function rows() {
+    const seats = view.turnOrder, playing = view.phase !== 4 && view.players[view.currentPlayer]?.status === 1;
+    // Chi è di turno ha una riga più alta delle altre.
+    const extra = playing && seats.length > 2 ? .75 : 0, unit = (ROWS_H - 8 * (seats.length - 1)) / (seats.length + extra);
+    return seats.map(seat => {
+      const current = playing && seat === view.currentPlayer;
+      return row(seat, Math.floor(current ? unit * (1 + extra) : unit), current);
+    }).join("");
+  }
+  function lastMove() {
+    if (!last) return "";
+    const who = nameOf(last.player), clue = last.clue;
+    let picture = face(last.player, view.players[last.player].name, 132), title = "", answer = "", tone = "";
+    if (last.type === "R") { picture = tvTile(last.tile, 132, "new"); title = t("tv_ev_draw", who, last.tile); }
+    else if (last.type === "Q") {
+      const compare = clue.type === "C" || (clue.type === "A" && clue.position !== null);
+      picture = compare ? mark(symbolOf(clue.tile), clue.type === "A" ? null : clue.same, 132) : tvTile(clue.tile, 132, "new");
+      title = compare ? t("tv_ev_compare", who, clue.position + 1) : t("tv_ev_insert", who, clue.tile);
+      if (clue.type === "A") answer = t("tv_secret");
+      else if (compare) { answer = clue.same ? `✓ ${t("tv_yes")}` : `✗ ${t("tv_no")}`; tone = clue.same ? "ok" : "no"; }
+      else answer = hpSlot(clue.slot);
+    } else if (last.type === "D") {
+      const right = last.results.length > 0 && last.results.every(Boolean);
+      title = t("tv_ev_declare", who); answer = right ? `✓ ${t("status_0")}` : `✗ ${t("status_3")}`; tone = right ? "ok" : "no";
+    } else title = t({ U: "tv_ev_gave_up", K: "tv_ev_kicked", N: last.connected ? "tv_ev_back" : "tv_ev_lost" }[last.type], who);
+    const pop = last.pop ? " pop" : "";
+    last.pop = false;
+    return `<div class="tv-last${pop}">${picture}<div><small>${t("tv_last")}</small><b>${title}</b>${answer ? `<em class="${tone}">${answer}</em>` : ""}</div></div>`;
+  }
+  const winners = () => view.players.map((player, seat) => ({ player, seat })).filter(({ player }) => player.rank === 1 && player.status === 0);
+  function variantLine(variant) {
+    return variant.code === "X" ? t("tv_rule_shared") : variant.code === "H" ? t("tv_rule_hidden", variant.hidden) : variantRuleText(variant);
+  }
+  function rules() {
+    const variants = variantList(), full = variants.length < 3;
+    return `<div class="tv-box" style="flex:none"><h2>${t("tv_this_game")}</h2><div class="tv-params"><span>1–${boardTotal()}</span><span>${TILE_COLORS.slice(0, view.colors).map(color => `<i style="background:${color}"></i>`).join("")}</span><span>${SHAPES.slice(0, view.symbols).map(shape => `<svg viewBox="0 0 100 100" aria-hidden="true">${shape}</svg>`).join("")}</span></div>${
+      variants.map(variant => `<div class="tv-var">${variantIcon(variant.code, full ? 64 : 44)}<div><strong>${full ? variantName(variant.code) : chipText(variant)}</strong>${full ? `<span>${variantLine(variant)}</span>` : ""}</div></div>`).join("")}</div>`;
+  }
+  /** Punti della serata: durante la partita solo quelli già presi, a partita finita anche i nuovi. */
+  function standings() {
+    const over = view.phase === 4, totals = view.players.map(player => (player.series || []).reduce((sum, value) => sum + (value || 0), 0) + (over ? player.points : 0));
+    return [...view.turnOrder].sort((a, b) => totals[b] - totals[a]).map(seat => ({ seat, total: totals[seat], place: 1 + totals.filter(other => other > totals[seat]).length }));
+  }
+  function ranking(height, avatar) {
+    const list = standings(), scored = list.some(({ total }) => total > 0);
+    return `<div class="tv-rk" style="--h:${height}px">${list.map(({ seat, total, place }) => `<div class="${place === 1 && total > 0 ? "top" : ""}">${scored ? `<i style="background:${PLACES[Math.min(place, 4) - 1]}">${place}</i>` : ""}${face(seat, view.players[seat].name, avatar)}<span class="nm">${nameOf(seat)}</span><b>${total}</b></div>`).join("")}</div>`;
+  }
+  function gameNumber() {
+    const now = Math.max(0, ...view.players.map(player => (player.series || []).length)) + 1, total = lobbyNow?.settings?.tournamentMatches || 0;
+    return total > 1 && total >= now ? t("tv_game_of", now, total) : t("tv_game", now);
+  }
+  function game() {
+    const over = view.phase === 4, count = view.players.length, seat = view.currentPlayer, best = winners();
+    const now = over
+      ? `<div class="tv-who">${best.length ? face(best[0].seat, best[0].player.name, 116) : ""}<div><small>${t("tv_over")}</small><strong class="small">${best.length ? best.map(winner => nameOf(winner.seat)).join(", ") : t("tv_nobody")}</strong></div></div>`
+      : `<div class="tv-who">${face(seat, view.players[seat].name, 116)}<div><small>${t("tv_now")}</small><strong${view.players[seat].name.length > 8 ? ` class="small"` : ""}>${nameOf(seat)}</strong><span class="tv-ph">${t("tv_phase_" + view.phase)}</span></div></div>`;
+    const rows5 = view.pool.length > 8, listHeight = count > 6 ? 44 : count > 4 ? 54 : 64, left = view.supplyCounts.reduce((sum, value) => sum + value, 0);
+    return `<div class="tv-hd"><div class="tv-logo">Crack the Sequence!</div><div class="tv-pill">${gameNumber()}</div><div class="tv-pill">${t("hp_turn", view.round)}</div><div class="tv-code">${t("room_code")}<b>${code}</b></div></div>
+      <div class="tv-col" style="left:40px;width:420px"><div class="tv-box tv-now">${now}${lastMove()}</div>${rules()}</div>
+      <div class="tv-col tv-seqs" style="left:480px;width:${ROWS_W}px">${rows()}</div>
+      <div class="tv-col" style="left:1520px;width:360px"><div class="tv-box" style="flex:1"><h2>${t("tv_ranking")}</h2>${ranking(listHeight, listHeight - 12)}</div>
+      <div class="tv-box" style="flex:none"><h2>${t("tv_revealed")}</h2><div class="tv-rv${rows5 ? " five" : ""}">${view.pool.map(number => tvTile(number, rows5 ? 56 : 70, last?.type === "R" && last.tile === number && !over ? "new" : "")).join("")}</div></div>
+      <div class="tv-box" style="flex:none"><h2><span>${t("tv_piles")}</span><span>${left}</span></h2><div class="tv-pl">${view.supplyCounts.map((value, color) => `<div class="${value ? "" : "nil"}" style="--c:${TILE_COLORS[color]}">${value}</div>`).join("")}</div></div></div>${banner ? bannerHtml(best) : ""}`;
+  }
+  function bannerHtml(best) {
+    if (!best.length) return `<div class="tv-ban ${banner}"><div><h3>${t("tv_over")}</h3><p>${t("tv_nobody")}</p></div></div>`;
+    const names = best.map(({ seat }) => nameOf(seat)).join(", "), first = best[0].player;
+    return `<div class="tv-ban ${banner}"><div><div class="avs">${best.map(({ player, seat }) => face(seat, player.name, 170)).join("")}</div><h3>${t(best.length > 1 ? "tv_win_many" : "tv_win", names)}</h3><p>${gameNumber()} · ${t("hp_turn", first.turnsUsed)} · ${seriesPoints(`+${first.points}`)}</p></div></div>`;
+  }
+  function lobbyHtml() {
+    const names = lobbyNow.names, settings = lobbyNow.settings, grid = inviteQr(`https://play.roncagames.com/?room=${code}`);
+    const path = grid.map((cells, y) => cells.map((dark, x) => dark ? `M${x} ${y}h1v1h-1z` : "").join("")).join("");
+    const chips = [], board = wheelNow ? (wheelNow.revealed ? wheelNow : null) : settings?.tournamentMatches ? null : settings;
+    if (settings?.tournamentMatches) chips.push(t("tv_tournament", settings.tournamentMatches));
+    if (board) {
+      chips.push(t("tv_board", board.colors, board.symbols));
+      if (board.shared) chips.push(variantName("X"));
+      for (const kind of board.kinds || []) if (VARIANTS[kind]) chips.push(variantName(kind));
+    }
+    const wait = seatingNow ? t("ws_title") : wheelNow ? t(wheelNow.revealed ? "tv_next" : "tv_drawing", wheelNow.matchIndex, wheelNow.totalMatches)
+      : names.length < 2 ? t("tv_waiting_players") : t("tv_waiting_start", escapeHtml(names[0]));
+    return `<div class="tv-hd"><div class="tv-logo">Crack the Sequence!</div></div><div class="tv-lob"><div class="tv-join"><svg viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR Code ${code}"><path d="${path}" fill="#1B2440"/></svg><p>${t("tv_scan")}</p><small>${t("tv_or_code")}</small><strong>${code}</strong></div>
+      <div class="tv-in"><h2>${settings ? t("tv_players", names.length, settings.limit) : ""}</h2><div class="tv-pp">${names.map((name, seat) => `<div class="${lobbyNow.connected[seat] === false ? "off" : ""}">${face(seat, name, 72)}<span class="nm">${escapeHtml(name)}</span></div>`).join("")}</div><div class="tv-set">${chips.map(chip => `<span class="tv-pill">${chip}</span>`).join("")}</div><div class="tv-wait">${wait}</div></div></div>`;
+  }
+  function finalHtml() {
+    const height = Math.min(104, Math.floor(690 / view.players.length) - 12);
+    return `<div class="tv-hd"><div class="tv-logo">Crack the Sequence!</div></div><div class="tv-fin"><h3>${t("tv_final")}</h3>${ranking(height, height - 18)}</div>`;
+  }
+  function paint() {
+    const box = stage();
+    if (!box || screen !== "tv") return;
+    box.hidden = false;
+    const body = finale && view ? finalHtml() : view ? game() : lobbyNow ? lobbyHtml() : `<div class="tv-msg">${t("tv_connecting", code)}</div>`;
+    const note = !linked ? (view || lobbyNow ? t("conn_retry") : "") : !hostHere ? t("waiting_host") : outdated && !heard ? t("tv_outdated") : "";
+    const flying = box.querySelector?.(".tv-fx");
+    box.innerHTML = `<div class="tv">${body}${note ? `<div class="tv-note" role="status">${note}</div>` : ""}<div class="tv-ctl"><button type="button" data-tv="full">${t("tv_fullscreen")}</button><button type="button" data-tv="exit">${t("tv_exit")}</button></div></div>`;
+    if (flying) box.firstElementChild.append(flying);
+    fit();
+  }
+  function fit() {
+    const scene = stage()?.querySelector?.(".tv");
+    if (!scene) return;
+    const scale = Math.min(innerWidth / W, innerHeight / H);
+    scene.style.transform = `translate(${(innerWidth - W * scale) / 2}px,${(innerHeight - H * scale) / 2}px) scale(${scale})`;
+  }
+  /** I pulsanti compaiono muovendo il mouse e poi si nascondono: in TV non restano in mezzo. */
+  function awake() {
+    const box = stage();
+    if (!box?.classList) return;
+    box.classList.add("tv-awake");
+    clearTimeout(calmTimer);
+    calmTimer = setTimeout(() => box.classList.remove("tv-awake"), 3500);
+  }
+  function confetti() {
+    const scene = stage()?.querySelector?.(".tv");
+    if (!scene || !motionOn()) return;
+    const layer = document.createElement("div");
+    layer.className = "tv-fx";
+    scene.append(layer);
+    for (let i = 0; i < 130; i++) {
+      const piece = document.createElement("i"), w = 12 + Math.random() * 12, angle = Math.random() * Math.PI * 2, speed = 300 + Math.random() * 650;
+      Object.assign(piece.style, { position: "absolute", left: "960px", top: "420px", width: `${w}px`, height: `${w * 1.5}px`, background: TILE_COLORS[i % 5], borderRadius: "3px" });
+      layer.append(piece);
+      const dx = Math.cos(angle) * speed, dy = Math.sin(angle) * speed * .6 - 160;
+      piece.animate([{ transform: "none" }, { transform: `translate(${dx}px,${dy}px) rotate(${360 * Math.random()}deg)`, offset: .4 }, { transform: `translate(${dx * 1.2}px,${dy + 900}px) rotate(${720 * Math.random()}deg)`, opacity: 0 }],
+        { duration: 2600 + Math.random() * 1000, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" });
+    }
+    setTimeout(() => layer.remove(), 3800);
+  }
+  stage()?.addEventListener?.("click", event => {
+    const action = event.target.closest("[data-tv]")?.dataset.tv;
+    if (action === "exit") stop();
+    else if (action === "full") {
+      if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+      else document.documentElement.requestFullscreen?.().catch(() => {});
+    }
+  });
+  for (const type of ["pointermove", "keydown", "focusin"]) stage()?.addEventListener?.(type, awake);
+  window.addEventListener?.("resize", () => { if (screen === "tv") fit(); });
+  return { start, paint, receive: receiveTv };
+})();
 app.addEventListener("click", handleAction);
 modal.addEventListener("click", handleAction);
 // Un tocco sulla dichiarazione che si sta svelando salta alla fine.
@@ -5347,7 +5866,9 @@ try {
 applyStaticTexts();
 render();
 // Riconnessione silente al ricaricamento della scheda se esiste già una sessione valida per la stanza.
-if (ROOM_CODE_RE.test(roomCode) && sessionGet("rejoin_" + roomCode) === "1" && sessionGet("playerToken_" + roomCode) && playerName) {
+if (params.has("video")) {
+  if (roomCode) Tv.start(roomCode);
+} else if (ROOM_CODE_RE.test(roomCode) && sessionGet("rejoin_" + roomCode) === "1" && sessionGet("playerToken_" + roomCode) && playerName) {
   joinRoom(playerName, roomCode);
 }
 </script>
