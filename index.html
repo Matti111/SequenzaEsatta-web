@@ -1436,6 +1436,7 @@ body.tv-on .page,body.tv-on .orientation-notice,body.tv-on #emotes{display:none}
 .tv-ctl{position:absolute;right:40px;bottom:24px;z-index:9;display:flex;gap:12px;opacity:0;transition:opacity .25s}
 #tv.tv-awake .tv-ctl,.tv-ctl:focus-within{opacity:1}
 .tv-ctl button{font-size:22px;border-radius:16px;background:#283c57;border:2px solid #fff;padding:10px 20px}
+.tv-note[hidden],.tv-snail[hidden]{display:none}
 .tv-note{position:absolute;left:1300px;top:22px;transform:translateX(-50%);z-index:8;background:#F2E04A;color:#1B2440;border-radius:999px;padding:14px 34px;font-size:30px;font-weight:800;box-shadow:0 6px 0 rgba(0,0,0,.35);white-space:nowrap}
 .tv-col{position:absolute;top:132px;bottom:36px;display:flex;flex-direction:column;gap:18px}
 .tv-box{background:rgba(255,255,255,.07);border:2px solid rgba(255,255,255,.14);border-radius:28px;padding:18px 22px;min-height:0;overflow:hidden}
@@ -1531,14 +1532,65 @@ body.tv-on .page,body.tv-on .orientation-notice,body.tv-on #emotes{display:none}
 .tv-ban .avs{display:flex;justify-content:center;gap:20px}
 .tv-ban h3{margin:14px 0 0;font-size:84px;line-height:1.05;font-weight:800}
 .tv-ban p{margin:10px 0 0;font-size:38px;font-weight:700;color:#5F6687}
-.tv-fin{position:absolute;left:310px;right:310px;top:140px;bottom:50px;display:flex;flex-direction:column;align-items:center;justify-content:center}
-.tv-fin h3{margin:0 0 20px;font-size:64px;font-weight:800}
-.tv-fin .tv-rk{width:100%;gap:12px}
-.tv-fin .tv-rk>div{padding:0 30px;gap:24px;border-radius:24px}
-.tv-fin .tv-rk>div.top{background:linear-gradient(90deg,rgba(245,183,0,.5),rgba(245,183,0,.15))}
-.tv-fin .tv-rk i{width:54px;height:54px;font-size:30px}
-.tv-fin .tv-rk .nm{font-size:40px}
-.tv-fin .tv-rk b{font-size:46px}
+/* Fine torneo: podio, altri piazzamenti, premi */
+.tv-pill.gold{background:rgba(245,183,0,.18);border-color:rgba(245,183,0,.6);color:#F2E04A}
+.tv-end{position:absolute;left:40px;right:40px;top:132px;bottom:36px;display:flex;flex-direction:column;gap:24px}
+.tv-pod{flex:1;min-height:0;position:relative;overflow:hidden;display:flex;align-items:stretch;gap:40px;padding:22px 40px 0;border-radius:32px;background:linear-gradient(155deg,rgba(123,92,255,.28) 0%,rgba(28,18,74,.65) 55%,rgba(74,30,110,.35) 100%);border:3px solid rgba(255,255,255,.24);box-shadow:0 16px 40px rgba(0,0,0,.45),inset 0 2px 0 rgba(255,255,255,.2)}
+.tv-rays{position:absolute;left:50%;top:55%;width:1200px;height:1200px;margin:-600px 0 0 -600px;background:repeating-conic-gradient(rgba(255,255,255,.045) 0deg 12deg,transparent 12deg 24deg)}
+.tv-pod.rest .tv-rays{left:36%}
+.tv-pod-l{flex:1;min-width:0;position:relative;display:flex;flex-direction:column;justify-content:space-between;align-items:center}
+.tv-pod-h{text-align:center;max-width:100%}
+.tv-pod-h small{font-size:20px;font-weight:800;letter-spacing:2px;color:#F2E04A;text-transform:uppercase}
+.tv-pod-h h3{margin:2px 0 0;font-size:48px;font-weight:800;line-height:1;text-shadow:0 5px 0 rgba(14,8,40,.55)}
+.tv-pod-h h3.long{font-size:36px}
+.tv-cols{display:flex;align-items:flex-end;justify-content:center;gap:24px;width:100%}
+.tv-pc{width:280px;display:flex;flex-direction:column;align-items:center;position:relative}
+.tv-pc .who{display:flex;flex-direction:column;align-items:center;margin-bottom:12px;max-width:100%;position:relative}
+.tv-pc .avatar{filter:drop-shadow(0 8px 0 rgba(0,0,0,.32))}
+.tv-pc .cr{position:absolute;top:-50px;left:50%;transform:translateX(-50%);filter:drop-shadow(0 6px 12px rgba(245,183,0,.55));z-index:2}
+.tv-pc strong{margin-top:8px;max-width:280px;font-size:34px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.tv-pc.p1 strong{font-size:38px;color:#F2E04A}
+.tv-pc .sub{font-size:19px;font-weight:800;color:#DCD2FF;background:rgba(14,8,40,.48);border-radius:999px;padding:2px 14px;margin-top:3px;white-space:nowrap}
+.tv-blk{width:100%;border-radius:26px 26px 0 0;border:4px solid rgba(255,255,255,.85);border-bottom:0;display:flex;flex-direction:column;align-items:center;padding:12px 0 16px;transform-origin:50% 100%}
+.tv-blk b{font-size:78px;font-weight:800;line-height:.9;text-shadow:0 5px 0 rgba(0,0,0,.22)}
+.tv-blk span{margin-top:8px;font-size:26px;font-weight:800;line-height:1;color:rgba(28,18,0,.85);background:rgba(255,255,255,.42);border-radius:999px;padding:6px 18px}
+.p1 .tv-blk{height:222px;background:linear-gradient(180deg,#FFD54A,#F5B700);box-shadow:inset 0 -14px 0 #B88600,0 -10px 35px rgba(245,183,0,.35)}
+.p2 .tv-blk{height:172px;background:linear-gradient(180deg,#D6DCE8,#A8B4CA);box-shadow:inset 0 -12px 0 #76829B}
+.p3 .tv-blk{height:138px;padding-top:9px;background:linear-gradient(180deg,#F2A46D,#D6793D);box-shadow:inset 0 -12px 0 #9B4E1E}
+.p3 .tv-blk b{font-size:62px}
+.p3 .tv-blk span{margin-top:6px;font-size:23px}
+.tv-rest{width:520px;flex:none;position:relative;display:flex;flex-direction:column;justify-content:center;gap:12px;padding-bottom:20px}
+.tv-rest>small{font-size:20px;font-weight:800;letter-spacing:1.2px;color:#B9B2E6;text-transform:uppercase}
+.tv-rest>div{display:flex;align-items:center;gap:14px;background:rgba(255,255,255,.1);border:2px solid rgba(255,255,255,.16);border-radius:20px;padding:9px 18px}
+.tv-rest i{font-style:normal;font-size:26px;font-weight:800;color:#B9B2E6;min-width:44px}
+.tv-rest .nm{flex:1;min-width:0}
+.tv-rest .nm b{display:block;font-size:26px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tv-rest .nm small{display:block;font-size:18px;color:#C7C0EE;line-height:1.15}
+.tv-rest .pt{font-size:28px;font-weight:800;white-space:nowrap}
+.tv-aws{flex:none;height:244px;display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:22px}
+.tv-aw{position:relative;overflow:hidden;border-radius:28px;padding:18px 26px;display:flex;flex-direction:column;justify-content:space-between;border:3px solid rgba(255,255,255,.26);box-shadow:0 12px 28px rgba(0,0,0,.38)}
+.tv-aw.lucky{background:linear-gradient(135deg,rgba(20,184,122,.34),rgba(14,76,66,.78));border-color:rgba(91,227,160,.65);--t:#86EFAC}
+.tv-aw.unlucky{background:linear-gradient(135deg,rgba(229,56,59,.34),rgba(92,22,42,.8));border-color:rgba(255,138,140,.65);--t:#FFB0B1}
+.tv-aw.slow{background:linear-gradient(135deg,rgba(245,183,0,.28),rgba(78,52,24,.78));border-color:rgba(242,224,74,.65);--t:#F2E04A}
+.tv-aw.rolling{border-color:#fff;box-shadow:0 0 0 5px rgba(242,224,74,.45),0 16px 36px rgba(0,0,0,.5)}
+.tv-aw .hd{display:flex;align-items:center;gap:14px;font-size:22px;font-weight:800;letter-spacing:1px;text-transform:uppercase;line-height:1.1;color:var(--t)}
+.tv-aw .ic{width:56px;height:56px;flex:none;border-radius:18px;background:rgba(255,255,255,.16);border:2px solid rgba(255,255,255,.35);display:grid;place-items:center}
+.tv-aw .bd{display:flex;align-items:center;gap:20px;position:relative;z-index:2}
+.tv-aw .av{width:92px;height:92px;flex:none}
+.tv-aw .q{display:grid;place-items:center;width:92px;height:92px;border-radius:50%;border:5px solid #fff;background:#2C3A5A;color:#F2E04A;font-size:48px;font-weight:800}
+.tv-aw .bd>div{min-width:0;flex:1}
+.tv-aw .nm{display:block;font-size:40px;font-weight:800;line-height:1.1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+.tv-aw .st{display:block;margin-top:4px;font-size:23px;line-height:1.15}
+.tv-aw .st b{color:var(--t);font-weight:800}
+.tv-aw .fl{position:absolute;inset:0;background:#fff;opacity:0;z-index:3}
+.tv-snail{position:absolute;left:0;bottom:6px;opacity:.8}
+/* Sipario tra l'ultima partita e il podio */
+.tv-wipe{position:absolute;inset:0;z-index:7;overflow:hidden;pointer-events:none}
+.tv-wipe i{position:absolute;top:-10px;bottom:-10px;width:420px;border-right:6px solid #fff}
+.tv-wipe b{position:absolute;inset:0;display:grid;place-items:center;text-align:center;font-size:150px;font-weight:800;line-height:1;color:#fff;-webkit-text-stroke:18px #1B2440;paint-order:stroke;text-shadow:0 14px 0 rgba(27,36,64,.5)}
+@media (prefers-reduced-motion:no-preference){.tv-rays{animation:tv-spin 36s linear infinite}.tv-aw.rolling .av{animation:tv-jit .12s linear infinite alternate}}
+@keyframes tv-spin{to{transform:rotate(360deg)}}
+@keyframes tv-jit{from{transform:translateY(-2px) scale(.97)}to{transform:translateY(2px) scale(1.03)}}
 .tv-fx{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
 .tv-msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:20px;font-size:44px;font-weight:800;padding:0 200px}
 @media (prefers-reduced-motion:no-preference){.tv-ban.pop>div{animation:tv-in .45s cubic-bezier(.34,1.5,.64,1)}.tv-last.pop>:first-child{animation:tv-in .35s cubic-bezier(.34,1.5,.64,1)}}
@@ -1595,11 +1647,17 @@ Object.assign(I18N.fr, {"menu_title": "Menu de partie", "menu_rules": "Règles d
 Object.assign(I18N.de, {"menu_title": "Spielmenü", "menu_rules": "Zugregeln", "menu_how_to": "Spielanleitung", "menu_emotes": "Emoticons", "menu_turns": "So werden die Züge gezählt", "menu_exit_title": "Spiel verlassen", "menu_exit_question": "Möchtest du das Spiel wirklich verlassen?", "menu_exit_guest": "Dein Platz bleibt frei: Mit demselben Code kannst du zurückkehren.", "menu_stay_caps": "BLEIBEN", "emote_title": "Emoticon senden", "emote_to": "An", "emote_mute": "Stumm", "emote_mute_note": "Du siehst ihre Emoticons nicht mehr, solange du in diesem Raum bist. Sie erfahren es nicht.", "emote_wait": "Warte {1} s", "emote_old_host": "Der Gastgeber muss die App aktualisieren", "emote_spoken": "{1}: {2}", "emote_waiting": "Beeil dich!", "emote_happy": "Freude", "emote_lucky": "So ein Glück!", "emote_nod": "Nicken", "emote_disbelief": "Unglaublich!", "emote_cry": "Heulen", "variants_rules_title": "Die Regeln dieser Partie", "common_exit_caps": "BEENDEN"});
 Object.assign(I18N.es, {"menu_title": "Menú de partida", "menu_rules": "Reglas del turno", "menu_how_to": "Cómo se juega", "menu_emotes": "Emoticonos", "menu_turns": "Cómo se cuentan los turnos", "menu_exit_title": "Salir de la partida", "menu_exit_question": "¿Seguro que quieres salir de la partida?", "menu_exit_guest": "Tu sitio se guarda: puedes volver con el mismo código.", "menu_stay_caps": "QUEDARME", "emote_title": "Envía un emoticono", "emote_to": "A", "emote_mute": "Silenciar", "emote_mute_note": "Dejas de ver sus emoticonos mientras estés en esta sala. No se les avisa.", "emote_wait": "Espera {1} s", "emote_old_host": "El anfitrión debe actualizar la app", "emote_spoken": "{1}: {2}", "emote_waiting": "¡Date prisa!", "emote_happy": "Felicidad", "emote_lucky": "¡Qué suerte!", "emote_nod": "Asiente", "emote_disbelief": "No me lo creo", "emote_cry": "Llanto", "variants_rules_title": "Las reglas de esta partida", "common_exit_caps": "SALIR"});
 // Schermo condiviso (?video=CODICE): TV o PC che mostra la partita a tutti.
-Object.assign(I18N.en, {"tv_watch": "Watch on a big screen", "tv_watch_hint": "TV or PC: the whole game, without playing", "tv_exit": "Exit", "tv_fullscreen": "Full screen", "tv_connecting": "Connecting to room {1}…", "tv_outdated": "The host needs to update the app to use the screen", "err_screens_full": "This room already has 3 screens connected.", "tv_scan": "Scan to join", "tv_or_code": "or enter the code on play.roncagames.com", "tv_players": "Players {1} of {2}", "tv_waiting_players": "Waiting for players…", "tv_waiting_start": "Waiting for {1} to start", "tv_tournament": "Tournament · {1} games", "tv_board": "{1} colors · {2} symbols", "tv_drawing": "Drawing game {1} of {2}…", "tv_next": "Game {1} of {2} is ready!", "tv_game": "Game {1}", "tv_game_of": "Game {1} of {2}", "tv_now": "NOW PLAYING", "tv_phase_0": "Draws a tile", "tv_phase_1": "Chooses a clue", "tv_phase_2": "Can only declare", "tv_phase_3": "Last chance", "tv_last": "LAST MOVE", "tv_ev_draw": "{1} draws {2}", "tv_ev_insert": "{1} inserts {2}", "tv_ev_compare": "{1} compares the symbol of slot {2}", "tv_secret": "The answer is secret", "tv_yes": "Same symbol", "tv_no": "Different symbol", "tv_ev_declare": "{1} declares!", "tv_ev_gave_up": "{1} gives up", "tv_ev_kicked": "{1} is out of the game", "tv_ev_lost": "{1}: connection lost", "tv_ev_back": "{1}: back online", "tv_offline": "Offline", "tv_inserted": "Inserted", "tv_this_game": "This game", "tv_rule_shared": "<b>The sequence is the same for everyone</b>: answers stay secret until the end.", "tv_rule_hidden": "In <b>{1} slots</b> of each sequence <b>the color is hidden</b>.", "tv_ranking": "Ranking", "tv_revealed": "Revealed tiles", "tv_piles": "Tiles in the piles", "tv_over": "GAME OVER", "tv_nobody": "No one got it", "tv_win": "{1} wins!", "tv_win_many": "{1} win!", "tv_final": "Final ranking"});
-Object.assign(I18N.it, {"tv_watch": "Guarda su uno schermo", "tv_watch_hint": "TV o PC: tutta la partita in grande, senza giocare", "tv_exit": "Esci", "tv_fullscreen": "Schermo intero", "tv_connecting": "Collegamento alla stanza {1}…", "tv_outdated": "Chi ospita deve aggiornare l’app per usare lo schermo", "err_screens_full": "Questa stanza ha già 3 schermi collegati.", "tv_scan": "Inquadra per entrare", "tv_or_code": "oppure scrivi il codice su play.roncagames.com", "tv_players": "Giocatori {1} di {2}", "tv_waiting_players": "In attesa dei giocatori…", "tv_waiting_start": "In attesa che {1} inizi", "tv_tournament": "Torneo · {1} partite", "tv_board": "{1} colori · {2} simboli", "tv_drawing": "Estrazione della partita {1} di {2}…", "tv_next": "Partita {1} di {2} pronta!", "tv_game": "Partita {1}", "tv_game_of": "Partita {1} di {2}", "tv_now": "TOCCA A", "tv_phase_0": "Pesca una tessera", "tv_phase_1": "Sceglie un indizio", "tv_phase_2": "Può solo dichiarare", "tv_phase_3": "Ultima possibilità", "tv_last": "ULTIMA MOSSA", "tv_ev_draw": "{1} pesca il {2}", "tv_ev_insert": "{1} inserisce il {2}", "tv_ev_compare": "{1} confronta il simbolo della {2}ª", "tv_secret": "La risposta è segreta", "tv_yes": "Simbolo uguale", "tv_no": "Simbolo diverso", "tv_ev_declare": "{1} dichiara!", "tv_ev_gave_up": "{1} rinuncia", "tv_ev_kicked": "{1} è fuori dalla partita", "tv_ev_lost": "{1}: collegamento perso", "tv_ev_back": "{1}: di nuovo in linea", "tv_offline": "Offline", "tv_inserted": "Inserite", "tv_this_game": "Questa partita", "tv_rule_shared": "<b>La sequenza è la stessa per tutti</b>: le risposte restano segrete fino alla fine.", "tv_rule_hidden": "In <b>{1} caselle</b> di ogni sequenza <b>il colore è nascosto</b>.", "tv_ranking": "Classifica", "tv_revealed": "Tessere rivelate", "tv_piles": "Tessere nelle pile", "tv_over": "PARTITA FINITA", "tv_nobody": "Nessuno ha indovinato", "tv_win": "{1} vince!", "tv_win_many": "Vincono {1}!", "tv_final": "Classifica finale"});
-Object.assign(I18N.fr, {"tv_watch": "Voir sur un écran", "tv_watch_hint": "TV ou PC : toute la partie en grand, sans jouer", "tv_exit": "Quitter", "tv_fullscreen": "Plein écran", "tv_connecting": "Connexion au salon {1}…", "tv_outdated": "L’hôte doit mettre l’appli à jour pour utiliser l’écran", "err_screens_full": "Ce salon a déjà 3 écrans connectés.", "tv_scan": "Scanne pour entrer", "tv_or_code": "ou saisis le code sur play.roncagames.com", "tv_players": "Joueurs {1} sur {2}", "tv_waiting_players": "En attente de joueurs…", "tv_waiting_start": "En attente de {1} pour commencer", "tv_tournament": "Tournoi · {1} parties", "tv_board": "{1} couleurs · {2} symboles", "tv_drawing": "Tirage de la partie {1} sur {2}…", "tv_next": "Partie {1} sur {2} prête !", "tv_game": "Partie {1}", "tv_game_of": "Partie {1} sur {2}", "tv_now": "C’EST À", "tv_phase_0": "Pioche une tuile", "tv_phase_1": "Choisit un indice", "tv_phase_2": "Peut seulement déclarer", "tv_phase_3": "Dernière chance", "tv_last": "DERNIER COUP", "tv_ev_draw": "{1} pioche le {2}", "tv_ev_insert": "{1} insère le {2}", "tv_ev_compare": "{1} compare le symbole de la case {2}", "tv_secret": "La réponse est secrète", "tv_yes": "Même symbole", "tv_no": "Symbole différent", "tv_ev_declare": "{1} déclare !", "tv_ev_gave_up": "{1} renonce", "tv_ev_kicked": "{1} ne joue plus", "tv_ev_lost": "{1} : connexion perdue", "tv_ev_back": "{1} : de retour", "tv_offline": "Hors ligne", "tv_inserted": "Insérées", "tv_this_game": "Cette partie", "tv_rule_shared": "<b>La séquence est la même pour tous</b> : les réponses restent secrètes jusqu’à la fin.", "tv_rule_hidden": "Dans <b>{1} cases</b> de chaque séquence, <b>la couleur est cachée</b>.", "tv_ranking": "Classement", "tv_revealed": "Tuiles révélées", "tv_piles": "Tuiles dans les piles", "tv_over": "PARTIE TERMINÉE", "tv_nobody": "Personne n’a trouvé", "tv_win": "{1} gagne !", "tv_win_many": "{1} gagnent !", "tv_final": "Classement final"});
-Object.assign(I18N.de, {"tv_watch": "Auf einem Bildschirm ansehen", "tv_watch_hint": "TV oder PC: das ganze Spiel in groß, ohne mitzuspielen", "tv_exit": "Beenden", "tv_fullscreen": "Vollbild", "tv_connecting": "Verbinde mit Raum {1}…", "tv_outdated": "Der Host muss die App aktualisieren, um den Bildschirm zu nutzen", "err_screens_full": "Dieser Raum hat schon 3 Bildschirme.", "tv_scan": "Zum Mitspielen scannen", "tv_or_code": "oder Code auf play.roncagames.com eingeben", "tv_players": "Spieler {1} von {2}", "tv_waiting_players": "Warten auf Spieler…", "tv_waiting_start": "Warten auf den Start durch {1}", "tv_tournament": "Turnier · {1} Spiele", "tv_board": "{1} Farben · {2} Symbole", "tv_drawing": "Spiel {1} von {2} wird ausgelost…", "tv_next": "Spiel {1} von {2} ist bereit!", "tv_game": "Spiel {1}", "tv_game_of": "Spiel {1} von {2}", "tv_now": "AM ZUG", "tv_phase_0": "Zieht einen Stein", "tv_phase_1": "Wählt einen Hinweis", "tv_phase_2": "Kann nur noch lösen", "tv_phase_3": "Letzte Chance", "tv_last": "LETZTER ZUG", "tv_ev_draw": "{1} zieht die {2}", "tv_ev_insert": "{1} fügt die {2} ein", "tv_ev_compare": "{1} vergleicht das Symbol von Feld {2}", "tv_secret": "Die Antwort ist geheim", "tv_yes": "Gleiches Symbol", "tv_no": "Anderes Symbol", "tv_ev_declare": "{1} löst auf!", "tv_ev_gave_up": "{1} gibt auf", "tv_ev_kicked": "{1} ist nicht mehr dabei", "tv_ev_lost": "{1}: Verbindung weg", "tv_ev_back": "{1}: wieder da", "tv_offline": "Offline", "tv_inserted": "Eingefügt", "tv_this_game": "Dieses Spiel", "tv_rule_shared": "<b>Alle haben dieselbe Folge</b>: Die Antworten bleiben bis zum Ende geheim.", "tv_rule_hidden": "Bei <b>{1} Feldern</b> jeder Folge ist <b>die Farbe verborgen</b>.", "tv_ranking": "Rangliste", "tv_revealed": "Aufgedeckte Steine", "tv_piles": "Steine in den Stapeln", "tv_over": "SPIEL VORBEI", "tv_nobody": "Niemand hat es gelöst", "tv_win": "{1} gewinnt!", "tv_win_many": "{1} gewinnen!", "tv_final": "Endstand"});
-Object.assign(I18N.es, {"tv_watch": "Ver en una pantalla", "tv_watch_hint": "TV o PC: toda la partida en grande, sin jugar", "tv_exit": "Salir", "tv_fullscreen": "Pantalla completa", "tv_connecting": "Conectando con la sala {1}…", "tv_outdated": "El anfitrión debe actualizar la app para usar la pantalla", "err_screens_full": "Esta sala ya tiene 3 pantallas conectadas.", "tv_scan": "Escanea para entrar", "tv_or_code": "o escribe el código en play.roncagames.com", "tv_players": "Jugadores {1} de {2}", "tv_waiting_players": "Esperando jugadores…", "tv_waiting_start": "Esperando a que {1} empiece", "tv_tournament": "Torneo · {1} partidas", "tv_board": "{1} colores · {2} símbolos", "tv_drawing": "Sorteo de la partida {1} de {2}…", "tv_next": "¡Partida {1} de {2} lista!", "tv_game": "Partida {1}", "tv_game_of": "Partida {1} de {2}", "tv_now": "LE TOCA A", "tv_phase_0": "Roba una ficha", "tv_phase_1": "Elige una pista", "tv_phase_2": "Solo puede declarar", "tv_phase_3": "Última oportunidad", "tv_last": "ÚLTIMA JUGADA", "tv_ev_draw": "{1} roba el {2}", "tv_ev_insert": "{1} inserta el {2}", "tv_ev_compare": "{1} compara el símbolo de la casilla {2}", "tv_secret": "La respuesta es secreta", "tv_yes": "Mismo símbolo", "tv_no": "Símbolo distinto", "tv_ev_declare": "¡{1} declara!", "tv_ev_gave_up": "{1} se rinde", "tv_ev_kicked": "{1} queda fuera de la partida", "tv_ev_lost": "{1}: conexión perdida", "tv_ev_back": "{1}: de vuelta", "tv_offline": "Sin conexión", "tv_inserted": "Insertadas", "tv_this_game": "Esta partida", "tv_rule_shared": "<b>La secuencia es la misma para todos</b>: las respuestas son secretas hasta el final.", "tv_rule_hidden": "En <b>{1} casillas</b> de cada secuencia <b>el color está oculto</b>.", "tv_ranking": "Clasificación", "tv_revealed": "Fichas reveladas", "tv_piles": "Fichas en los montones", "tv_over": "FIN DE LA PARTIDA", "tv_nobody": "Nadie ha acertado", "tv_win": "¡Gana {1}!", "tv_win_many": "¡Ganan {1}!", "tv_final": "Clasificación final"});
+Object.assign(I18N.en, {"tv_watch": "Watch on a big screen", "tv_watch_hint": "TV or PC: the whole game, without playing", "tv_exit": "Exit", "tv_fullscreen": "Full screen", "tv_connecting": "Connecting to room {1}…", "tv_outdated": "The host needs to update the app to use the screen", "err_screens_full": "This room already has 3 screens connected.", "tv_scan": "Scan to join", "tv_or_code": "or enter the code on play.roncagames.com", "tv_players": "Players {1} of {2}", "tv_waiting_players": "Waiting for players…", "tv_waiting_start": "Waiting for {1} to start", "tv_tournament": "Tournament · {1} games", "tv_board": "{1} colors · {2} symbols", "tv_drawing": "Drawing game {1} of {2}…", "tv_next": "Game {1} of {2} is ready!", "tv_game": "Game {1}", "tv_game_of": "Game {1} of {2}", "tv_now": "NOW PLAYING", "tv_phase_0": "Draws a tile", "tv_phase_1": "Chooses a clue", "tv_phase_2": "Can only declare", "tv_phase_3": "Last chance", "tv_last": "LAST MOVE", "tv_ev_draw": "{1} draws {2}", "tv_ev_insert": "{1} inserts {2}", "tv_ev_compare": "{1} compares the symbol of slot {2}", "tv_secret": "The answer is secret", "tv_yes": "Same symbol", "tv_no": "Different symbol", "tv_ev_declare": "{1} declares!", "tv_ev_gave_up": "{1} gives up", "tv_ev_kicked": "{1} is out of the game", "tv_ev_lost": "{1}: connection lost", "tv_ev_back": "{1}: back online", "tv_offline": "Offline", "tv_inserted": "Inserted", "tv_this_game": "This game", "tv_rule_shared": "<b>The sequence is the same for everyone</b>: answers stay secret until the end.", "tv_rule_hidden": "In <b>{1} slots</b> of each sequence <b>the color is hidden</b>.", "tv_ranking": "Ranking", "tv_revealed": "Revealed tiles", "tv_piles": "Tiles in the piles", "tv_over": "GAME OVER", "tv_nobody": "No one got it", "tv_win": "{1} wins!", "tv_win_many": "{1} win!"});
+Object.assign(I18N.it, {"tv_watch": "Guarda su uno schermo", "tv_watch_hint": "TV o PC: tutta la partita in grande, senza giocare", "tv_exit": "Esci", "tv_fullscreen": "Schermo intero", "tv_connecting": "Collegamento alla stanza {1}…", "tv_outdated": "Chi ospita deve aggiornare l’app per usare lo schermo", "err_screens_full": "Questa stanza ha già 3 schermi collegati.", "tv_scan": "Inquadra per entrare", "tv_or_code": "oppure scrivi il codice su play.roncagames.com", "tv_players": "Giocatori {1} di {2}", "tv_waiting_players": "In attesa dei giocatori…", "tv_waiting_start": "In attesa che {1} inizi", "tv_tournament": "Torneo · {1} partite", "tv_board": "{1} colori · {2} simboli", "tv_drawing": "Estrazione della partita {1} di {2}…", "tv_next": "Partita {1} di {2} pronta!", "tv_game": "Partita {1}", "tv_game_of": "Partita {1} di {2}", "tv_now": "TOCCA A", "tv_phase_0": "Pesca una tessera", "tv_phase_1": "Sceglie un indizio", "tv_phase_2": "Può solo dichiarare", "tv_phase_3": "Ultima possibilità", "tv_last": "ULTIMA MOSSA", "tv_ev_draw": "{1} pesca il {2}", "tv_ev_insert": "{1} inserisce il {2}", "tv_ev_compare": "{1} confronta il simbolo della {2}ª", "tv_secret": "La risposta è segreta", "tv_yes": "Simbolo uguale", "tv_no": "Simbolo diverso", "tv_ev_declare": "{1} dichiara!", "tv_ev_gave_up": "{1} rinuncia", "tv_ev_kicked": "{1} è fuori dalla partita", "tv_ev_lost": "{1}: collegamento perso", "tv_ev_back": "{1}: di nuovo in linea", "tv_offline": "Offline", "tv_inserted": "Inserite", "tv_this_game": "Questa partita", "tv_rule_shared": "<b>La sequenza è la stessa per tutti</b>: le risposte restano segrete fino alla fine.", "tv_rule_hidden": "In <b>{1} caselle</b> di ogni sequenza <b>il colore è nascosto</b>.", "tv_ranking": "Classifica", "tv_revealed": "Tessere rivelate", "tv_piles": "Tessere nelle pile", "tv_over": "PARTITA FINITA", "tv_nobody": "Nessuno ha indovinato", "tv_win": "{1} vince!", "tv_win_many": "Vincono {1}!"});
+Object.assign(I18N.fr, {"tv_watch": "Voir sur un écran", "tv_watch_hint": "TV ou PC : toute la partie en grand, sans jouer", "tv_exit": "Quitter", "tv_fullscreen": "Plein écran", "tv_connecting": "Connexion au salon {1}…", "tv_outdated": "L’hôte doit mettre l’appli à jour pour utiliser l’écran", "err_screens_full": "Ce salon a déjà 3 écrans connectés.", "tv_scan": "Scanne pour entrer", "tv_or_code": "ou saisis le code sur play.roncagames.com", "tv_players": "Joueurs {1} sur {2}", "tv_waiting_players": "En attente de joueurs…", "tv_waiting_start": "En attente de {1} pour commencer", "tv_tournament": "Tournoi · {1} parties", "tv_board": "{1} couleurs · {2} symboles", "tv_drawing": "Tirage de la partie {1} sur {2}…", "tv_next": "Partie {1} sur {2} prête !", "tv_game": "Partie {1}", "tv_game_of": "Partie {1} sur {2}", "tv_now": "C’EST À", "tv_phase_0": "Pioche une tuile", "tv_phase_1": "Choisit un indice", "tv_phase_2": "Peut seulement déclarer", "tv_phase_3": "Dernière chance", "tv_last": "DERNIER COUP", "tv_ev_draw": "{1} pioche le {2}", "tv_ev_insert": "{1} insère le {2}", "tv_ev_compare": "{1} compare le symbole de la case {2}", "tv_secret": "La réponse est secrète", "tv_yes": "Même symbole", "tv_no": "Symbole différent", "tv_ev_declare": "{1} déclare !", "tv_ev_gave_up": "{1} renonce", "tv_ev_kicked": "{1} ne joue plus", "tv_ev_lost": "{1} : connexion perdue", "tv_ev_back": "{1} : de retour", "tv_offline": "Hors ligne", "tv_inserted": "Insérées", "tv_this_game": "Cette partie", "tv_rule_shared": "<b>La séquence est la même pour tous</b> : les réponses restent secrètes jusqu’à la fin.", "tv_rule_hidden": "Dans <b>{1} cases</b> de chaque séquence, <b>la couleur est cachée</b>.", "tv_ranking": "Classement", "tv_revealed": "Tuiles révélées", "tv_piles": "Tuiles dans les piles", "tv_over": "PARTIE TERMINÉE", "tv_nobody": "Personne n’a trouvé", "tv_win": "{1} gagne !", "tv_win_many": "{1} gagnent !"});
+Object.assign(I18N.de, {"tv_watch": "Auf einem Bildschirm ansehen", "tv_watch_hint": "TV oder PC: das ganze Spiel in groß, ohne mitzuspielen", "tv_exit": "Beenden", "tv_fullscreen": "Vollbild", "tv_connecting": "Verbinde mit Raum {1}…", "tv_outdated": "Der Host muss die App aktualisieren, um den Bildschirm zu nutzen", "err_screens_full": "Dieser Raum hat schon 3 Bildschirme.", "tv_scan": "Zum Mitspielen scannen", "tv_or_code": "oder Code auf play.roncagames.com eingeben", "tv_players": "Spieler {1} von {2}", "tv_waiting_players": "Warten auf Spieler…", "tv_waiting_start": "Warten auf den Start durch {1}", "tv_tournament": "Turnier · {1} Spiele", "tv_board": "{1} Farben · {2} Symbole", "tv_drawing": "Spiel {1} von {2} wird ausgelost…", "tv_next": "Spiel {1} von {2} ist bereit!", "tv_game": "Spiel {1}", "tv_game_of": "Spiel {1} von {2}", "tv_now": "AM ZUG", "tv_phase_0": "Zieht einen Stein", "tv_phase_1": "Wählt einen Hinweis", "tv_phase_2": "Kann nur noch lösen", "tv_phase_3": "Letzte Chance", "tv_last": "LETZTER ZUG", "tv_ev_draw": "{1} zieht die {2}", "tv_ev_insert": "{1} fügt die {2} ein", "tv_ev_compare": "{1} vergleicht das Symbol von Feld {2}", "tv_secret": "Die Antwort ist geheim", "tv_yes": "Gleiches Symbol", "tv_no": "Anderes Symbol", "tv_ev_declare": "{1} löst auf!", "tv_ev_gave_up": "{1} gibt auf", "tv_ev_kicked": "{1} ist nicht mehr dabei", "tv_ev_lost": "{1}: Verbindung weg", "tv_ev_back": "{1}: wieder da", "tv_offline": "Offline", "tv_inserted": "Eingefügt", "tv_this_game": "Dieses Spiel", "tv_rule_shared": "<b>Alle haben dieselbe Folge</b>: Die Antworten bleiben bis zum Ende geheim.", "tv_rule_hidden": "Bei <b>{1} Feldern</b> jeder Folge ist <b>die Farbe verborgen</b>.", "tv_ranking": "Rangliste", "tv_revealed": "Aufgedeckte Steine", "tv_piles": "Steine in den Stapeln", "tv_over": "SPIEL VORBEI", "tv_nobody": "Niemand hat es gelöst", "tv_win": "{1} gewinnt!", "tv_win_many": "{1} gewinnen!"});
+Object.assign(I18N.es, {"tv_watch": "Ver en una pantalla", "tv_watch_hint": "TV o PC: toda la partida en grande, sin jugar", "tv_exit": "Salir", "tv_fullscreen": "Pantalla completa", "tv_connecting": "Conectando con la sala {1}…", "tv_outdated": "El anfitrión debe actualizar la app para usar la pantalla", "err_screens_full": "Esta sala ya tiene 3 pantallas conectadas.", "tv_scan": "Escanea para entrar", "tv_or_code": "o escribe el código en play.roncagames.com", "tv_players": "Jugadores {1} de {2}", "tv_waiting_players": "Esperando jugadores…", "tv_waiting_start": "Esperando a que {1} empiece", "tv_tournament": "Torneo · {1} partidas", "tv_board": "{1} colores · {2} símbolos", "tv_drawing": "Sorteo de la partida {1} de {2}…", "tv_next": "¡Partida {1} de {2} lista!", "tv_game": "Partida {1}", "tv_game_of": "Partida {1} de {2}", "tv_now": "LE TOCA A", "tv_phase_0": "Roba una ficha", "tv_phase_1": "Elige una pista", "tv_phase_2": "Solo puede declarar", "tv_phase_3": "Última oportunidad", "tv_last": "ÚLTIMA JUGADA", "tv_ev_draw": "{1} roba el {2}", "tv_ev_insert": "{1} inserta el {2}", "tv_ev_compare": "{1} compara el símbolo de la casilla {2}", "tv_secret": "La respuesta es secreta", "tv_yes": "Mismo símbolo", "tv_no": "Símbolo distinto", "tv_ev_declare": "¡{1} declara!", "tv_ev_gave_up": "{1} se rinde", "tv_ev_kicked": "{1} queda fuera de la partida", "tv_ev_lost": "{1}: conexión perdida", "tv_ev_back": "{1}: de vuelta", "tv_offline": "Sin conexión", "tv_inserted": "Insertadas", "tv_this_game": "Esta partida", "tv_rule_shared": "<b>La secuencia es la misma para todos</b>: las respuestas son secretas hasta el final.", "tv_rule_hidden": "En <b>{1} casillas</b> de cada secuencia <b>el color está oculto</b>.", "tv_ranking": "Clasificación", "tv_revealed": "Fichas reveladas", "tv_piles": "Fichas en los montones", "tv_over": "FIN DE LA PARTIDA", "tv_nobody": "Nadie ha acertado", "tv_win": "¡Gana {1}!", "tv_win_many": "¡Ganan {1}!"});
+// Fine torneo sullo schermo condiviso: podio, dichiarazioni giuste e premi.
+Object.assign(I18N.en, {"tv_end_pill": "Tournament over", "tv_end_series": "Series over", "tv_end_kicker": "Final results · {1} players", "tv_end_win": "{1} wins the tournament!", "tv_end_win_many": "{1} win the tournament!", "tv_end_rest": "Other places", "tv_decl": "{1}% correct declarations", "tv_decl_none": "No declarations", "tv_curtain": "Tournament over!", "tv_curtain_series": "Series over!", "tv_aw_mystery": "Who will it be…", "tv_aw_lucky": "The luckiest", "tv_aw_lucky_stat": "Right symbol at the first try: <b>{1}</b>", "tv_aw_unlucky": "The unluckiest", "tv_aw_unlucky_stat": "<b>{1}%</b> of symbol checks wrong", "tv_aw_slow": "The slowest", "tv_aw_slow_stat": "<b>{1}</b> per turn on average"});
+Object.assign(I18N.it, {"tv_end_pill": "Fine torneo", "tv_end_series": "Fine serie", "tv_end_kicker": "Risultati finali · {1} giocatori", "tv_end_win": "{1} vince il torneo!", "tv_end_win_many": "{1} vincono il torneo!", "tv_end_rest": "Altri piazzamenti", "tv_decl": "{1}% dichiarazioni giuste", "tv_decl_none": "Nessuna dichiarazione", "tv_curtain": "Torneo finito!", "tv_curtain_series": "Serie conclusa!", "tv_aw_mystery": "Chi sarà…", "tv_aw_lucky": "Il più fortunato", "tv_aw_lucky_stat": "Simbolo giusto al primo confronto: <b>{1}</b>", "tv_aw_unlucky": "Il più sfortunato", "tv_aw_unlucky_stat": "<b>{1}%</b> di confronti sbagliati", "tv_aw_slow": "Il più lento", "tv_aw_slow_stat": "<b>{1}</b> in media a turno"});
+Object.assign(I18N.fr, {"tv_end_pill": "Fin du tournoi", "tv_end_series": "Fin de la série", "tv_end_kicker": "Résultats finaux · {1} joueurs", "tv_end_win": "{1} gagne le tournoi !", "tv_end_win_many": "{1} gagnent le tournoi !", "tv_end_rest": "Autres places", "tv_decl": "{1} % de déclarations justes", "tv_decl_none": "Aucune déclaration", "tv_curtain": "Tournoi terminé !", "tv_curtain_series": "Série terminée !", "tv_aw_mystery": "Qui sera-ce…", "tv_aw_lucky": "Le plus chanceux", "tv_aw_lucky_stat": "Symbole juste du premier coup : <b>{1}</b>", "tv_aw_unlucky": "Le plus malchanceux", "tv_aw_unlucky_stat": "<b>{1} %</b> de comparaisons fausses", "tv_aw_slow": "Le plus lent", "tv_aw_slow_stat": "<b>{1}</b> par tour en moyenne"});
+Object.assign(I18N.de, {"tv_end_pill": "Turnierende", "tv_end_series": "Serienende", "tv_end_kicker": "Endergebnis · {1} Spieler", "tv_end_win": "{1} gewinnt das Turnier!", "tv_end_win_many": "{1} gewinnen das Turnier!", "tv_end_rest": "Weitere Plätze", "tv_decl": "{1} % richtig gelöst", "tv_decl_none": "Nicht aufgelöst", "tv_curtain": "Turnier beendet!", "tv_curtain_series": "Serie beendet!", "tv_aw_mystery": "Wer wird es…", "tv_aw_lucky": "Das größte Glück", "tv_aw_lucky_stat": "Symbol gleich beim ersten Mal richtig: <b>{1}</b>", "tv_aw_unlucky": "Das größte Pech", "tv_aw_unlucky_stat": "<b>{1} %</b> falsche Vergleiche", "tv_aw_slow": "Am langsamsten", "tv_aw_slow_stat": "<b>{1}</b> pro Zug im Schnitt"});
+Object.assign(I18N.es, {"tv_end_pill": "Fin del torneo", "tv_end_series": "Fin de la serie", "tv_end_kicker": "Resultados finales · {1} jugadores", "tv_end_win": "¡{1} gana el torneo!", "tv_end_win_many": "¡{1} ganan el torneo!", "tv_end_rest": "Otros puestos", "tv_decl": "{1} % de aciertos", "tv_decl_none": "Ninguna declaración", "tv_curtain": "¡Torneo terminado!", "tv_curtain_series": "¡Serie terminada!", "tv_aw_mystery": "¿Quién será…?", "tv_aw_lucky": "Quien tuvo más suerte", "tv_aw_lucky_stat": "Símbolo correcto a la primera: <b>{1}</b>", "tv_aw_unlucky": "Quien tuvo menos suerte", "tv_aw_unlucky_stat": "<b>{1} %</b> de comparaciones fallidas", "tv_aw_slow": "Quien fue más lento", "tv_aw_slow_stat": "<b>{1}</b> de media por turno"});
 const LANGUAGES = [["auto", null], ["en", "English"], ["it", "Italiano"], ["fr", "Français"], ["de", "Deutsch"], ["es", "Español"]];
 function savedLanguage() {
   try { return localStorage.getItem("language") || "auto"; } catch { return "auto"; }
@@ -2190,7 +2248,14 @@ function decodeHostMessage(wire) {
     connected: lines[4] ? lines[4].split("").map(c => c !== "0") : [],
   };
   // Chi ospita ha chiuso la serie: la classifica finale si calcola dall'ultima vista.
-  if (lines[0] === "E") return { type: "seriesEnd" };
+  if (lines[0] === "E") {
+    // Solo per lo schermo condiviso: una riga di statistiche per posto (SeriesRecord nell'app).
+    const records = lines.slice(1).filter(Boolean).map(line => {
+      const [declared, right, compared, wrong, firstTry, turnMs, turns] = line.split(",").map(Number);
+      return { declared, right, compared, wrong, firstTry, turnMs, turns };
+    });
+    return { type: "seriesEnd", records };
+  }
   // Avatar dei giocatori per posto ("colore,occhi" oppure "-"), mandato dall'app di chi ospita.
   if (lines[0] === "P") return { type: "looks", looks: (lines[1] || "").split("\t").slice(0, 16).map(decodeLook) };
   // "Chi inizia?": passo (-1 = chiuso), posti in senso orario, posizione di chi inizia (-1 = non ancora).
@@ -5509,7 +5574,9 @@ const Tv = (() => {
   const PLACES = ["#F5B700", "#9AA6BC", "#E08A4F", "#7B5CFF"];
   let code = "", link = null, open = false, linked = false, hostHere = true, heard = false, outdated = false, delay = 1000;
   let retryTimer = null, pingTimer = null, quietTimer = null, banTimer = null, calmTimer = null, lastPong = 0, matchId = "";
-  let lobbyNow = null, seatingNow = false, wheelNow = null, last = null, banner = "", finale = false;
+  let lobbyNow = null, seatingNow = false, wheelNow = null, last = null, banner = "";
+  // Fine della serie: annunciata da chi ospita, podio già in vista, statistiche, e quando sono arrivate partita e fine partita.
+  let finale = false, shown = false, records = [], viewAt = 0, gameOverAt = 0, endTimers = [];
   const stage = () => document.getElementById("tv");
   const face = (seat, name, size) => `<span style="--a:${size}px">${avatarSvg(seat, name)}</span>`;
   const nameOf = seat => escapeHtml(view.players[seat]?.name || "");
@@ -5532,8 +5599,8 @@ const Tv = (() => {
   /** L'indirizzo segue la pagina: ricaricando, lo schermo si ricollega da solo. */
   function address(url) { try { window.history?.replaceState(null, "", url); } catch { /* resta com'era */ } }
   function reset() {
-    view = null; looks = []; lobbyNow = null; seatingNow = false; wheelNow = null; last = null; banner = ""; finale = false; matchId = "";
-    clearTimeout(banTimer);
+    view = null; looks = []; lobbyNow = null; seatingNow = false; wheelNow = null; last = null; banner = ""; matchId = "";
+    clearTimeout(banTimer); clearEnd();
   }
   function stop(error = "") {
     open = false;
@@ -5615,14 +5682,16 @@ const Tv = (() => {
     if (decoded.type === "seating") { seatingNow = Boolean(decoded.seating); return; }
     if (decoded.type === "tournamentWheel") { wheelNow = decoded.wheel; seatingNow = false; return; }
     if (decoded.type === "seriesEnd") {
-      if (view && !finale) { finale = true; banner = ""; clearTimeout(banTimer); paint(); confetti(); }
+      if (!view || finale) return;
+      records = decoded.records;
+      startFinale();
       return;
     }
     if (decoded.type === "lobby") {
       // Di ritorno dopo un collegamento perso arriva prima la sala e subito dopo la partita: l'ultima mossa resta.
       lobbyNow = decoded; seatingNow = false; wheelNow = null;
       if (gameId) return;
-      view = null; last = null; banner = ""; finale = false; matchId = ""; clearTimeout(banTimer);
+      view = null; last = null; banner = ""; matchId = ""; clearTimeout(banTimer); clearEnd();
       return;
     }
     if (decoded.type !== "update") return;
@@ -5632,9 +5701,10 @@ const Tv = (() => {
     // Nessuno dei posti è "il mio".
     view.viewer = -1;
     seatingNow = false; wheelNow = null;
-    if (fresh) { last = null; banner = ""; finale = false; clearTimeout(banTimer); }
+    if (fresh) { last = null; banner = ""; clearTimeout(banTimer); clearEnd(); viewAt = Date.now(); }
     if (decoded.event) last = { ...decoded.event, pop: true };
     if (before && !fresh && before.phase !== 4 && view.phase === 4) {
+      gameOverAt = Date.now();
       banTimer = setTimeout(() => {
         banner = "pop"; paint(); banner = "still"; confetti();
         banTimer = setTimeout(() => { banner = ""; paint(); }, 9000);
@@ -5764,19 +5834,162 @@ const Tv = (() => {
     return `<div class="tv-hd"><div class="tv-logo">Crack the Sequence!</div></div><div class="tv-lob"><div class="tv-join"><svg viewBox="-2 -2 33 33" shape-rendering="crispEdges" role="img" aria-label="QR Code ${code}"><path d="${path}" fill="#1B2440"/></svg><p>${t("tv_scan")}</p><small>${t("tv_or_code")}</small><strong>${code}</strong></div>
       <div class="tv-in"><h2>${settings ? t("tv_players", names.length, settings.limit) : ""}</h2><div class="tv-pp">${names.map((name, seat) => `<div class="${lobbyNow.connected[seat] === false ? "off" : ""}">${face(seat, name, 72)}<span class="nm">${escapeHtml(name)}</span></div>`).join("")}</div><div class="tv-set">${chips.map(chip => `<span class="tv-pill">${chip}</span>`).join("")}</div><div class="tv-wait">${wait}</div></div></div>`;
   }
+  /* ----- fine torneo ----- */
+  const AWARD_ICONS = {
+    lucky: `<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 12c-1.5-4.5-6-5.5-7-2.5s1 5.5 7 2.5zm0 0c4.5-1.5 5.5-6 2.5-7s-5.5 1-2.5 7zm0 0c1.5 4.5 6 5.5 7 2.5s-1-5.5-7-2.5zm0 0c-4.5 1.5-5.5 6-2.5 7s5.5-1 2.5-7z" fill="#5BE3A0" stroke="#fff" stroke-width="1.4" stroke-linejoin="round"/><path d="M12 12v9" stroke="#fff" stroke-width="2.2" stroke-linecap="round"/></svg>`,
+    unlucky: `<svg width="34" height="34" viewBox="0 0 24 24" aria-hidden="true"><path d="M6.5 15h11a3.5 3.5 0 0 0 .4-7A5 5 0 0 0 8 6.5 4 4 0 0 0 6.5 15z" fill="#FCA5A5" stroke="#fff" stroke-width="1.6" stroke-linejoin="round"/><path d="M12.5 14l-2 4h3l-1.5 4" fill="none" stroke="#F2E04A" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>`,
+    slow: snailSvg(36),
+  };
+  function snailSvg(width) {
+    return `<svg width="${width}" height="${Math.round(width * 2 / 3)}" viewBox="0 0 90 60" aria-hidden="true"><g stroke="#1B2440" stroke-width="3.5" stroke-linecap="round"><path d="M4 56 Q4 44 20 44 H62 Q74 44 76 34 L80 20" fill="#7BD88F"/><path d="M4 56 H70 Q78 56 78 48" fill="#7BD88F"/><path d="M80 20 L76 8 M80 20 L85 10"/><circle cx="38" cy="32" r="21" fill="#FF8C69"/><path d="M38 32 m-9 0 a9 9 0 1 1 9 9 a5 5 0 1 1 -5 -5" fill="none"/></g></svg>`;
+  }
+  /**
+   * I premi della serie, dalle statistiche mandate da chi ospita (un'app vecchia non le ha: niente premi).
+   * Più fortunato: più caselle col simbolo giusto al primo confronto. Più sfortunato: la percentuale più alta
+   * di confronti sbagliati, mai la stessa persona. Più lento: la media più alta a turno.
+   */
+  function awards() {
+    const seats = view.players.map((_, seat) => seat).filter(seat => records[seat]);
+    const best = (list, ...by) => [...list].sort((a, b) => { for (const key of by) { const gap = key(records[b]) - key(records[a]); if (gap) return gap; } return 0; })[0];
+    const list = [], wrong = record => record.wrong / record.compared, pace = record => record.turnMs / record.turns;
+    const lucky = best(seats.filter(seat => records[seat].firstTry > 0), record => record.firstTry, record => -record.compared);
+    if (lucky !== undefined) list.push({ kind: "lucky", seat: lucky, stat: t("tv_aw_lucky_stat", records[lucky].firstTry) });
+    const unlucky = best(seats.filter(seat => seat !== lucky && records[seat].compared >= 3 && records[seat].wrong > 0), wrong, record => record.compared);
+    if (unlucky !== undefined) list.push({ kind: "unlucky", seat: unlucky, stat: t("tv_aw_unlucky_stat", Math.round(100 * wrong(records[unlucky]))) });
+    const slow = seats.length > 1 ? best(seats.filter(seat => records[seat].turns >= 2 && pace(records[seat]) >= 1000), pace) : undefined;
+    if (slow !== undefined) {
+      const seconds = Math.round(pace(records[slow]) / 1000);
+      list.push({ kind: "slow", seat: slow, stat: t("tv_aw_slow_stat", seconds < 60 ? `${seconds} s` : `${Math.floor(seconds / 60)} min ${seconds % 60} s`) });
+    }
+    return list;
+  }
+  const declared = seat => !records[seat] ? "" : records[seat].declared ? t("tv_decl", Math.round(100 * records[seat].right / records[seat].declared)) : t("tv_decl_none");
+  const isTournament = () => (lobbyNow?.settings?.tournamentMatches || 0) > 0;
   function finalHtml() {
-    const height = Math.min(104, Math.floor(690 / view.players.length) - 12);
-    return `<div class="tv-hd"><div class="tv-logo">Crack the Sequence!</div></div><div class="tv-fin"><h3>${t("tv_final")}</h3>${ranking(height, height - 18)}</div>`;
+    const list = standings(), first = list.filter(({ place, total }) => place === 1 && total > 0), top = list.slice(0, 3), rest = list.slice(3);
+    const names = first.map(({ seat }) => nameOf(seat)).join(", "), many = first.length > 1;
+    const title = !first.length ? t("tv_nobody") : isTournament() ? t(many ? "tv_end_win_many" : "tv_end_win", names) : t(many ? "tv_win_many" : "tv_win", names);
+    const games = Math.max(0, ...view.players.map(player => (player.series || []).length)) + 1;
+    const column = (entry, index) => {
+      const { seat, total, place } = entry, level = Math.min(place, 3), size = level === 1 ? 124 : level === 2 ? 104 : 94, sub = declared(seat);
+      return `<div class="tv-pc p${level}" data-i="${index}"><div class="who">${place === 1 && first.length === 1 ? crownSvg(76, "cr") : ""}${face(seat, view.players[seat].name, size)}<strong>${nameOf(seat)}</strong>${sub ? `<span class="sub">${sub}</span>` : ""}</div><div class="tv-blk"><b>${t("series_place", place)}</b><span>${seriesPoints(total)}</span></div></div>`;
+    };
+    const prizes = awards();
+    return `<div class="tv-hd"><div class="tv-logo">Crack the Sequence!</div><div class="tv-pill gold">${t(isTournament() ? "tv_end_pill" : "tv_end_series")}</div><div class="tv-pill">${seriesGames(games)}</div><div class="tv-code">${t("room_code")}<b>${code}</b></div></div>
+      <div class="tv-end"><section class="tv-pod${rest.length ? " rest" : ""}"><div class="tv-rays"></div><div class="tv-pod-l"><div class="tv-pod-h"><small>${t("tv_end_kicker", list.length)}</small><h3 class="${title.length > 34 ? "long" : ""}">${title}</h3></div><div class="tv-cols">${(top.length === 2 ? [1, 0] : [1, 0, 2]).map(index => column(top[index], index)).join("")}</div></div>${
+      rest.length ? `<div class="tv-rest"><small>${t("tv_end_rest")}</small>${rest.map(({ seat, total, place }) => `<div><i>${t("series_place", place)}</i>${face(seat, view.players[seat].name, 48)}<span class="nm"><b>${nameOf(seat)}</b><small>${declared(seat)}</small></span><span class="pt">${seriesPoints(total)}</span></div>`).join("")}</div>` : ""}</section>${
+      prizes.length ? `<section class="tv-aws">${prizes.map(({ kind, seat, stat }) => `<article class="tv-aw ${kind}" data-seat="${seat}"><div class="hd"><span class="ic">${AWARD_ICONS[kind]}</span>${t("tv_aw_" + kind)}</div><div class="bd"><span class="av">${face(seat, view.players[seat].name, 92)}</span><div><span class="nm">${nameOf(seat)}</span><span class="st">${stat}</span></div></div>${kind === "slow" ? `<span class="tv-snail">${snailSvg(54)}</span>` : ""}<span class="fl"></span></article>`).join("")}</section>` : ""}</div>`;
+  }
+  const later = (ms, action) => endTimers.push(setTimeout(action, ms));
+  function clearEnd() {
+    endTimers.forEach(clearTimeout);
+    endTimers = [];
+    finale = shown = false; records = []; gameOverAt = 0;
+    stage()?.querySelector?.(".tv-wipe")?.remove();
+  }
+  /**
+   * Dall'ultima partita al podio: prima si lascia vedere com'è finita (sequenze scoperte, poi chi l'ha vinta),
+   * poi il sipario copre tutto e dietro si prepara il podio. Chi ricarica la pagina a serie già chiusa vede subito il podio.
+   */
+  function startFinale() {
+    finale = true;
+    if (!motionOn() || Date.now() - viewAt < 1500) { showFinal(); return; }
+    later(gameOverAt ? Math.max(0, gameOverAt + 7000 - Date.now()) : 0, curtain);
+  }
+  function showFinal() {
+    clearTimeout(banTimer);
+    banner = ""; shown = true;
+    paint();
+  }
+  function curtain() {
+    const scene = stage()?.querySelector?.(".tv");
+    if (!scene) return;
+    const wipe = document.createElement("div");
+    wipe.className = "tv-wipe";
+    wipe.innerHTML = TILE_COLORS.slice(0, 5).map((color, i) => `<i style="left:${i * 384 - 10}px;background:${color}"></i>`).join("") + `<b>${t(isTournament() ? "tv_curtain" : "tv_curtain_series")}</b>`;
+    scene.append(wipe);
+    const bands = [...wipe.querySelectorAll("i")], label = wipe.querySelector("b");
+    bands.forEach((band, i) => band.animate([{ transform: `translateY(${i % 2 ? 105 : -105}%)` }, { transform: "none" }], { duration: 520, delay: i * 90, easing: "cubic-bezier(.22,1,.36,1)", fill: "backwards" }));
+    label.animate([{ transform: "scale(.3)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: .7 }, { transform: "none", opacity: 1 }], { duration: 480, delay: 620, easing: "ease-out", fill: "backwards" });
+    later(1300, () => { showFinal(); choreography(1250); });
+    later(2300, () => {
+      label.animate([{ opacity: 1 }, { transform: "scale(1.25)", opacity: 0 }], { duration: 260, fill: "forwards" });
+      bands.forEach((band, i) => band.animate([{ transform: "none" }, { transform: `translateY(${i % 2 ? -105 : 105}%)` }], { duration: 520, delay: 120 + i * 80, easing: "cubic-bezier(.64,0,.78,0)", fill: "both" }));
+    });
+    later(3400, () => wipe.remove());
+  }
+  /** Il podio sale dal terzo al primo, entrano gli altri piazzamenti, poi i premi uno alla volta con la ruota dei nomi. */
+  function choreography(start) {
+    const scene = stage()?.querySelector?.(".tv-end");
+    if (!scene) return;
+    const POP = "cubic-bezier(.34,1.56,.64,1)", OUT = "cubic-bezier(.22,1,.36,1)";
+    const move = (element, frames, duration, delay, easing) => element?.animate(frames, { duration, delay, easing, fill: "backwards" });
+    const columns = [...scene.querySelectorAll(".tv-pc")].sort((a, b) => b.dataset.i - a.dataset.i);
+    let at = start;
+    // Il titolo dice chi ha vinto: compare solo quando il primo è salito.
+    const crowned = start + (columns.length - 1) * 700 + 900;
+    columns.forEach(column => {
+      move(column.querySelector(".tv-blk"), [{ transform: "scaleY(0)" }, { transform: "scaleY(1.06)", offset: .78 }, { transform: "none" }], 520, at, OUT);
+      move(column.querySelector(".who"), [{ transform: "translateY(-34px) scale(.86)", opacity: 0 }, { transform: "none", opacity: 1 }], 420, at + 340, POP);
+      move(column.querySelector(".cr"), [{ transform: "translateX(-50%) scale(0) rotate(-28deg)" }, { transform: "translateX(-50%) scale(1.28) rotate(6deg)", offset: .65 }, { transform: "translateX(-50%)" }], 480, at + 800, "ease-out");
+      at += 700;
+    });
+    move(scene.querySelector("h3"), [{ transform: "scale(.6)", opacity: 0 }, { transform: "none", opacity: 1 }], 420, crowned, POP);
+    later(crowned, () => confetti());
+    at = crowned + 500;
+    scene.querySelectorAll(".tv-rest>*").forEach(element => { move(element, [{ transform: "translateX(36px)", opacity: 0 }, { transform: "none", opacity: 1 }], 360, at, "ease-out"); at += 110; });
+    at += 600;
+    for (const card of scene.querySelectorAll(".tv-aw")) at = award(card, at, move);
+  }
+  function award(card, at, move) {
+    const picture = card.querySelector(".av"), name = card.querySelector(".nm"), stat = card.querySelector(".st"), snail = card.querySelector(".tv-snail");
+    const seat = Number(card.dataset.seat), count = view.players.length, players = view.players.map(player => player.name);
+    move(card, [{ transform: "translateY(42px) scale(.92)", opacity: 0 }, { transform: "translateY(-4px) scale(1.02)", opacity: 1, offset: .72 }, { transform: "none", opacity: 1 }], 480, at, "cubic-bezier(.22,1,.36,1)");
+    picture.innerHTML = `<span class="q">?</span>`;
+    name.textContent = t("tv_aw_mystery");
+    stat.style.visibility = "hidden";
+    if (snail) snail.hidden = true;
+    at += 600;
+    for (let tick = 0, shownSeat = -1; tick < 13; tick++) {
+      later(at, () => {
+        card.classList.add("rolling");
+        let pick = Math.floor(Math.random() * count);
+        if (pick === shownSeat) pick = (pick + 1) % count;
+        shownSeat = pick;
+        picture.innerHTML = face(pick, players[pick], 92);
+        name.textContent = players[pick];
+      });
+      at += Math.round(65 + Math.pow(tick / 12, 2.4) * 260);
+    }
+    at += 180;
+    later(at, () => {
+      card.classList.remove("rolling");
+      picture.innerHTML = face(seat, players[seat], 92);
+      name.textContent = players[seat];
+      stat.style.visibility = "";
+      card.querySelector(".fl").animate([{ opacity: .7 }, { opacity: 0 }], { duration: 420, easing: "ease-out" });
+      picture.animate([{ transform: "scale(.72)" }, { transform: "scale(1.16)", offset: .55 }, { transform: "none" }], { duration: 420, easing: "ease-out" });
+      confetti(40 + card.parentElement.offsetLeft + card.offsetLeft + 80, 900, 36);
+      if (snail) {
+        snail.hidden = false;
+        snail.animate([{ transform: "translateX(-60px)" }, { transform: `translateX(${card.offsetWidth}px)` }], { duration: 22000, iterations: Infinity });
+      }
+    });
+    return at + 820;
   }
   function paint() {
     const box = stage();
     if (!box || screen !== "tv") return;
     box.hidden = false;
-    const body = finale && view ? finalHtml() : view ? game() : lobbyNow ? lobbyHtml() : `<div class="tv-msg">${t("tv_connecting", code)}</div>`;
+    // La scena resta la stessa: cambia solo il contenuto, così coriandoli e sipario non si interrompono.
+    if (!box.querySelector(".tv")) box.innerHTML = `<div class="tv"><div class="tv-body"></div><div class="tv-note" role="status" hidden></div><div class="tv-ctl"><button type="button" data-tv="full">${t("tv_fullscreen")}</button><button type="button" data-tv="exit">${t("tv_exit")}</button></div></div>`;
+    const body = box.querySelector(".tv-body"), ended = shown && view;
+    // Il podio si disegna una volta sola: ridisegnarlo fermerebbe l'animazione.
+    if (!ended || !body.querySelector(".tv-end")) body.innerHTML = ended ? finalHtml() : view ? game() : lobbyNow ? lobbyHtml() : `<div class="tv-msg">${t("tv_connecting", code)}</div>`;
     const note = !linked ? (view || lobbyNow ? t("conn_retry") : "") : !hostHere ? t("waiting_host") : outdated && !heard ? t("tv_outdated") : "";
-    const flying = box.querySelector?.(".tv-fx");
-    box.innerHTML = `<div class="tv">${body}${note ? `<div class="tv-note" role="status">${note}</div>` : ""}<div class="tv-ctl"><button type="button" data-tv="full">${t("tv_fullscreen")}</button><button type="button" data-tv="exit">${t("tv_exit")}</button></div></div>`;
-    if (flying) box.firstElementChild.append(flying);
+    const noteBox = box.querySelector(".tv-note");
+    noteBox.textContent = note;
+    noteBox.hidden = !note;
     fit();
   }
   function fit() {
@@ -5793,15 +6006,15 @@ const Tv = (() => {
     clearTimeout(calmTimer);
     calmTimer = setTimeout(() => box.classList.remove("tv-awake"), 3500);
   }
-  function confetti() {
+  function confetti(x = 960, y = 420, count = 130) {
     const scene = stage()?.querySelector?.(".tv");
     if (!scene || !motionOn()) return;
     const layer = document.createElement("div");
     layer.className = "tv-fx";
     scene.append(layer);
-    for (let i = 0; i < 130; i++) {
-      const piece = document.createElement("i"), w = 12 + Math.random() * 12, angle = Math.random() * Math.PI * 2, speed = 300 + Math.random() * 650;
-      Object.assign(piece.style, { position: "absolute", left: "960px", top: "420px", width: `${w}px`, height: `${w * 1.5}px`, background: TILE_COLORS[i % 5], borderRadius: "3px" });
+    for (let i = 0; i < count; i++) {
+      const piece = document.createElement("i"), w = 12 + Math.random() * 12, angle = Math.random() * Math.PI * 2, speed = (300 + Math.random() * 650) * (count < 60 ? .45 : 1);
+      Object.assign(piece.style, { position: "absolute", left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${w * 1.5}px`, background: TILE_COLORS[i % 5], borderRadius: "3px" });
       layer.append(piece);
       const dx = Math.cos(angle) * speed, dy = Math.sin(angle) * speed * .6 - 160;
       piece.animate([{ transform: "none" }, { transform: `translate(${dx}px,${dy}px) rotate(${360 * Math.random()}deg)`, offset: .4 }, { transform: `translate(${dx * 1.2}px,${dy + 900}px) rotate(${720 * Math.random()}deg)`, opacity: 0 }],
