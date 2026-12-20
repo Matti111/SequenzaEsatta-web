@@ -6,6 +6,15 @@
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#111B2C">
 <title>Crack the Sequence! · Gioca</title>
+<script data-old-browser>
+/* Browser vecchi (TV): questa pagina resterebbe vuota, lo schermo condiviso ha una versione leggera. Solo ES5 qui. */
+(function () {
+  var old = false, screen = /[?&]video=/.test(location.search);
+  try { new Function("var a={b:1};a?.b??0;try{a={...a}}catch{}"); old = ![].flatMap || !window.CSS || !window.CSS.supports; } catch (e) { old = true; }
+  if (!old && screen) old = !window.CSS.supports("inset", "0");
+  if (old && !/[?&]room=/.test(location.search)) location.replace("tv.html" + location.search);
+})();
+</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&display=swap" rel="stylesheet">
@@ -1110,6 +1119,7 @@ dialog::backdrop{
 .fx-face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden}
 .fx-back{border-radius:12%/10%;border:3px solid #fff;background:var(--tile);box-shadow:0 10px 30px #0008}
 .fx-front{transform:rotateY(180deg)}
+.fx-flat .g-cell{width:100%;height:100%;aspect-ratio:auto;box-sizing:border-box;border:2px solid #fff;box-shadow:0 8px 20px #0007}
 .fx-front .g-cell{width:100%;height:100%;aspect-ratio:auto;border:3px solid #fff;border-radius:12%/10%;box-shadow:0 10px 30px #0008}
 /* --- tutorial "Come si gioca" (porting di design/tutorial.html) --- */
 #tutorial{width:min(96vw,900px);max-height:98dvh;padding:10px 14px 12px;background:var(--bg);overflow:hidden}
@@ -1450,6 +1460,8 @@ body.tv-on .page,body.tv-on .orientation-notice,body.tv-on #emotes{display:none}
 .tv-t.cov b{color:rgba(255,255,255,.95);font-size:calc(var(--s)*.56);text-shadow:0 2px 0 rgba(0,0,0,.3)}
 .tv-t.cov::after{content:"";position:absolute;inset:9%;border-radius:16%;border:2px solid rgba(255,255,255,.55)}
 .tv-t.gho{border-style:dashed;border-color:#CBD5E1}
+.tv-t.ph{background:none;border-style:dashed;border-color:rgba(255,255,255,.35);box-shadow:none}
+.tv-t.ph svg,.tv-t.ph b{visibility:hidden}
 .tv-t.new{box-shadow:0 0 0 5px #F2E04A,0 0 22px rgba(242,224,74,.8)}
 /* A chi tocca e ultima mossa */
 .tv-now{background:linear-gradient(160deg,rgba(123,92,255,.45),rgba(123,92,255,.15));border-color:rgba(160,140,255,.55);display:flex;flex-direction:column;gap:18px;flex:1}
@@ -1593,6 +1605,12 @@ body.tv-on .page,body.tv-on .orientation-notice,body.tv-on #emotes{display:none}
 @keyframes tv-spin{to{transform:rotate(360deg)}}
 @keyframes tv-jit{from{transform:translateY(-2px) scale(.97)}to{transform:translateY(2px) scale(1.03)}}
 .tv-fx{position:absolute;inset:0;z-index:7;pointer-events:none;overflow:hidden}
+.tv-fx-tiles{perspective:1000px}
+.tv-fly{position:absolute;transform-style:preserve-3d;will-change:transform}
+.tv-fly-card{position:relative;width:100%;height:100%;transform-style:preserve-3d;will-change:transform}
+.tv-fly-face{position:absolute;inset:0;display:grid;place-items:center;backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.tv-fly-face.front{transform:rotateY(180deg)}
+.tv-fly-face .tv-t{width:100%;height:100%}
 .tv-msg{position:absolute;inset:0;display:grid;place-content:center;text-align:center;gap:20px;font-size:44px;font-weight:800;padding:0 200px}
 @media (prefers-reduced-motion:no-preference){.tv-ban.pop>div{animation:tv-in .45s cubic-bezier(.34,1.5,.64,1)}.tv-last.pop>:first-child{animation:tv-in .35s cubic-bezier(.34,1.5,.64,1)}}
 @keyframes tv-in{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
@@ -2431,7 +2449,7 @@ function leave(error = "", forget = false, keepIdentity = false) {
   whoStarts(null);
   Emotes.reset(); hostEmotes = false;
   view = null; lobby = null; looks = []; dialogState = null; declarationQueue = [];
-  hostQueue.length = 0; pendingDraw = null; pendingCompare = null; pulseSlot = null;
+  hostQueue.length = 0; pendingDraw = null; pendingClue = null; pulseSlot = null;
   screen = "entry";
   connection();
   message(error, Boolean(error));
@@ -2784,8 +2802,10 @@ function receiveHost(payload) {
     // Solo la pescata del giocatore si anima; quelle degli avversari compaiono subito.
     const animate = event?.type === "R" && event.player === view?.viewer && !changed && !firstView && screen === "game" && motionOn();
     const drawFrom = animate ? drawOrigin(event) : null;
-    const compareFrom = event?.type === "C" && event.player === view?.viewer && !changed && !firstView && screen === "game" && motionOn()
-      ? app.querySelector(`.g-rev [data-value="${event.tile}"]`)?.getBoundingClientRect() || null : undefined;
+    // Mio confronto o inserimento: anche qui la posizione di partenza va presa prima di ridisegnare.
+    const myClue = event?.type === "Q" && event.player === view?.viewer && (event.clue.type === "C" || event.clue.type === "S") ? event.clue : null;
+    const clueFrom = myClue && !changed && !firstView && screen === "game" && motionOn()
+      ? app.querySelector(`.g-rev [data-value="${myClue.tile}"]`)?.getBoundingClientRect() || null : undefined;
     const prevView = view, prevRound = view?.round;
     tournamentWheel = null;
     view = decoded.view; screen = "game";
@@ -2803,8 +2823,7 @@ function receiveHost(payload) {
     // Con l'animazione la scelta si azzera quando la tessera si posa; senza, subito.
     if (animate) pendingDraw = { event, from: drawFrom };
     else selectRevealed(decoded.event);
-    // Mio confronto: la tessera vola sulla casella, che poi pulsa una volta.
-    if (compareFrom !== undefined) pendingCompare = { event, from: compareFrom };
+    if (clueFrom !== undefined) pendingClue = { clue: myClue, from: clueFrom };
     if (decoded.event?.type === "D") {
       const key = JSON.stringify(decoded.event);
       if (!seenDeclarations.has(key)) {
@@ -2824,30 +2843,52 @@ function receiveHost(payload) {
     pendingDraw = null;
     playDraw(draw.event, draw.from);
   }
-  if (pendingCompare) {
-    const compare = pendingCompare;
-    pendingCompare = null;
-    playCompare(compare.event, compare.from);
+  if (pendingClue) {
+    const mine = pendingClue;
+    pendingClue = null;
+    playClue(mine.clue, mine.from);
   }
 }
-let drawing = false, pendingDraw = null, pendingCompare = null, pulseSlot = null;
-/** Mio confronto: la tessera vola dalle rivelate alla casella scelta, poi la casella pulsa una volta. */
-async function playCompare(event, from) {
-  const slot = () => app.querySelector(`.g-slot[data-slot="${event.position}"]`);
-  const end = slot()?.getBoundingClientRect();
+let drawing = false, pendingDraw = null, pendingClue = null, pulseSlot = null;
+/**
+ * La mia mossa: la tessera si alza dalle rivelate e vola sulla casella confrontata (che poi pulsa) oppure
+ * nello spazio della sequenza dove finisce, rimpicciolendosi. L'esito compare solo quando si posa.
+ */
+async function playClue(clue, from) {
+  const compare = clue.type === "C";
+  const slot = () => app.querySelector(`.g-slot[data-slot="${clue.position}"]`);
+  const target = compare ? slot() : app.querySelector(`.g-gap[data-gap="${clue.slot}"] .g-chip[aria-label="${clue.tile}"]`);
+  const answer = compare ? target?.querySelectorAll(".g-sym span")[symbolOf(clue.tile)] : target;
+  const end = target?.getBoundingClientRect();
   if (from && end) {
+    const shown = answer?.className;
+    if (compare) answer?.classList.remove("right", "wrong"); else answer.style.visibility = "hidden";
     const layer = document.createElement("div");
     layer.className = "fx-layer";
     layer.setAttribute("aria-hidden", "true");
-    layer.innerHTML = `<div class="fx-card"><div class="fx-inner"><div class="fx-face">${cell(event.tile)}</div></div></div>`;
+    layer.innerHTML = `<div class="fx-card fx-flat">${cell(clue.tile)}</div>`;
     document.body.append(layer);
     const card = layer.querySelector(".fx-card");
-    const box = r => ({ left: r.left + "px", top: r.top + "px", width: r.width + "px", height: r.height + "px" });
-    const to = { left: end.left + end.width / 2 - from.width / 2, top: end.top + end.height / 2 - from.height / 2, width: from.width, height: from.height };
-    try { await card.animate([box(from), box(to)], { duration: 300, easing: "cubic-bezier(.4,0,.2,1)", fill: "forwards" }).finished; } catch { /* animazione interrotta */ }
+    Object.assign(card.style, { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" });
+    const x = end.left + end.width / 2 - from.left - from.width / 2, y = end.top + end.height / 2 - from.top - from.height / 2;
+    const land = compare ? 1 : Math.min(1, end.height / from.height);
+    try {
+      await card.animate([
+        { transform: "none", easing: "ease-out" },
+        { transform: "translateY(-12%) scale(1.3)", offset: .25, easing: "cubic-bezier(.4,0,.2,1)" },
+        { transform: `translate(${x}px,${y}px) scale(${land})` },
+      ], { duration: 900, fill: "forwards" }).finished;
+      if (compare) await sleep(250);
+    } catch { /* animazione interrotta */ }
     layer.remove();
+    if (compare) { if (answer) answer.className = shown; }
+    else {
+      answer.style.visibility = "";
+      try { answer.animate([{ transform: "scale(1.5)" }, { transform: "none" }], { duration: 260, easing: "ease-out" }); } catch { /* resta ferma */ }
+    }
   }
-  pulseSlot = event.position;
+  if (!compare) return;
+  pulseSlot = clue.position;
   slot()?.classList.add("pulse");
   setTimeout(() => { pulseSlot = null; slot()?.classList.remove("pulse"); }, 320);
 }
@@ -5067,7 +5108,7 @@ function renderBoard(visible) {
     const sorted = mine.clues.filter(clue => clue.type === "S" && clue.slot === position).map(clue => clue.tile).sort((a, b) => a - b);
     columns.push(sorted.length > 2 ? "1.3fr" : sorted.length ? ".85fr" : ".42fr");
     if (position < view.length) columns.push("2fr");
-    slots += sorted.length ? `<div class="g-gap${sorted.length > 2 ? " many" : ""}${preview ? " preview" : ""}" style="--rows:${Math.ceil(sorted.length / 2)}" aria-label="${t("gap_label", position, position + 1)}">${sorted.map((number, index) => {
+    slots += sorted.length ? `<div class="g-gap${sorted.length > 2 ? " many" : ""}${preview ? " preview" : ""}" data-gap="${position}" style="--rows:${Math.ceil(sorted.length / 2)}" aria-label="${t("gap_label", position, position + 1)}">${sorted.map((number, index) => {
       const row = sorted.length > 2 ? Math.floor(index / 2) : index;
       return `<span class="g-chip${row % 2 ? " alt" : ""}" role="img" aria-label="${number}">${number}</span>`;
     }).join("")}</div>` : `<div class="g-gap empty${preview ? " preview" : ""}" aria-hidden="true"></div>`;
@@ -5653,9 +5694,19 @@ const Tv = (() => {
   let lobbyNow = null, seatingNow = false, wheelNow = null, last = null, banner = "";
   // Fine della serie: annunciata da chi ospita, podio già in vista, statistiche, e quando sono arrivate partita e fine partita.
   let finale = false, shown = false, records = [], viewAt = 0, gameOverAt = 0, endTimers = [];
+  let tvAnimating = false, tvQueue = [], animRun = 0, poolHidden = new Set(), pileBack = [];
   const stage = () => document.getElementById("tv");
   const face = (seat, name, size) => `<span style="--a:${size}px">${avatarSvg(seat, name)}</span>`;
   const nameOf = seat => escapeHtml(view.players[seat]?.name || "");
+  const canAnimate = () => motionOn() && typeof document !== "undefined" && typeof document.createElement === "function";
+  function cancelAnimations() {
+    animRun++;
+    tvAnimating = false;
+    tvQueue = [];
+    poolHidden.clear();
+    pileBack = [];
+    stage()?.querySelectorAll?.(".tv-fx-tiles").forEach?.(el => el.remove());
+  }
 
   function start(raw) {
     const wanted = String(raw || "").trim().toUpperCase();
@@ -5675,6 +5726,7 @@ const Tv = (() => {
   /** L'indirizzo segue la pagina: ricaricando, lo schermo si ricollega da solo. */
   function address(url) { try { window.history?.replaceState(null, "", url); } catch { /* resta com'era */ } }
   function reset() {
+    cancelAnimations();
     view = null; looks = []; lobbyNow = null; seatingNow = false; wheelNow = null; last = null; banner = ""; matchId = "";
     clearTimeout(banTimer); clearEnd();
   }
@@ -5742,11 +5794,46 @@ const Tv = (() => {
       case "host":
         if (envelope.payload?.type !== "state") return;
         heard = true; hostHere = true; outdated = false;
-        update(decodeHostMessage(envelope.payload.wire), envelope.payload.gameId);
-        break;
+        enqueueHostState(envelope.payload);
+        return;
       default: return;
     }
     paint();
+  }
+  function enqueueHostState(payload) {
+    const decoded = decodeHostMessage(payload.wire);
+    if (tvAnimating) {
+      const supersedes = (decoded.type === "lobby" && !payload.gameId)
+        || decoded.type === "seriesEnd"
+        || (decoded.type === "update" && payload.gameId !== matchId);
+      if (!supersedes) { tvQueue.push({ decoded, gameId: payload.gameId }); return; }
+      cancelAnimations();
+    }
+    applyHostState(decoded, payload.gameId);
+  }
+  function applyHostState(decoded, gameId, fast = false) {
+    if (decoded.type === "lobby" && !gameId) cancelAnimations();
+    const anim = update(decoded, gameId);
+    paint();
+    if (!anim) {
+      drainTvQueue();
+      return;
+    }
+    tvAnimating = true;
+    const runId = ++animRun;
+    runTileAnim(anim, runId, fast).finally(() => {
+      if (runId !== animRun) return;
+      tvAnimating = false;
+      poolHidden.clear();
+      pileBack = [];
+      drainTvQueue();
+    });
+  }
+  function drainTvQueue() {
+    while (tvQueue.length && !tvAnimating) {
+      const next = tvQueue.shift();
+      applyHostState(next.decoded, next.gameId, tvQueue.length > 0);
+    }
   }
   /** Un'app vecchia non sa di avere uno schermo e non manda niente: dopo un po' lo si dice. */
   function waitHost() {
@@ -5786,12 +5873,37 @@ const Tv = (() => {
         banTimer = setTimeout(() => { banner = ""; paint(); }, 9000);
       }, 2500);
     }
+    const over = view.phase === 4;
+    if (fresh && view.turn === 0 && view.pool.length > 0 && canAnimate()) {
+      poolHidden = new Set(view.pool);
+      pileBack = [];
+      for (const number of view.pool) {
+        const color = colorOf(number);
+        pileBack[color] = (pileBack[color] || 0) + 1;
+      }
+      return { type: "intro", tiles: [...view.pool] };
+    }
+    if (!fresh && !over && decoded.event?.type === "R" && view.pool.includes(decoded.event.tile) && canAnimate()) {
+      const tile = decoded.event.tile, color = colorOf(tile);
+      poolHidden = new Set([tile]);
+      pileBack = [];
+      pileBack[color] = 1;
+      return { type: "draw", tile };
+    }
+    const clue = decoded.event?.type === "Q" ? decoded.event.clue : null;
+    if (clue && ["S", "C", "A"].includes(clue.type) && before && !fresh && canAnimate()) {
+      // La tessera sta per sparire dalle rivelate: da dove parte va misurato prima di ridisegnare.
+      const scene = stage()?.querySelector?.(".tv"), tile = scene?.querySelector?.(`.tv-rv [data-pool="${clue.tile}"]`);
+      const from = tile ? tvRect(scene, tile) : null;
+      if (from) return { type: "clue", clue, seat: decoded.event.player, from };
+    }
+    return null;
   }
 
   /* ----- disegno ----- */
-  function tvTile(number, size, cls = "") {
+  function tvTile(number, size, cls = "", extra = "") {
     const symbol = symbolOf(number);
-    return `<span class="tv-t${number > 99 ? " long" : ""}${symbol === 0 ? " tri" : ""} ${cls}" style="--s:${size}px;--c:${TILE_COLORS[colorOf(number)]}"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[symbol]}</svg><b>${number}</b></span>`;
+    return `<span class="tv-t${number > 99 ? " long" : ""}${symbol === 0 ? " tri" : ""} ${cls}"${extra ? " " + extra : ""} style="--s:${size}px;--c:${TILE_COLORS[colorOf(number)]}"><svg viewBox="0 0 100 100" aria-hidden="true">${SHAPES[symbol]}</svg><b>${number}</b></span>`;
   }
   const covered = (color, size) => `<span class="tv-t cov${color < 0 ? " gho" : ""}" style="--s:${size}px;--c:${color < 0 ? "#3A4766" : TILE_COLORS[color]}"><b>?</b></span>`;
   const mark = (symbol, same, size) => `<svg viewBox="0 0 100 100" width="${size}" height="${size}" aria-hidden="true"><g fill="${same === null ? ASKED : same ? GOOD : BAD}" stroke="#fff" stroke-width="12" stroke-linejoin="round" paint-order="stroke">${SHAPES[symbol]}</g></svg>`;
@@ -5810,21 +5922,21 @@ const Tv = (() => {
     let track = "";
     for (let slot = 0; slot <= length; slot++) {
       const numbers = hand || shared ? [] : ends(known.gaps[slot]);
-      track += `<span class="tv-gap">${numbers.map(number => `<b class="tv-n">${number}</b>`).join("")}</span>`;
+      track += `<span class="tv-gap" data-gap="${slot}">${numbers.map(number => `<b class="tv-n" data-n="${number}">${number}</b>`).join("")}</span>`;
       if (slot === length) break;
       const shown = hand ? [] : marksShown(known.symbols[slot]);
       const each = Math.min(marks - 4, Math.floor((size + gap * .5) / Math.max(1, shown.length)) - 2);
-      track += `<span class="tv-slot"><span class="tv-sy">${shown.map(([symbol, same]) => mark(symbol, same, each)).join("")}</span>${hand ? tvTile(hand[slot], size) : covered(player.handColors[slot], size)}</span>`;
+      track += `<span class="tv-slot" data-slot="${slot}"><span class="tv-sy">${shown.map(([symbol, same]) => mark(symbol, same, each)).join("")}</span>${hand ? tvTile(hand[slot], size) : covered(player.handColors[slot], size)}</span>`;
     }
     // Sfida speculare: dove è finita la tessera lo sa solo chi l'ha usata. Si vedono le ultime.
     if (shared && !hand) {
       const room = Math.floor(free / (font * .62 * digits + 17)) * (big ? 3 : 2), all = known.unplaced, shown = all.length > room ? all.slice(-(room - 1)) : all;
-      track += `<span class="tv-free" style="--w:${free}px">${all.length ? `${big ? `<small>${t("tv_inserted")}</small>` : ""}${shown.length < all.length ? `<b>+${all.length - shown.length}</b>` : ""}${shown.map(number => `<b class="tv-n">${number}</b>`).join("")}` : ""}</span>`;
+      track += `<span class="tv-free" style="--w:${free}px">${all.length ? `${big ? `<small>${t("tv_inserted")}</small>` : ""}${shown.length < all.length ? `<b>+${all.length - shown.length}</b>` : ""}${shown.map(number => `<b class="tv-n" data-n="${number}">${number}</b>`).join("")}` : ""}</span>`;
     }
     const status = player.status === 0 ? `<span class="tv-st ok">✓ ${t("hp_turn", player.turnsUsed)}</span>` : player.status !== 1 ? `<span class="tv-st bad">${t("status_" + player.status)}</span>`
       : !player.connected ? `<span class="tv-st">${t("tv_offline")}</span>` : "";
     const state = player.status === 0 ? " won" : player.status !== 1 ? " lost" : current ? " cur" : "";
-    return `<div class="tv-row${big ? " big" : ""}${state}" style="--h:${height}px;--s:${size}px;--y:${hand ? 4 : marks}px;--g:${gap}px;--f:${font}px"><div class="tv-nm">${face(seat, player.name, big ? 44 : 50)}<div><strong>${escapeHtml(player.name)}</strong>${status}</div></div><div class="tv-track">${track}</div></div>`;
+    return `<div class="tv-row${big ? " big" : ""}${state}" data-seat="${seat}" style="--h:${height}px;--s:${size}px;--y:${hand ? 4 : marks}px;--g:${gap}px;--f:${font}px"><div class="tv-nm">${face(seat, player.name, big ? 44 : 50)}<div><strong>${escapeHtml(player.name)}</strong>${status}</div></div><div class="tv-track">${track}</div></div>`;
   }
   function rows() {
     const seats = view.turnOrder, playing = view.phase !== 4 && view.players[view.currentPlayer]?.status === 1;
@@ -5882,13 +5994,14 @@ const Tv = (() => {
     const now = over
       ? `<div class="tv-who">${best.length ? face(best[0].seat, best[0].player.name, 116) : ""}<div><small>${t("tv_over")}</small><strong class="small">${best.length ? best.map(winner => nameOf(winner.seat)).join(", ") : t("tv_nobody")}</strong></div></div>`
       : `<div class="tv-who">${face(seat, view.players[seat].name, 116)}<div><small>${t("tv_now")}</small><strong${view.players[seat].name.length > 8 ? ` class="small"` : ""}>${nameOf(seat)}</strong><span class="tv-ph">${t("tv_phase_" + view.phase)}</span></div></div>`;
-    const rows5 = view.pool.length > 8, listHeight = count > 6 ? 44 : count > 4 ? 54 : 64, left = view.supplyCounts.reduce((sum, value) => sum + value, 0);
+    const rows5 = view.pool.length > 8, poolSize = rows5 ? 56 : 70, listHeight = count > 6 ? 44 : count > 4 ? 54 : 64;
+    const left = view.supplyCounts.reduce((sum, value, color) => sum + value + (pileBack[color] || 0), 0);
     return `<div class="tv-hd"><div class="tv-logo">Crack the Sequence!</div><div class="tv-pill">${gameNumber()}</div><div class="tv-pill">${t("hp_turn", view.round)}</div><div class="tv-code">${t("room_code")}<b>${code}</b></div></div>
       <div class="tv-col" style="left:40px;width:420px"><div class="tv-box tv-now">${now}${lastMove()}</div>${rules()}</div>
       <div class="tv-col tv-seqs" style="left:480px;width:${ROWS_W}px">${rows()}</div>
       <div class="tv-col" style="left:1520px;width:360px"><div class="tv-box" style="flex:1"><h2>${t("tv_ranking")}</h2>${ranking(listHeight, listHeight - 12)}</div>
-      <div class="tv-box" style="flex:none"><h2>${t("tv_revealed")}</h2><div class="tv-rv${rows5 ? " five" : ""}">${view.pool.map(number => tvTile(number, rows5 ? 56 : 70, last?.type === "R" && last.tile === number && !over ? "new" : "")).join("")}</div></div>
-      <div class="tv-box" style="flex:none"><h2><span>${t("tv_piles")}</span><span>${left}</span></h2><div class="tv-pl">${view.supplyCounts.map((value, color) => `<div class="${value ? "" : "nil"}" style="--c:${TILE_COLORS[color]}">${value}</div>`).join("")}</div></div></div>${banner ? bannerHtml(best) : ""}`;
+      <div class="tv-box" style="flex:none"><h2>${t("tv_revealed")}</h2><div class="tv-rv${rows5 ? " five" : ""}">${view.pool.map(number => poolHidden.has(number) ? `<span class="tv-t ph" data-pool="${number}" style="--s:${poolSize}px"></span>` : tvTile(number, poolSize, last?.type === "R" && last.tile === number && !over ? "new" : "", `data-pool="${number}"`)).join("")}</div></div>
+      <div class="tv-box" style="flex:none"><h2><span>${t("tv_piles")}</span><span>${left}</span></h2><div class="tv-pl">${view.supplyCounts.map((value, color) => { const shownCount = value + (pileBack[color] || 0); return `<div data-color="${color}" class="${shownCount ? "" : "nil"}" style="--c:${TILE_COLORS[color]}">${shownCount}</div>`; }).join("")}</div></div></div>${banner ? bannerHtml(best) : ""}`;
   }
   function bannerHtml(best) {
     if (!best.length) return `<div class="tv-ban ${banner}"><div><h3>${t("tv_over")}</h3><p>${t("tv_nobody")}</p></div></div>`;
@@ -6060,8 +6173,9 @@ const Tv = (() => {
     // La scena resta la stessa: cambia solo il contenuto, così coriandoli e sipario non si interrompono.
     if (!box.querySelector(".tv")) box.innerHTML = `<div class="tv"><div class="tv-body"></div><div class="tv-note" role="status" hidden></div><div class="tv-ctl"><button type="button" data-tv="full">${t("tv_fullscreen")}</button><button type="button" data-tv="exit">${t("tv_exit")}</button></div></div>`;
     const body = box.querySelector(".tv-body"), ended = shown && view;
+    const noteOnly = tvAnimating && !ended && view && body.querySelector?.(".tv-rv");
     // Il podio si disegna una volta sola: ridisegnarlo fermerebbe l'animazione.
-    if (!ended || !body.querySelector(".tv-end")) body.innerHTML = ended ? finalHtml() : view ? game() : lobbyNow ? lobbyHtml() : `<div class="tv-msg">${t("tv_connecting", code)}</div>`;
+    if (!noteOnly && (!ended || !body.querySelector(".tv-end"))) body.innerHTML = ended ? finalHtml() : view ? game() : lobbyNow ? lobbyHtml() : `<div class="tv-msg">${t("tv_connecting", code)}</div>`;
     const note = !linked ? (view || lobbyNow ? t("conn_retry") : "") : !hostHere ? t("waiting_host") : outdated && !heard ? t("tv_outdated") : "";
     const noteBox = box.querySelector(".tv-note");
     noteBox.textContent = note;
@@ -6097,6 +6211,168 @@ const Tv = (() => {
         { duration: 2600 + Math.random() * 1000, easing: "cubic-bezier(.2,.6,.4,1)", fill: "forwards" });
     }
     setTimeout(() => layer.remove(), 3800);
+  }
+  function waitAnim(anim, fallbackMs) {
+    if (!anim) return new Promise(r => setTimeout(r, fallbackMs));
+    if (anim.finished && typeof anim.finished.then === "function") return anim.finished.catch(() => {});
+    return new Promise(r => {
+      let done = false;
+      const finish = () => { if (!done) { done = true; r(); } };
+      anim.onfinish = finish;
+      anim.oncancel = finish;
+      setTimeout(finish, fallbackMs + 80);
+    });
+  }
+  const tvSleep = ms => new Promise(r => setTimeout(r, ms));
+  function tvRect(scene, el) {
+    const sr = scene.getBoundingClientRect?.();
+    const er = el?.getBoundingClientRect?.();
+    if (!sr || !er || !sr.width || !sr.height) return null;
+    const sx = sr.width / W, sy = sr.height / H;
+    return { x: (er.left - sr.left) / sx, y: (er.top - sr.top) / sy, w: er.width / sx, h: er.height / sy };
+  }
+  function popPile(scene, color) {
+    if ((pileBack[color] || 0) > 0) pileBack[color]--;
+    const pile = scene?.querySelector?.(`.tv-pl [data-color="${color}"]`);
+    if (!pile) return null;
+    const count = (view?.supplyCounts?.[color] || 0) + Math.max(0, pileBack[color] || 0);
+    pile.textContent = String(count);
+    pile.classList?.toggle?.("nil", count === 0);
+    const leftEl = scene.querySelector?.(".tv-pl")?.previousElementSibling?.querySelectorAll?.("span")?.[1];
+    if (leftEl) leftEl.textContent = String((view?.supplyCounts || []).reduce((s, v, c) => s + v + Math.max(0, pileBack[c] || 0), 0));
+    try {
+      pile.animate?.(
+        [{ transform: "scale(1)" }, { transform: "scale(1.16)", offset: .35 }, { transform: "scale(1)" }],
+        { duration: 260, easing: "ease-out" }
+      );
+    } catch {}
+    return pile;
+  }
+  function revealPoolSlot(scene, number, size, highlight) {
+    poolHidden.delete(number);
+    const slot = scene?.querySelector?.(`.tv-rv [data-pool="${number}"]`);
+    if (!slot) return;
+    if ("outerHTML" in slot) slot.outerHTML = tvTile(number, size, highlight ? "new" : "", `data-pool="${number}"`);
+    else slot.className = `tv-t${number > 99 ? " long" : ""}${symbolOf(number) === 0 ? " tri" : ""}${highlight ? " new" : ""}`;
+  }
+  function makeFlyTile(layer, number, size, endBox, highlight) {
+    const wrap = document.createElement("div");
+    wrap.className = "tv-fly";
+    Object.assign(wrap.style, { left: `${endBox.x}px`, top: `${endBox.y}px`, width: `${endBox.w}px`, height: `${endBox.h}px` });
+    wrap.innerHTML = `<div class="tv-fly-card"><div class="tv-fly-face back">${covered(colorOf(number), size)}</div><div class="tv-fly-face front">${tvTile(number, size, highlight ? "new" : "")}</div></div>`;
+    layer.append(wrap);
+    return { wrap, card: wrap.firstElementChild };
+  }
+  async function animateOneTile(scene, layer, number, mode, runId, fast) {
+    if (runId !== animRun || !view) return;
+    const size = view.pool.length > 8 ? 56 : 70;
+    const highlight = mode === "draw";
+    const pile = popPile(scene, colorOf(number));
+    const slot = scene.querySelector?.(`.tv-rv [data-pool="${number}"]`);
+    const endBox = slot ? tvRect(scene, slot) : null;
+    if (!slot || !endBox || typeof layer.animate !== "function") {
+      revealPoolSlot(scene, number, size, highlight);
+      return;
+    }
+    const startBox = (pile ? tvRect(scene, pile) : null) || { x: endBox.x, y: endBox.y + 120, w: endBox.w, h: endBox.h };
+    const { wrap, card } = makeFlyTile(layer, number, size, endBox, highlight);
+    if (typeof wrap.animate !== "function") {
+      revealPoolSlot(scene, number, size, highlight);
+      wrap.remove?.();
+      return;
+    }
+    const dx0 = (startBox.x + startBox.w / 2) - (endBox.x + endBox.w / 2);
+    const dy0 = (startBox.y + startBox.h / 2) - (endBox.y + endBox.h / 2);
+    const s0 = endBox.w ? startBox.w / endBox.w : 1;
+    let flyAnim = null, flipAnim = null;
+    if (mode === "intro") {
+      const dur = fast ? 320 : 560;
+      flyAnim = wrap.animate(
+        [{ transform: `translate(${dx0}px,${dy0}px) scale(${s0})`, opacity: .92 },
+         { transform: `translate(${dx0 * .35}px,${dy0 * .35 - 28}px) scale(1.16)`, offset: .45, opacity: 1 },
+         { transform: "none", opacity: 1 }],
+        { duration: dur, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }
+      );
+      flipAnim = card?.animate?.(
+        [{ transform: "rotateY(0deg)" }, { transform: "rotateY(0deg)", offset: .22 }, { transform: "rotateY(180deg)" }],
+        { duration: dur, easing: "ease-in-out", fill: "forwards" }
+      );
+      await Promise.all([waitAnim(flyAnim, dur), flipAnim ? waitAnim(flipAnim, dur) : Promise.resolve()]);
+    } else {
+      const rv = scene.querySelector?.(".tv-rv");
+      const rvBox = (rv ? tvRect(scene, rv) : null) || endBox;
+      const focusSize = fast ? 108 : 136, sFocus = endBox.w ? focusSize / endBox.w : 1.8;
+      const focusCx = Math.max(1540 + focusSize / 2, Math.min(1880 - focusSize / 2, rvBox.x + rvBox.w / 2));
+      const focusCy = Math.max(focusSize / 2 + 24, rvBox.y + rvBox.h / 2 - 18);
+      const fx = focusCx - (endBox.x + endBox.w / 2), fy = focusCy - (endBox.y + endBox.h / 2);
+      const dur = fast ? 520 : 940;
+      flyAnim = wrap.animate(
+        [{ transform: `translate(${dx0}px,${dy0}px) scale(${s0})`, offset: 0 },
+         { transform: `translate(${fx}px,${fy}px) scale(${sFocus})`, offset: .36 },
+         { transform: `translate(${fx}px,${fy}px) scale(${sFocus})`, offset: .68 },
+         { transform: "none", offset: 1 }],
+        { duration: dur, easing: "cubic-bezier(.22,1,.36,1)", fill: "forwards" }
+      );
+      flipAnim = card?.animate?.(
+        [{ transform: "rotateY(0deg)", offset: 0 },
+         { transform: "rotateY(0deg)", offset: .15 },
+         { transform: "rotateY(180deg)", offset: .52 },
+         { transform: "rotateY(180deg)", offset: 1 }],
+        { duration: dur, easing: "ease-in-out", fill: "forwards" }
+      );
+      await Promise.all([waitAnim(flyAnim, dur), flipAnim ? waitAnim(flipAnim, dur) : Promise.resolve()]);
+    }
+    if (runId === animRun) revealPoolSlot(scene, number, size, highlight);
+    wrap.remove?.();
+  }
+  /** Confronto o inserimento: la tessera lascia le rivelate, si fa vedere in grande e va nella sequenza di chi l'ha usata. */
+  async function animateClue(scene, layer, { clue, seat, from }, runId, fast) {
+    const row = scene.querySelector?.(`.tv-row[data-seat="${seat}"]`);
+    const compare = clue.type === "C" || (clue.type === "A" && clue.position !== null);
+    const place = compare ? row?.querySelector(`[data-slot="${clue.position}"]`) : row?.querySelector(clue.type === "S" ? `[data-gap="${clue.slot}"]` : ".tv-free");
+    // Di uno spazio pieno si vedono solo gli estremi: se il numero non c'è, la tessera va al centro dello spazio.
+    const result = compare ? place?.querySelector(".tv-sy") : place?.querySelector(`[data-n="${clue.tile}"]`);
+    const end = place && tvRect(scene, compare ? place.querySelector(".tv-t") || place : result || place);
+    if (!end) return;
+    const wrap = document.createElement("div");
+    wrap.className = "tv-fly";
+    Object.assign(wrap.style, { left: `${from.x}px`, top: `${from.y}px`, width: `${from.w}px`, height: `${from.h}px` });
+    wrap.innerHTML = tvTile(clue.tile, Math.round(from.w));
+    layer.append(wrap);
+    if (typeof wrap.animate !== "function") { wrap.remove?.(); return; }
+    if (result) result.style.visibility = "hidden";
+    const x = end.x + end.w / 2 - from.x - from.w / 2, y = end.y + end.h / 2 - from.y - from.h / 2;
+    const land = compare ? end.w / from.w * .9 : Math.min(1, 44 / from.h), duration = fast ? 700 : 1500;
+    await waitAnim(wrap.animate([
+      { transform: "none", easing: "ease-out" },
+      { transform: "translate(-60px,-30px) scale(1.9)", offset: .25 },
+      { transform: "translate(-60px,-30px) scale(1.9)", offset: .42, easing: "cubic-bezier(.4,0,.2,1)" },
+      { transform: `translate(${x}px,${y}px) scale(${land})` },
+    ], { duration, fill: "forwards" }), duration);
+    if (compare && !fast && runId === animRun) await tvSleep(350);
+    wrap.remove?.();
+    if (!result) return;
+    result.style.visibility = "";
+    result.animate?.([{ transform: "scale(1.7)" }, { transform: "none" }], { duration: 320, easing: "ease-out" });
+  }
+  async function runTileAnim(anim, runId, fast) {
+    const scene = stage()?.querySelector?.(".tv");
+    if (!scene) return;
+    const layer = document.createElement("div");
+    layer.className = "tv-fx tv-fx-tiles";
+    scene.append(layer);
+    try {
+      if (anim.type === "intro") {
+        const step = fast ? 70 : 150;
+        await Promise.all(anim.tiles.map((number, i) => (i ? tvSleep(i * step) : Promise.resolve()).then(() => animateOneTile(scene, layer, number, "intro", runId, fast))));
+      } else if (anim.type === "clue") {
+        await animateClue(scene, layer, anim, runId, fast);
+      } else {
+        await animateOneTile(scene, layer, anim.tile, "draw", runId, fast);
+      }
+    } finally {
+      layer.remove?.();
+    }
   }
   stage()?.addEventListener?.("click", event => {
     const action = event.target.closest("[data-tv]")?.dataset.tv;
