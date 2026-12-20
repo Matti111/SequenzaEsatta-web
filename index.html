@@ -5258,10 +5258,10 @@ const Sound = (() => {
 })();
 document.addEventListener("pointerdown", () => Sound.unlock(), { capture: true });
 document.addEventListener("keydown", () => Sound.unlock(), { capture: true });
-/** Sequenza vera di chi ha dichiarato; dove non si conosce resta il numero dichiarato. */
+/** Sequenza vera di chi ha dichiarato; null dove è ancora coperta (casella sbagliata nella sfida speculare). */
 function declarationTruth(event) {
   const hand = view.players[event.player]?.hand;
-  return event.numbers.map((number, index) => event.results[index] ? number : hand?.[index] ?? number);
+  return event.numbers.map((number, index) => event.results[index] ? number : hand?.[index] ?? null);
 }
 /** Corpo della dichiarazione: tessere coperte della sequenza vera, sotto i numeri dichiarati. */
 /** Dichiarazione di un altro nella sfida speculare: arrivano solo gli esiti, i numeri sono zeri. */
@@ -5271,9 +5271,10 @@ function declarationBody(event, name) {
   const truth = declarationTruth(event);
   const colors = view.players[event.player]?.handColors || [];
   // Sfida speculare, dichiarazione di un altro: le tessere girano senza numeri e diventano verdi o rosse.
+  const blank = (ok, index) => `<div class="sm-tile"><div class="sm-inner"><div class="sm-face sm-back" style="--tile:${hiddenSlots().has(index) ? HIDDEN_SLOT : TILE_COLORS[colors[index]]}"><b>?</b></div><div class="sm-face sm-front blank" style="--tile:${ok ? "var(--good)" : "var(--bad)"}"><b>${ok ? "✓" : "✗"}</b></div></div></div>`;
   const tiles = masked
-    ? event.results.map((ok, index) => `<div class="sm-tile"><div class="sm-inner"><div class="sm-face sm-back" style="--tile:${hiddenSlots().has(index) ? HIDDEN_SLOT : TILE_COLORS[colors[index]]}"><b>?</b></div><div class="sm-face sm-front blank" style="--tile:${ok ? "var(--good)" : "var(--bad)"}"><b>${ok ? "✓" : "✗"}</b></div></div></div>`).join("")
-    : truth.map((number, index) => `<div class="sm-tile"><div class="sm-inner"><div class="sm-face sm-back" style="--tile:${TILE_COLORS[colorOf(event.numbers[index])]}"><b>?</b></div><div class="sm-face sm-front" style="--tile:${TILE_COLORS[colorOf(number)]}">${symbolSvg(symbolOf(number), number)}</div></div></div>`).join("");
+    ? event.results.map(blank).join("")
+    : truth.map((number, index) => number === null ? blank(false, index) : `<div class="sm-tile"><div class="sm-inner"><div class="sm-face sm-back" style="--tile:${TILE_COLORS[colorOf(event.numbers[index])]}"><b>?</b></div><div class="sm-face sm-front" style="--tile:${TILE_COLORS[colorOf(number)]}">${symbolSvg(symbolOf(number), number)}</div></div></div>`).join("");
   const chips = masked ? event.numbers.map(() => `<span class="sm-chip">?</span>`).join("")
     : event.numbers.map(number => `<span class="sm-chip">${number}</span>`).join("");
   const label = event.player === view.viewer ? t("decl_label_you") : t("decl_label_other", escapeHtml(name));
@@ -5301,7 +5302,7 @@ function declarationMessage(event) {
     return { ok: true, title: t("decl_right_title"), detail: you ? t(key, round, points) : t(key, name, round, points), comeback };
   }
   const truth = declarationTruth(event);
-  const detail = truth[wrong] !== event.numbers[wrong]
+  const detail = truth[wrong] !== null && !maskedDeclaration(event)
     ? t("decl_wrong_detail", t("decl_ordinals").split("|")[wrong] || wrong + 1, truth[wrong], event.numbers[wrong])
     : you ? t("decl_out_you") : t("decl_out_other", name);
   return { ok: false, title: t("decl_wrong_title"), detail };
