@@ -1188,8 +1188,9 @@ dialog::backdrop{
 .g-note{flex:1;width:100%;min-width:0;min-height:0;padding:0;border:0;border-radius:0;background:transparent;color:#1A2236;font-size:clamp(11px,3cqw,32px);line-height:1;font-weight:800;display:grid;place-items:center}
 .g-note:disabled{opacity:1}
 .g-sym{width:100%;height:30%;min-height:clamp(12px,2.1cqw,20px);flex-shrink:0;border:0;border-top:2px solid #D3DAE5;border-radius:0;background:transparent;display:flex;flex-direction:row;align-items:center;justify-content:space-around;padding:0 4%}
-.g-sym span{flex:1;height:100%;min-width:0;padding:10% 4%;display:grid;place-items:center}
-.g-sym span svg{width:auto;height:100%;max-width:85%;max-height:1.25cqw;display:block}
+.g-sym span{flex:1;height:100%;min-width:0;padding:0 1px;display:flex;align-items:center;justify-content:center}
+/* Misura esplicita: con height:100% dentro una griglia alcuni browser disegnano il simbolo largo zero. */
+.g-sym span svg{flex:none;width:max(7px,1.25cqw);max-width:100%;height:auto;aspect-ratio:1;display:block}
 .g-sym span svg g{fill:#1A2236}
 .g-sym span.impossible svg g{fill:#D3DAE5}
 .g-sym span.right svg g{fill:var(--good)}
