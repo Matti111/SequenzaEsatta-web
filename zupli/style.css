@@ -150,3 +150,5 @@ body.tv-mode #status{position:fixed;left:0;right:0;bottom:8px;margin:0;text-alig
 .tile.answer{font-size:21px;line-height:1.15;padding:10px}
 .tv-big.quiz{font-size:180px;line-height:1}
 .flag.map{height:auto;aspect-ratio:16/9;padding:0;border:4px solid var(--light);background:#f4f4ee}
+.card.question{min-height:200px;display:grid;place-content:center;text-align:center}
+.card.question p.big-line{font-size:30px}

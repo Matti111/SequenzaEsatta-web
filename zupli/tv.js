@@ -32,7 +32,7 @@ const TVT = {
             photo_color_hunt: ['We give you\na colour', 'Find it around\nyou and shoot', 'The closer it is,\nthe more points'],
             shape_color_memory: ['Watch the shapes,\none at a time', 'Then pick\nshape and colour', 'Put them all\nin order'],
             recall_details: ['Look at the picture\nfor 10 seconds', 'It disappears:\nwhat do you recall?', 'Answer within\n10 seconds'],
-            quiz: ['Look at\nthe picture', 'Pick one of\nfour answers', 'The faster,\nthe more points'],
+            quiz: ['Read the\nquestion', 'Pick one of\nfour answers', 'The faster,\nthe more points'],
         },
     },
 }[LANG];
@@ -41,7 +41,7 @@ const TVT = {
 TV_ART.quiz = {
     name: 'Quiz', color: '#0E7C86', panelIconBg: '#0E7C86', panel: '',
     icon: '<svg width="94" height="94" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-2 5 1 7 .5s4 1.500 7 .5v8c-3 1-5-1-7-.5s-3-2.500-7-.5Z" fill="#fff"/></svg>',
-    cards: ['Guarda\nl’immagine', 'Scegli una delle\nquattro risposte', 'Più sei veloce,\npiù punti fai'].map((text, i) =>
+    cards: ['Leggi la\ndomanda', 'Scegli una delle\nquattro risposte', 'Più sei veloce,\npiù punti fai'].map((text, i) =>
         `<div style="position:absolute;left:${60 + i * 420}px;top:300px;width:380px;height:520px;border-radius:48px;background:#FFF1E0;color:#4A1F10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;text-align:center"><b style="font-size:150px;line-height:1;color:#0E7C86">${i + 1}</b><p style="margin:0;font-size:46px;line-height:58px;font-weight:800;white-space:pre-line">${text}</p></div>`).join(''),
 };
 TV_ART.quiz.panelIcon = TV_ART.quiz.icon;
@@ -142,12 +142,17 @@ function translateCards(data) {
 /** Bandiera, domanda e risposte: mai chi ha scelto cosa prima della fine. */
 function quizStage(data) {
     const s = data.state;
-    const options = s.options.map((option, i) => `<div style="background:#FFF1E0;color:#4A1F10;border-radius:36px;display:grid;place-items:center;text-align:center;padding:10px;font-size:52px;line-height:58px;font-weight:800;${s.correctIndex < 0 ? '' : i === Number(s.correctIndex) ? 'background:#148A4E;color:#fff' : 'opacity:.35'}">${esc(option)}</div>`).join('');
+    const options = s.options.map((option, i) => `<div style="background:#FFF1E0;color:#4A1F10;border-radius:36px;display:grid;place-items:center;text-align:center;padding:10px;font-size:${option.length > 36 ? 40 : 52}px;line-height:${option.length > 36 ? 46 : 58}px;font-weight:800;${s.correctIndex < 0 ? '' : i === Number(s.correctIndex) ? 'background:#148A4E;color:#fff' : 'opacity:.35'}">${esc(option)}</div>`).join('');
+    // Senza immagine la domanda prende tutto il riquadro in alto.
+    const text = !s.flag;
     return BLOBS + header(data)
-        + at(`left:60px;top:200px;width:880px;height:470px;background:${s.map ? 'transparent' : '#B9B7BD'};border-radius:40px;display:grid;place-items:center`,
+        + (text ? at('left:60px;top:200px;width:880px;height:550px;background:#FFF1E0;color:#4A1F10;border-radius:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:30px;padding:40px;box-sizing:border-box;text-align:center;font-weight:800',
+            (s.category === 'cocktails' ? '<span style="font-size:36px;background:#F2A93B;border-radius:40px;padding:2px 30px">🍸 Cocktail</span>' : '')
+            + `<span style="font-size:66px;line-height:80px">${esc(s.prompt)}</span>`)
+        : at(`left:60px;top:200px;width:880px;height:470px;background:${s.map ? 'transparent' : '#B9B7BD'};border-radius:40px;display:grid;place-items:center`,
             !s.flag ? '' : s.map ? `<img src="${s.flag}" alt="" style="width:828px;height:466px;border-radius:32px;border:2px solid #FFF1E0">`
                 : `<img src="${s.flag}" alt="" style="width:820px;height:420px;object-fit:contain">`)
-        + at('left:60px;top:680px;width:1220px;text-align:center;font-size:58px;line-height:70px;font-weight:800', esc(s.prompt))
+        + at('left:60px;top:680px;width:1220px;text-align:center;font-size:58px;line-height:70px;font-weight:800', esc(s.prompt)))
         + at('left:60px;top:770px;width:1220px;height:270px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:125px;gap:20px', options)
         + at('left:960px;top:260px;width:320px;height:240px;display:grid;place-items:center', '<span id="tv-big" class="tv-big quiz"></span>', 'role="timer"')
         + at('left:960px;top:500px;width:320px;text-align:center;font-size:44px;line-height:52px;font-weight:800;color:#FFC58A;white-space:pre-line', '', 'id="tv-under"')

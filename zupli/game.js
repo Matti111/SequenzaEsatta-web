@@ -585,7 +585,8 @@ const PLAY = {
         const send = (type, payload) => { if (!sent) { sent = true; action(type, payload); } };
         add(title(GAME_NAMES.quiz));
         if (s.flag) add(h('img', { className: s.map ? 'flag map' : 'flag', src: s.flag, alt: '' }));
-        add(card('tilt', h('p', { className: 'big-line' }, s.prompt)));
+        if (!s.flag && s.category === 'cocktails') add(h('p', { className: 'badge' }, '🍸 Cocktail'));
+        add(card(s.flag ? 'tilt' : 'tilt question', h('p', { className: 'big-line' }, s.prompt)));
         add(clock);
         const buttons = s.options.map((option, i) => h('button', { className: 'tile answer', onclick: () => {
             if (sent) return;
@@ -633,6 +634,7 @@ function resultScreen(add, view) {
     const s = view.state;
     if (view.gameId === 'quiz' && s && s.options[s.correctIndex]) {
         if (s.flag) add(h('img', { className: s.map ? 'flag map' : 'flag', src: s.flag, alt: '' }));
+        else add(card('', h('p', { className: 'big-line' }, s.prompt)));
         add(card('', h('small', {}, t('rightAnswer')), h('div', { className: 'value' }, s.options[s.correctIndex])));
     }
     add(ranking(order.map(seat => ({ seat, name: view.names[seat], me: !view.spectator && seat === view.seat, detail: detailOf(view.gameId, rowOf(seat)), points: `${view.scores[seat] ?? 0} ${t('points')}` }))));
