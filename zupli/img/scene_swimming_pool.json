@@ -1,0 +1,412 @@
+{
+  "id": "scene_swimming_pool",
+  "imageFile": "scene_swimming_pool.webp",
+  "defaultViewSeconds": 8,
+  "questions": [
+    {
+      "id": "q_swimming_pool_1",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante persone ci sono nell'immagine?",
+        "en": "How many people are in the image?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_swimming_pool_2",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quanti palloni ci sono nell'immagine?",
+        "en": "How many balls are in the image?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_swimming_pool_3",
+      "type": "DETAIL",
+      "prompt": {
+        "it": "Cosa hanno in testa i bambini?",
+        "en": "What are the children wearing on their heads?"
+      },
+      "options": [
+        {
+          "it": "Entrambi la cuffia",
+          "en": "Both a swim cap"
+        },
+        {
+          "it": "Entrambi gli occhialini",
+          "en": "Both goggles"
+        },
+        {
+          "it": "Una cuffia e un occhialino",
+          "en": "A swim cap and goggles"
+        },
+        {
+          "it": "Nessuna delle precedenti",
+          "en": "None of the above"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_swimming_pool_4",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante paia di infradito ci sono a bordo piscina?",
+        "en": "How many pairs of flip-flops are by the poolside?"
+      },
+      "options": [
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        },
+        {
+          "it": "5",
+          "en": "5"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_swimming_pool_5",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante tavolette da nuoto ci sono?",
+        "en": "How many kickboards are there?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_swimming_pool_6",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è il gonfiabile a forma di fenicottero?",
+        "en": "What color is the flamingo inflatable?"
+      },
+      "options": [
+        {
+          "it": "Giallo",
+          "en": "Yellow"
+        },
+        {
+          "it": "Rosa",
+          "en": "Pink"
+        },
+        {
+          "it": "Rosso",
+          "en": "Red"
+        },
+        {
+          "it": "Blu",
+          "en": "Blue"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_swimming_pool_7",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è il gonfiabile a forma di paperella?",
+        "en": "What color is the duck inflatable?"
+      },
+      "options": [
+        {
+          "it": "Rosa",
+          "en": "Pink"
+        },
+        {
+          "it": "Arancione",
+          "en": "Orange"
+        },
+        {
+          "it": "Giallo",
+          "en": "Yellow"
+        },
+        {
+          "it": "Verde",
+          "en": "Green"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_swimming_pool_8",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quanti salvagente a righe rosse e bianche sono appesi?",
+        "en": "How many red-and-white striped lifebuoys are hanging?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_swimming_pool_9",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è l'ombrellone?",
+        "en": "What color is the umbrella?"
+      },
+      "options": [
+        {
+          "it": "Blu e bianco",
+          "en": "Blue and white"
+        },
+        {
+          "it": "Giallo e bianco",
+          "en": "Yellow and white"
+        },
+        {
+          "it": "Rosso e bianco",
+          "en": "Red and white"
+        },
+        {
+          "it": "Verde e bianco",
+          "en": "Green and white"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_swimming_pool_10",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante sedie a sdraio ci sono sotto l'ombrellone?",
+        "en": "How many lounge chairs are under the umbrella?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_swimming_pool_11",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quanti bicchieri ci sono sul tavolino?",
+        "en": "How many glasses are on the table?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_swimming_pool_12",
+      "type": "ACTION",
+      "prompt": {
+        "it": "Che cosa sta facendo la persona in alto a sinistra?",
+        "en": "What is the person in the top left doing?"
+      },
+      "options": [
+        {
+          "it": "Sta prendendo il sole",
+          "en": "Sunbathing"
+        },
+        {
+          "it": "Sta annaffiando le piante",
+          "en": "Watering the plants"
+        },
+        {
+          "it": "Sta tagliando l'erba con il tosaerba",
+          "en": "Mowing the lawn"
+        },
+        {
+          "it": "Sta entrando in piscina",
+          "en": "Getting into the pool"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_swimming_pool_13",
+      "type": "POSITION",
+      "prompt": {
+        "it": "In quale zona dell'inquadratura si trova il trampolino?",
+        "en": "In which area of the frame is the diving board?"
+      },
+      "options": [
+        {
+          "it": "Alto a sinistra",
+          "en": "Top left"
+        },
+        {
+          "it": "Alto a destra",
+          "en": "Top right"
+        },
+        {
+          "it": "Basso a sinistra",
+          "en": "Bottom left"
+        },
+        {
+          "it": "Basso a destra",
+          "en": "Bottom right"
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_swimming_pool_14",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante piante in vaso ci sono vicino alla recinzione?",
+        "en": "How many potted plants are near the fence?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_swimming_pool_15",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è la ciambella del bambino?",
+        "en": "What color is the boy's swim ring?"
+      },
+      "options": [
+        {
+          "it": "Rossa",
+          "en": "Red"
+        },
+        {
+          "it": "Blu",
+          "en": "Blue"
+        },
+        {
+          "it": "Gialla",
+          "en": "Yellow"
+        },
+        {
+          "it": "Verde",
+          "en": "Green"
+        }
+      ],
+      "correctIndex": 1
+    }
+  ]
+}

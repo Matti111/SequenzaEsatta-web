@@ -1,0 +1,331 @@
+{
+  "id": "scene_park",
+  "imageFile": "scene_park.webp",
+  "defaultViewSeconds": 8,
+  "questions": [
+    {
+      "id": "q_park_1",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quanti uccelli stanno volando nel cielo?",
+        "en": "How many birds are flying in the sky?"
+      },
+      "options": [
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        },
+        {
+          "it": "5",
+          "en": "5"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_park_2",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è il vestito della bambina?",
+        "en": "What color is the girl's dress?"
+      },
+      "options": [
+        {
+          "it": "Giallo",
+          "en": "Yellow"
+        },
+        {
+          "it": "Blu",
+          "en": "Blue"
+        },
+        {
+          "it": "Rosso",
+          "en": "Red"
+        },
+        {
+          "it": "Verde",
+          "en": "Green"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_park_3",
+      "type": "DETAIL",
+      "prompt": {
+        "it": "Come hanno gli occhi i due bambini che giocano a palla?",
+        "en": "How are the eyes of the two children playing with the ball?"
+      },
+      "options": [
+        {
+          "it": "Lei aperti, lui chiusi",
+          "en": "Hers open, his closed"
+        },
+        {
+          "it": "Entrambi aperti",
+          "en": "Both open"
+        },
+        {
+          "it": "Entrambi chiusi",
+          "en": "Both closed"
+        },
+        {
+          "it": "Lui aperti, lei chiusi",
+          "en": "His open, hers closed"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_park_4",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quanti fiori ci sono nell'immagine?",
+        "en": "How many flowers are in the image?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_park_5",
+      "type": "ACTION",
+      "prompt": {
+        "it": "Verso che lato sono girate le paperelle nello stagno?",
+        "en": "Which side are the ducks in the pond facing?"
+      },
+      "options": [
+        {
+          "it": "Tutte a sinistra",
+          "en": "All to the left"
+        },
+        {
+          "it": "Tutte a destra",
+          "en": "All to the right"
+        },
+        {
+          "it": "Due a sinistra e una a destra",
+          "en": "Two to the left and one to the right"
+        },
+        {
+          "it": "Due a destra e una a sinistra",
+          "en": "Two to the right and one to the left"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_park_6",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante biciclette ci sono nel prato?",
+        "en": "How many bicycles are on the grass?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_park_7",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è la bicicletta più in basso?",
+        "en": "What color is the lower bicycle?"
+      },
+      "options": [
+        {
+          "it": "Rossa",
+          "en": "Red"
+        },
+        {
+          "it": "Blu",
+          "en": "Blue"
+        },
+        {
+          "it": "Gialla",
+          "en": "Yellow"
+        },
+        {
+          "it": "Verde",
+          "en": "Green"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_park_8",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante nuvole ci sono nel cielo?",
+        "en": "How many clouds are in the sky?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_park_9",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è la maglietta del bambino?",
+        "en": "What color is the boy's t-shirt?"
+      },
+      "options": [
+        {
+          "it": "Rossa",
+          "en": "Red"
+        },
+        {
+          "it": "Blu",
+          "en": "Blue"
+        },
+        {
+          "it": "Gialla",
+          "en": "Yellow"
+        },
+        {
+          "it": "Verde",
+          "en": "Green"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_park_10",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quanti aquiloni stanno volando nel cielo?",
+        "en": "How many kites are flying in the sky?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_park_11",
+      "type": "POSITION",
+      "prompt": {
+        "it": "In quale zona dell'inquadratura si trova lo stagno?",
+        "en": "In which area of the frame is the pond located?"
+      },
+      "options": [
+        {
+          "it": "Alto a sinistra",
+          "en": "Top left"
+        },
+        {
+          "it": "Centro",
+          "en": "Center"
+        },
+        {
+          "it": "Basso a sinistra",
+          "en": "Bottom left"
+        },
+        {
+          "it": "Basso a destra",
+          "en": "Bottom right"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_park_12",
+      "type": "DETAIL",
+      "prompt": {
+        "it": "Che cosa hanno in mano i due bambini?",
+        "en": "What are the two children holding in their hands?"
+      },
+      "options": [
+        {
+          "it": "Un aquilone",
+          "en": "A kite"
+        },
+        {
+          "it": "Niente (stanno giocando con la palla)",
+          "en": "Nothing (they are playing with the ball)"
+        },
+        {
+          "it": "Un fiore",
+          "en": "A flower"
+        },
+        {
+          "it": "Una bicicletta",
+          "en": "A bicycle"
+        }
+      ],
+      "correctIndex": 1
+    }
+  ]
+}

@@ -1,0 +1,385 @@
+{
+  "id": "scene_beach",
+  "imageFile": "scene_beach.webp",
+  "defaultViewSeconds": 8,
+  "questions": [
+    {
+      "id": "q_beach_1",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quanti gabbiani stanno volando nel cielo?",
+        "en": "How many seagulls are flying in the sky?"
+      },
+      "options": [
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        },
+        {
+          "it": "5",
+          "en": "5"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_beach_2",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante tavole da surf sono piantate nella sabbia?",
+        "en": "How many surfboards are stuck in the sand?"
+      },
+      "options": [
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        },
+        {
+          "it": "5",
+          "en": "5"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_beach_3",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è la tavola da surf al centro?",
+        "en": "What color is the surfboard in the center?"
+      },
+      "options": [
+        {
+          "it": "Gialla",
+          "en": "Yellow"
+        },
+        {
+          "it": "Arancione",
+          "en": "Orange"
+        },
+        {
+          "it": "Azzurra",
+          "en": "Light blue"
+        },
+        {
+          "it": "Verde",
+          "en": "Green"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_beach_4",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante palle ci sono nell'immagine?",
+        "en": "How many balls are in the image?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_beach_5",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante fette di anguria ci sono sul tagliere?",
+        "en": "How many watermelon slices are on the cutting board?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_beach_6",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è la maglietta del bambino?",
+        "en": "What color is the boy's t-shirt?"
+      },
+      "options": [
+        {
+          "it": "Rossa",
+          "en": "Red"
+        },
+        {
+          "it": "Gialla",
+          "en": "Yellow"
+        },
+        {
+          "it": "Verde",
+          "en": "Green"
+        },
+        {
+          "it": "Blu",
+          "en": "Blue"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_beach_7",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è il costume della bambina?",
+        "en": "What color is the girl's swimsuit?"
+      },
+      "options": [
+        {
+          "it": "Giallo",
+          "en": "Yellow"
+        },
+        {
+          "it": "Rosa",
+          "en": "Pink"
+        },
+        {
+          "it": "Rosso",
+          "en": "Red"
+        },
+        {
+          "it": "Azzurro",
+          "en": "Light blue"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_beach_8",
+      "type": "DETAIL",
+      "prompt": {
+        "it": "Chi indossa un cappello?",
+        "en": "Who is wearing a hat?"
+      },
+      "options": [
+        {
+          "it": "Entrambi",
+          "en": "Both"
+        },
+        {
+          "it": "Lei",
+          "en": "Her"
+        },
+        {
+          "it": "Lui",
+          "en": "Him"
+        },
+        {
+          "it": "Nessuno",
+          "en": "No one"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_beach_9",
+      "type": "ACTION",
+      "prompt": {
+        "it": "Verso che lato sono girati i gabbiani?",
+        "en": "Which side are the seagulls facing?"
+      },
+      "options": [
+        {
+          "it": "Tutti a destra",
+          "en": "All to the right"
+        },
+        {
+          "it": "Tutti a sinistra",
+          "en": "All to the left"
+        },
+        {
+          "it": "Due a destra e uno a sinistra",
+          "en": "Two to the right and one to the left"
+        },
+        {
+          "it": "Uno a destra e due a sinistra",
+          "en": "One to the right and two to the left"
+        }
+      ],
+      "correctIndex": 0
+    },
+    {
+      "id": "q_beach_10",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quanti lettini/sdraio a righe ci sono sulla spiaggia?",
+        "en": "How many striped beach chairs are on the beach?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_beach_11",
+      "type": "COUNT",
+      "prompt": {
+        "it": "Quante piante ci sono?",
+        "en": "How many plants are there?"
+      },
+      "options": [
+        {
+          "it": "1",
+          "en": "1"
+        },
+        {
+          "it": "2",
+          "en": "2"
+        },
+        {
+          "it": "3",
+          "en": "3"
+        },
+        {
+          "it": "4",
+          "en": "4"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_beach_12",
+      "type": "DETAIL",
+      "prompt": {
+        "it": "Che cosa c'è in acqua?",
+        "en": "What is in the water?"
+      },
+      "options": [
+        {
+          "it": "Una barca a vela",
+          "en": "A sailboat"
+        },
+        {
+          "it": "Una pinna di squalo",
+          "en": "A shark fin"
+        },
+        {
+          "it": "Un salvagente",
+          "en": "A lifebuoy"
+        },
+        {
+          "it": "Un delfino",
+          "en": "A dolphin"
+        }
+      ],
+      "correctIndex": 1
+    },
+    {
+      "id": "q_beach_13",
+      "type": "COLOR",
+      "prompt": {
+        "it": "Di che colore è il secchiello vicino al castello di sabbia?",
+        "en": "What color is the bucket next to the sandcastle?"
+      },
+      "options": [
+        {
+          "it": "Giallo",
+          "en": "Yellow"
+        },
+        {
+          "it": "Blu",
+          "en": "Blue"
+        },
+        {
+          "it": "Rosso (con manico giallo)",
+          "en": "Red (with yellow handle)"
+        },
+        {
+          "it": "Verde",
+          "en": "Green"
+        }
+      ],
+      "correctIndex": 2
+    },
+    {
+      "id": "q_beach_14",
+      "type": "DETAIL",
+      "prompt": {
+        "it": "Cosa c'è sulla punta del castello di sabbia?",
+        "en": "What is on top of the sandcastle?"
+      },
+      "options": [
+        {
+          "it": "Una stella",
+          "en": "A star"
+        },
+        {
+          "it": "Una bandiera",
+          "en": "A flag"
+        },
+        {
+          "it": "Un soldatino",
+          "en": "A toy soldier"
+        },
+        {
+          "it": "Niente",
+          "en": "Nothing"
+        }
+      ],
+      "correctIndex": 1
+    }
+  ]
+}
