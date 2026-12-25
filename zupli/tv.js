@@ -358,7 +358,10 @@ function drawTv(message) {
     tv.key = key;
     if (key === 'lobby') tv.stage.innerHTML = lobbyStage(data);
     else if (key === 'series') {
-        const best = standingRows(data).map(r => ({ ...r, label: String(r.value) }));
+        // In Survival l'ordine finale non è quello dei punti: lo decide il telefono che ospita.
+        const order = data.ranking || [];
+        const place = seat => (order.includes(seat) ? order.indexOf(seat) : order.length);
+        const best = standingRows(data).sort((a, b) => place(a.seat) - place(b.seat)).map((r, i) => ({ ...r, rank: i + 1, label: String(r.value) }));
         tv.finalStage = () => podiumStage(tv.data, best, best[0]?.value > 0);
         tv.stage.innerHTML = tv.finalStage();
     } else if (key.startsWith('result')) runReveal(data);

@@ -41,7 +41,7 @@ function decodeRoom(gameId, lines) {
     const flags = text => [...text].map(c => c === '1');
     return { code, round: Number(round), max: Number(max), names: lines[6].split('\t'), totals: list(lines[7]), connected: flags(lines[8]), out: flags(lines[9]),
         looks: lines[10].split('\t').map(l => (l === '-' ? null : Number(l.split(',')[0]))), playing: list(lines[11]),
-        result: lines[12] === '-' ? null : lines[12].split('|').map(list), state: decodePayload(gameId, lines[13]) };
+        result: lines[12] === '-' ? null : lines[12].split('|').map(list), state: decodePayload(gameId, lines[13]), ranking: list(lines[14] || '') };
 }
 
 function decodeHost(wire) {
