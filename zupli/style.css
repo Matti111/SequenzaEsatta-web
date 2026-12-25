@@ -145,3 +145,7 @@ body.tv-mode #status{position:fixed;left:0;right:0;bottom:8px;margin:0;text-alig
 @keyframes cade{from{transform:translateY(-700px) rotate(400deg)}}
 @keyframes entra{from{transform:scale(.3);opacity:0}}
 @media (prefers-reduced-motion:reduce){#stage *{animation:none!important;transition:none!important}}
+/* Quiz: sfondo grigio perché si vedano sia i bordi bianchi sia quelli neri delle bandiere. */
+.flag{width:100%;height:200px;object-fit:contain;background:#B9B7BD;border-radius:24px;padding:14px;box-sizing:border-box;flex:none}
+.tile.answer{font-size:21px;line-height:1.15;padding:10px}
+.tv-big.quiz{font-size:180px;line-height:1}

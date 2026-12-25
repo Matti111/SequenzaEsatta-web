@@ -9,7 +9,7 @@ const TVT = {
         slogans: {
             fast_tap_f1: ['Si spengono?\nTocca', 'subito!'], tap_target_seconds: ['Conta a mente\ne fermati a', '{1} secondi'], lowest_unique_number: ['Scegli il più\nbasso, ma', 'unico!'],
             mash_tap_circle: ['Tocca il centro', 'a raffica!'], draw_shape: ['Ricalca senza\nstaccare', 'il dito'], photo_color_hunt: ['Trova e\nfotografa il', '{1}'],
-            shape_color_memory: ['Guarda bene\ne ricorda', 'l’ordine'], shape_color_memory2: ['Rimettile\nnel giusto', 'ordine'], recall_details: ['Ricordati ogni', 'dettaglio'], recall_details2: ['Leggi bene e', 'rispondi!'],
+            shape_color_memory: ['Guarda bene\ne ricorda', 'l’ordine'], shape_color_memory2: ['Rimettile\nnel giusto', 'ordine'], recall_details: ['Ricordati ogni', 'dettaglio'], recall_details2: ['Leggi bene e', 'rispondi!'], quiz: ['Rispondi dal', 'telefono!'],
         },
         colors: { RED: 'rosso', BLUE: 'blu', GREEN: 'verde', YELLOW: 'giallo', ORANGE: 'arancione', PURPLE: 'viola', PINK: 'rosa', WHITE: 'bianco', BLACK: 'nero', BROWN: 'marrone', GRAY: 'grigio' },
     },
@@ -20,7 +20,7 @@ const TVT = {
         slogans: {
             fast_tap_f1: ['Lights out?\nTap', 'now!'], tap_target_seconds: ['Count in your head\nand stop at', '{1} seconds'], lowest_unique_number: ['Pick the lowest,\nbut', 'unique!'],
             mash_tap_circle: ['Tap the centre', 'non-stop!'], draw_shape: ['Trace it without\nlifting', 'your finger'], photo_color_hunt: ['Find and\nshoot something', '{1}'],
-            shape_color_memory: ['Watch closely,\nremember', 'the order'], shape_color_memory2: ['Put them back\nin the right', 'order'], recall_details: ['Remember every', 'detail'], recall_details2: ['Read it and', 'answer!'],
+            shape_color_memory: ['Watch closely,\nremember', 'the order'], shape_color_memory2: ['Put them back\nin the right', 'order'], recall_details: ['Remember every', 'detail'], recall_details2: ['Read it and', 'answer!'], quiz: ['Answer on your', 'phone!'],
         },
         colors: { RED: 'red', BLUE: 'blue', GREEN: 'green', YELLOW: 'yellow', ORANGE: 'orange', PURPLE: 'purple', PINK: 'pink', WHITE: 'white', BLACK: 'black', BROWN: 'brown', GRAY: 'grey' },
         cards: {
@@ -32,10 +32,20 @@ const TVT = {
             photo_color_hunt: ['We give you\na colour', 'Find it around\nyou and shoot', 'The closer it is,\nthe more points'],
             shape_color_memory: ['Watch the shapes,\none at a time', 'Then pick\nshape and colour', 'Put them all\nin order'],
             recall_details: ['Look at the picture\nfor 10 seconds', 'It disappears:\nwhat do you recall?', 'Answer within\n10 seconds'],
+            quiz: ['Look at\nthe flag', 'Pick one of\nfour answers', 'The faster,\nthe more points'],
         },
     },
 }[LANG];
 // I nomi dei giochi dei mockup; in inglese valgono quelli che manda l'app.
+// Il quiz non ha un disegno nei mockup: carte e icona nello stesso stile, costruite qui.
+TV_ART.quiz = {
+    name: 'Quiz', color: '#0E7C86', panelIconBg: '#0E7C86', panel: '',
+    icon: '<svg width="94" height="94" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 3v18" stroke="#fff" stroke-width="2.4" stroke-linecap="round"/><path d="M6 4c4-2 5 1 7 .5s4 1.500 7 .5v8c-3 1-5-1-7-.5s-3-2.500-7-.5Z" fill="#fff"/></svg>',
+    cards: ['Guarda\nla bandiera', 'Scegli una delle\nquattro risposte', 'Più sei veloce,\npiù punti fai'].map((text, i) =>
+        `<div style="position:absolute;left:${60 + i * 420}px;top:300px;width:380px;height:520px;border-radius:48px;background:#FFF1E0;color:#4A1F10;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:40px;text-align:center"><b style="font-size:150px;line-height:1;color:#0E7C86">${i + 1}</b><p style="margin:0;font-size:46px;line-height:58px;font-weight:800;white-space:pre-line">${text}</p></div>`).join(''),
+};
+TV_ART.quiz.panelIcon = TV_ART.quiz.icon;
+
 const gameTitle = data => (LANG === 'it' ? TV_ART[data.gameId].name : data.title);
 const TV_LOOKS = ['#FF3EA5', '#F2E04A', '#FF8C69', '#17D9C6', '#7B5CFF', '#3FA9FF', '#14B87A'];
 
@@ -129,7 +139,23 @@ function translateCards(data) {
     tv.stage.querySelectorAll('p').forEach((p, i) => { if (TVT.cards[data.gameId]?.[i]) p.innerHTML = lines(TVT.cards[data.gameId][i]); });
 }
 
+/** Bandiera, domanda e risposte: mai chi ha scelto cosa prima della fine. */
+function quizStage(data) {
+    const s = data.state;
+    const options = s.options.map((option, i) => `<div style="background:#FFF1E0;color:#4A1F10;border-radius:36px;display:grid;place-items:center;text-align:center;padding:10px;font-size:52px;line-height:58px;font-weight:800;${s.correctIndex < 0 ? '' : i === Number(s.correctIndex) ? 'background:#148A4E;color:#fff' : 'opacity:.35'}">${esc(option)}</div>`).join('');
+    return BLOBS + header(data)
+        + at('left:60px;top:200px;width:880px;height:470px;background:#B9B7BD;border-radius:40px;display:grid;place-items:center',
+            s.flag ? `<img src="${s.flag}" alt="" style="width:820px;height:420px;object-fit:contain">` : '')
+        + at('left:60px;top:680px;width:1220px;text-align:center;font-size:58px;line-height:70px;font-weight:800', esc(s.prompt))
+        + at('left:60px;top:770px;width:1220px;height:270px;display:grid;grid-template-columns:1fr 1fr;grid-auto-rows:125px;gap:20px', options)
+        + at('left:960px;top:260px;width:320px;height:240px;display:grid;place-items:center', '<span id="tv-big" class="tv-big quiz"></span>', 'role="timer"')
+        + at('left:960px;top:500px;width:320px;text-align:center;font-size:44px;line-height:52px;font-weight:800;color:#FFC58A;white-space:pre-line', '', 'id="tv-under"')
+        + (s.correctIndex < 0 ? at('left:970px;top:630px;width:300px', '<div class="tv-bar"><div id="tv-time-bar"></div></div>', 'id="tv-time"') : '')
+        + sidebar(data, TVT.racing, standingRows(data));
+}
+
 function playStage(data) {
+    if (data.gameId === 'quiz' && data.state.phase !== 'COUNTDOWN') return quizStage(data);
     const art = TV_ART[data.gameId];
     const step = playStep(data);
     const key = data.gameId + (step === 'second' ? '2' : '');
@@ -160,6 +186,7 @@ function stepSeconds(data) {
         case 'lowest_unique_number': return 10;
         case 'photo_color_hunt': return 25;
         case 'recall_details': return 10;
+        case 'quiz': return Number(s.timerSec) || 0;
         default: return 0;
     }
 }
@@ -285,6 +312,12 @@ function runReveal(data) {
     const best = order.map(p => ({ ...p, label: p.bonus ? `${p.base} +${p.bonus} (${p.score})` : String(p.score) }));
     let delay = 0;
     const later = (ms, draw) => { tv.timers.push(setTimeout(draw, delay)); delay += ms; };
+    // Prima la risposta giusta con la sua spiegazione, poi la classifica.
+    if (data.gameId === 'quiz') later(7000, () => {
+        const s = tv.data.state;
+        tv.stage.innerHTML = quizStage(tv.data) + at('left:60px;top:680px;width:1220px;height:360px;background:#4A1F10;border-radius:40px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;text-align:center;padding:30px;box-sizing:border-box;font-weight:800',
+            `<span style="font-size:84px;line-height:96px;color:#F2A93B">${esc(s.options[s.correctIndex] || '')}</span><span style="font-size:44px;line-height:56px">${esc(s.note)}</span>`);
+    });
     if (won) {
         const step = order.length > 10 ? 1100 : 1800;
         for (let i = order.length - 1; i >= 2; i--) later(step, () => { tv.stage.innerHTML = revealStage(tv.data, order, i); });

@@ -11,6 +11,7 @@ const T = {
         cd_fast_tap_f1: 'Luci spente? Tocca subito!\nSe tocchi prima, sei fuori.', cd_tap_target_seconds: 'Fermati a {1} sec', cd_lowest_unique_number: 'Scegli il numero più basso\nche nessun altro sceglie.',
         cd_mash_tap_circle: 'Tocca il centro più che puoi.', cd_draw_shape: 'Ricalca la sagoma in un solo tratto.\nAppena tocchi, la guida sparisce!', cd_photo_color_hunt: 'Trova il colore intorno a te\ne fotografalo in tempo!',
         cd_shape_color_memory: 'Guarda le forme colorate,\npoi rimettile in ordine.', cd_recall_details: 'Hai 10 secondi per guardare.\nPoi arriva una domanda!',
+        cd_quiz: 'Una domanda, quattro risposte.\nIndovina e fai in fretta!', rightAnswer: 'La risposta giusta',
         waitCircle: 'Aspetta', dontTap: 'Non toccare ancora', now: 'Adesso!', fsBody: 'Hai toccato con i semafori accesi.\nSei fuori da questa manche.',
         stopAt: 'Fermati a', sec: 'sec', rhythm: 'Tieni il ritmo a mente', pickCard: 'Il più basso che\nnessuno sceglie', tapNumber: 'Tocca un numero', picked: 'Hai scelto il {1}', canChange: 'Puoi cambiare finché c’è tempo',
         mashCard: 'Tocca il centro\npiù che puoi', centerOnly: 'Vale solo il centro', traceCard: 'Ricalca la sagoma\nin un solo tratto', anywhere: 'Parti da dove vuoi', keepFinger: 'Non staccare il dito',
@@ -34,6 +35,7 @@ const T = {
         cd_fast_tap_f1: 'Lights out? Tap immediately!\nTap early and you\'re out.', cd_tap_target_seconds: 'Stop at {1} sec', cd_lowest_unique_number: 'Pick the lowest number\nthat nobody else picks.',
         cd_mash_tap_circle: 'Tap the center as fast as you can.', cd_draw_shape: 'Trace the shape in one stroke.\nAs soon as you touch, the guide hides!', cd_photo_color_hunt: 'Find this color around you\nand snap it in time!',
         cd_shape_color_memory: 'Watch the colored shapes,\nthen put them back in order.', cd_recall_details: 'You have 10 seconds to look.\nThen a question pops up!',
+        cd_quiz: 'One question, four answers.\nBe right, be quick!', rightAnswer: 'The right answer',
         waitCircle: 'Wait', dontTap: 'Don\'t tap yet', now: 'Now!', fsBody: 'You tapped while the lights were on.\nYou\'re out of this round.',
         stopAt: 'Stop at', sec: 'sec', rhythm: 'Keep the rhythm in your head', pickCard: 'The lowest that\nnobody picks', tapNumber: 'Tap a number', picked: 'You picked {1}', canChange: 'You can change while time lasts',
         mashCard: 'Tap the center\nas fast as you can', centerOnly: 'Only the center counts', traceCard: 'Trace the shape\nin one stroke', anywhere: 'Start anywhere', keepFinger: 'Don\'t lift your finger',
@@ -55,7 +57,7 @@ const T = {
 const t = (key, ...args) => (T[key] || key).replace(/\{(\d)\}/g, (_, i) => args[i - 1]);
 const GAME_NAMES = {
     fast_tap_f1: 'Fast Tap F1', tap_target_seconds: 'Tap Target', lowest_unique_number: 'Lowest Unique', mash_tap_circle: 'Speed Mash',
-    draw_shape: 'Draw Shape', shape_color_memory: 'Shape & Color', photo_color_hunt: 'Photo Hunt', recall_details: 'Recall Details',
+    draw_shape: 'Draw Shape', shape_color_memory: 'Shape & Color', photo_color_hunt: 'Photo Hunt', recall_details: 'Recall Details', quiz: 'Quiz',
 };
 
 const app = document.getElementById('app');
@@ -575,6 +577,24 @@ const PLAY = {
             });
         });
     },
+    quiz(add, s) {
+        const clock = badge();
+        const timer = Number(s.timerSec) * 1000;
+        const end = performance.now() + Number(s.remainingMs);
+        let sent = false;
+        const send = (type, payload) => { if (!sent) { sent = true; action(type, payload); } };
+        add(title(GAME_NAMES.quiz));
+        if (s.flag) add(h('img', { className: 'flag', src: s.flag, alt: '' }));
+        add(card('tilt', h('p', { className: 'big-line' }, s.prompt)));
+        add(clock);
+        const buttons = s.options.map((option, i) => h('button', { className: 'tile answer', onclick: () => {
+            if (sent) return;
+            buttons[i].classList.add('on');
+            send('answer', `${i}_${Math.max(0, Math.round(timer - (end - performance.now())))}`);
+        } }, option));
+        add(h('div', { className: 'tiles', style: 'grid-template-columns:1fr 1fr' }, buttons));
+        animate(now => { clock.textContent = seconds(end - now); if (now >= end) send('no_answer'); return !sent; });
+    },
 };
 
 function detailOf(gameId, row) {
@@ -589,12 +609,13 @@ function detailOf(gameId, row) {
         shape_color_memory: () => Number(row.accuracy) / 10 + '%',
         photo_color_hunt: () => Number(row.accuracy) / 10 + '%',
         recall_details: () => row.correct === '1' ? '✓' : '✗',
+        quiz: () => row.correct === '1' ? '✓' : '✗',
     }[gameId]?.() ?? '';
 }
 
 const YOURS = {
     fast_tap_f1: 'yourTime', tap_target_seconds: 'yourTime', lowest_unique_number: 'yourNumber', mash_tap_circle: 'youDid',
-    draw_shape: 'yourAccuracy', photo_color_hunt: 'yourAccuracy', shape_color_memory: 'youRemembered', recall_details: 'youAnswered',
+    draw_shape: 'yourAccuracy', photo_color_hunt: 'yourAccuracy', shape_color_memory: 'youRemembered', recall_details: 'youAnswered', quiz: 'youAnswered',
 };
 
 function resultScreen(add, view) {
@@ -609,6 +630,11 @@ function resultScreen(add, view) {
     add(title(!view.spectator && myRank ? (myRank === 1 ? t('first') : t('rank', myRank)) : t('results')));
     if (mine) add(card('tilt', h('small', {}, t(YOURS[view.gameId])), h('div', { className: 'value' }, detailOf(view.gameId, mine)),
         winner ? h('div', { className: 'pill' }, t('wins', winner)) : null));
+    const s = view.state;
+    if (view.gameId === 'quiz' && s && s.options[s.correctIndex]) {
+        if (s.flag) add(h('img', { className: 'flag', src: s.flag, alt: '' }));
+        add(card('', h('small', {}, t('rightAnswer')), h('div', { className: 'value' }, s.options[s.correctIndex]), h('p', {}, s.note)));
+    }
     add(ranking(order.map(seat => ({ seat, name: view.names[seat], me: !view.spectator && seat === view.seat, detail: detailOf(view.gameId, rowOf(seat)), points: `${view.scores[seat] ?? 0} ${t('points')}` }))));
     const thumbs = (view.state?.results || []).filter(r => r.thumb && r.thumb !== '-');
     if (thumbs.length) add(h('div', { className: 'thumbs' }, thumbs.map(r => h('figure', {}, h('img', { src: 'data:image/jpeg;base64,' + r.thumb, alt: '' }), h('figcaption', {}, view.names[Number(r.seat)] || '')))));

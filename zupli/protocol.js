@@ -17,7 +17,17 @@ const GAMES = {
     shape_color_memory: { fields: 'phase inputMode sequence holding* done* myHolding? myDone? myPairs mySteps myElapsedMs myTimedOut? countdownMs allZero?', rows: 'seat pairs steps totalPairs totalSteps accuracy score elapsedMs timedOut rank' },
     photo_color_hunt: { fields: 'phase color holding* done* myHolding? myDone? mine remainingMs countdownMs allInvalid?', rows: 'seat accuracy score similarity coverage detected valid noPhoto rank thumb' },
     recall_details: { fields: 'phase sceneId questionId shuffleSeed holding* done* myHolding? myDone? myOption myNoAnswer? myElapsedMs countdownMs allWrong?', rows: 'seat option correct noAnswer score elapsedMs rank' },
+    // I testi del quiz sono codificati come in un URL; la risposta giusta arriva solo a manche finita.
+    quiz: { fields: 'phase questionId category visualType visualRef timerSec prompt options holding* done* myHolding? myDone? myOption countdownMs remainingMs correctIndex revealNote', rows: 'seat option correct score elapsedMs rank performance bonus' },
 };
+
+const unescapeText = s => decodeURIComponent(String(s || '').replace(/\+/g, ' '));
+/** Domanda, risposte e figura del quiz in chiaro. */
+function quizTexts(s) {
+    const ref = unescapeText(s.visualRef);
+    return { prompt: unescapeText(s.prompt), options: String(s.options || '').split(',').map(unescapeText), note: unescapeText(s.revealNote),
+        flag: /^flag_[a-z_]+$/.test(ref) ? `flags/${ref}.svg` : null };
+}
 
 function decodePayload(gameId, text) {
     const game = GAMES[gameId];
@@ -31,6 +41,7 @@ function decodePayload(gameId, text) {
         out[key] = name.endsWith('*') ? list(parts[i]) : name.endsWith('?') ? flag(parts[i]) : parts[i];
     });
     out.results = rows(parts.slice(names.length).join(';'), game.rows.split(' '));
+    if (gameId === 'quiz') Object.assign(out, quizTexts(out));
     return out;
 }
 
