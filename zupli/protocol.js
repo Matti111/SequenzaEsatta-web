@@ -26,7 +26,8 @@ const unescapeText = s => decodeURIComponent(String(s || '').replace(/\+/g, ' ')
 function quizTexts(s) {
     const ref = unescapeText(s.visualRef);
     return { prompt: unescapeText(s.prompt), options: String(s.options || '').split(',').map(unescapeText), note: unescapeText(s.revealNote),
-        flag: /^flag_[a-z_]+$/.test(ref) ? `flags/${ref}.svg` : null };
+        flag: /^flag_[a-z_]+$/.test(ref) ? `flags/${ref}.svg` : /^shape_[a-z_]+$/.test(ref) ? `shapes/${ref}.svg` : null,
+        map: ref.startsWith('shape_') };
 }
 
 function decodePayload(gameId, text) {
