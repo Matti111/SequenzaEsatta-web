@@ -34,6 +34,16 @@ function decodePayload(gameId, text) {
     return out;
 }
 
+/** Righe per la TV che l'app aggiunge dopo quelle classiche; null con un'app più vecchia. */
+function decodeRoom(gameId, lines) {
+    if (lines.length < 14) return null;
+    const [code, round, max] = lines[5].split('|');
+    const flags = text => [...text].map(c => c === '1');
+    return { code, round: Number(round), max: Number(max), names: lines[6].split('\t'), totals: list(lines[7]), connected: flags(lines[8]), out: flags(lines[9]),
+        looks: lines[10].split('\t').map(l => (l === '-' ? null : Number(l.split(',')[0]))), playing: list(lines[11]),
+        result: lines[12] === '-' ? null : lines[12].split('|').map(list), state: decodePayload(gameId, lines[13]) };
+}
+
 function decodeHost(wire) {
     const lines = String(wire || '').split('\n');
     if (lines[0] === 'L') {
@@ -56,7 +66,7 @@ function decodeHost(wire) {
     if (lines[0] === 'T') {
         const head = lines[1].split('|');
         return { type: 'tv', gameId: head[0], title: head[1], phase: head[2], finished: flag(head[3]), headline: lines[2],
-            names: lines[3].split('\t').filter(Boolean), scores: list(lines[4]) };
+            names: lines[3].split('\t').filter(Boolean), scores: list(lines[4]), room: decodeRoom(head[0], lines) };
     }
     if (lines[0] === 'X') return { type: 'rejected', reason: lines[1] || '' };
     return null;

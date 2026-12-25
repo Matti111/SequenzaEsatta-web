@@ -246,7 +246,9 @@ function lobbyScreen(lobby) {
     });
 }
 
+/** Con un'app vecchia mancano le righe per la TV: resta la classifica semplice. */
 function tvScreen(view) {
+    if (view.room) return drawTv(view);
     show('tv ' + JSON.stringify(view), add => {
         app.classList.add('tv');
         const order = view.names.map((_, i) => i).sort((a, b) => view.scores[b] - view.scores[a]);
