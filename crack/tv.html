@@ -57,7 +57,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
   var view = null, lobby = null, seating = false, wheel = null, looks = [], records = [], last = null, matchId = "", ended = false, banner = false;
   var busy = false, queue = [], run = 0;
   /** Quanto ci mette la tessera pescata ad arrivare tra le rivelate sul telefono di chi pesca (playDraw: 350 + 300 + 450 ms). */
-  var DRAW_SYNC_MS = 1100;
+  var DRAW_SYNC_MS = 1100, lobbyAt = 0;
 
   function param(name) {
     var found = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search);
@@ -196,7 +196,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
     note();
   }
   function state(payload) {
-    var lines = String(payload.wire).split("\n"), gameId = payload.gameId || "", fresh, before, event, fly = null;
+    var lines = String(payload.wire).split("\n"), gameId = payload.gameId || "", fresh, before, event, fly = null, intro = null;
     switch (lines[0]) {
       case "P":
         looks = (lines[1] || "").split("\t").map(function (look) { var f = look.split(","); return f.length > 1 ? { color: Number(f[0]) || 0, eyes: Number(f[1]) || 0 } : null; });
@@ -213,7 +213,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
         break;
       case "L":
         lobby = { names: lines[2].split("\t").filter(Boolean), settings: decodeSettings(lines[3]), on: lines[4] || "" };
-        seating = false; wheel = null;
+        seating = false; wheel = null; lobbyAt = new Date().getTime();
         if (gameId) return;
         view = null; last = null; matchId = ""; ended = banner = false; clearTimeout(banTimer);
         break;
@@ -222,6 +222,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
         if (event && before && !fresh && !ended) fly = origin(event);
         view = decodeView(lines); matchId = gameId; seating = false; wheel = null;
         if (fresh) { last = null; ended = banner = false; clearTimeout(banTimer); }
+        // Partita appena iniziata mentre lo schermo guardava la sala: le tessere iniziali escono quando escono sui telefoni.
+        if (fresh && view.turn === 0 && view.pool.length && lobbyAt && new Date().getTime() - lobbyAt > 1500) intro = view.pool.slice();
         if (event) last = event;
         if (before && !fresh && before.phase !== 4 && view.phase === 4) banTimer = setTimeout(function () {
           banner = true; paint();
@@ -232,7 +234,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
     }
     paint();
     // Senza il volo la tessera pescata comparirebbe prima che sul telefono di chi pesca: si aspetta lo stesso tempo.
-    if (!(fly && queue.length < 2 && launch(event, fly)) && event && event.type === "R" && before && !fresh && !ended) hold(event.tile);
+    if (intro) introHold(intro);
+    else if (!(fly && queue.length < 2 && launch(event, fly)) && event && event.type === "R" && before && !fresh && !ended) hold(event.tile);
   }
 
   /* ----- mattoncini: ogni elemento riceve posizione e misure ----- */
@@ -404,7 +407,10 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
         return tile(value, 23 + i % per * step, 50 + Math.floor(i / per) * step, size, 'data-pool="' + value + '"', last && last.type === "R" && last.tile === value && !over);
       }).join(""), "box") +
       div(at(1520, 920, 360, 124), '<h2 style="position:absolute;left:22px;right:22px;top:12px">' + t("tv_piles") + '<span style="position:absolute;right:0;top:0">' + left + "</span></h2>" + view.piles.map(function (value, color) {
-        return div(at(22 + color * (pileW + 6), 52, pileW, 52) + "border-radius:12px;border:3px solid #fff;line-height:46px;font-size:24px;font-weight:800;color:#1B2440;background:" + TILES[color] + (value ? "" : ";opacity:.35"), value, "mid", 'data-pile="' + color + '"');
+        // La pila come sul telefono: la tessera in cima, sotto i bordi di quelle impilate e il numero.
+        var stack = "0 5px 0 -2px #fff,0 7px 0 -2px " + TILES[color] + ",0 10px 0 -2px #fff,0 12px 0 -2px " + TILES[color];
+        return div(at(22 + color * (pileW + 6), 44, pileW, 30) + "border-radius:10px;border:3px solid #fff;background:" + TILES[color] + ";-webkit-box-shadow:" + stack + ";box-shadow:" + stack + (value ? "" : ";opacity:.35"), "", "", 'data-pile="' + color + '"') +
+          div(at(22 + color * (pileW + 6), 90, pileW, 26) + "line-height:26px;font-size:22px;font-weight:800;color:" + (value ? "#fff" : "#B9B2E6"), value, "mid");
       }).join(""), "box") +
       (banner ? div("left:0;right:0;top:0;bottom:0;z-index:6;background:rgba(16,10,50,.82)", best.map(function (winner, i) { return face(winner, view.players[winner].name, 970 - best.length * 100 + i * 200, 300, 180); }).join("") +
         div("left:100px;right:100px;top:520px;font-size:100px;line-height:1.1;font-weight:800;color:#F2E04A", best.length ? t(best.length > 1 ? "tv_win_many" : "tv_win", who) : t("tv_nobody"), "mid")) : "");
@@ -503,6 +509,26 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
       while (queue.length && !busy) try { state(queue.shift()); } catch (e) { report(e); }
     }, compare ? 1900 : 1550);
     return true;
+  }
+  /**
+   * Sul telefono (playIntro) prima si scoprono le mani degli avversari, poi le tessere iniziali una ogni 700 ms:
+   * qui restano nascoste e compaiono negli stessi momenti.
+   */
+  function introHold(values) {
+    var hand = view.players[0] ? view.players[0].handColors.length : 0, mine = ++run, shown = 0;
+    var lead = 400 + (view.players.length - 1) * (2660 + Math.max(0, hand - 1) * 700);
+    values.forEach(function (value) { var element = stage.querySelector('[data-pool="' + value + '"]'); if (element) element.style.visibility = "hidden"; });
+    busy = true;
+    values.forEach(function (value, i) {
+      setTimeout(function () {
+        if (mine !== run) return;
+        var element = stage.querySelector('[data-pool="' + value + '"]');
+        if (element) element.style.visibility = "";
+        if (++shown < values.length) return;
+        busy = false;
+        while (queue.length && !busy) try { state(queue.shift()); } catch (e) { report(e); }
+      }, lead + i * 700 + 800);
+    });
   }
   /** La tessera appena pescata resta nascosta tra le rivelate per [DRAW_SYNC_MS]: sul telefono di chi pesca prima si gira. */
   function hold(value) {
