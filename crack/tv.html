@@ -56,6 +56,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
   var pingTimer = 0, retryTimer = 0, quietTimer = 0, banTimer = 0;
   var view = null, lobby = null, seating = false, wheel = null, looks = [], records = [], last = null, matchId = "", ended = false, banner = false;
   var busy = false, queue = [], run = 0;
+  /** Quanto ci mette la tessera pescata ad arrivare tra le rivelate sul telefono di chi pesca (playDraw: 350 + 300 + 450 ms). */
+  var DRAW_SYNC_MS = 1100;
 
   function param(name) {
     var found = new RegExp("[?&]" + name + "=([^&]*)").exec(location.search);
@@ -229,7 +231,8 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
       default: return;
     }
     paint();
-    if (fly && queue.length < 2) launch(event, fly);
+    // Senza il volo la tessera pescata comparirebbe prima che sul telefono di chi pesca: si aspetta lo stesso tempo.
+    if (!(fly && queue.length < 2 && launch(event, fly)) && event && event.type === "R" && before && !fresh && !ended) hold(event.tile);
   }
 
   /* ----- mattoncini: ogni elemento riceve posizione e misure ----- */
@@ -479,7 +482,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
     var hide = !clue ? '[data-pool="' + value + '"]' : place + (compare ? '[data-marks="' + clue.position + '"]' : '[data-n="' + value + '"]');
     var to = rect(!clue ? hide : compare ? place + '[data-slot="' + clue.position + '"]' : hide) || (clue && rect(place + (clue.type === "S" ? '[data-gap="' + clue.slot + '"]' : "[data-free]")));
     var hidden = stage.querySelector(hide), mine = ++run, holder, flyer, size = 70;
-    if (!to) return;
+    if (!to) return false;
     function pose(x, y, k) { return "translate(" + Math.round(x - size / 2) + "px," + Math.round(y - size / 2) + "px) scale(" + k + ")"; }
     function glide(ms) { flyer.style.webkitTransition = "-webkit-transform " + ms + "ms ease-in-out"; flyer.style.transition = "transform " + ms + "ms ease-in-out"; }
     holder = document.createElement("div");
@@ -499,6 +502,20 @@ html,body{margin:0;height:100%;overflow:hidden;background:#1D1550;color:#F1F3FB;
       busy = false;
       while (queue.length && !busy) try { state(queue.shift()); } catch (e) { report(e); }
     }, compare ? 1900 : 1550);
+    return true;
+  }
+  /** La tessera appena pescata resta nascosta tra le rivelate per [DRAW_SYNC_MS]: sul telefono di chi pesca prima si gira. */
+  function hold(value) {
+    var hidden = stage.querySelector('[data-pool="' + value + '"]'), mine = ++run;
+    if (!hidden) return;
+    hidden.style.visibility = "hidden";
+    busy = true;
+    setTimeout(function () {
+      if (mine !== run) return;
+      hidden.style.visibility = "";
+      busy = false;
+      while (queue.length && !busy) try { state(queue.shift()); } catch (e) { report(e); }
+    }, DRAW_SYNC_MS);
   }
 
   /* ----- QR Code dell'invito (versione 3-M, come inviteQr in index.html) ----- */
