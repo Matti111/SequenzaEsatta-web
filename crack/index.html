@@ -2507,10 +2507,17 @@ function leave(error = "", forget = false, keepIdentity = false) {
   detachSocket();
   if (forget) {
     try {
-      sessionSet("token_" + roomCode, null);
-      if (!keepIdentity) sessionSet("playerToken_" + roomCode, null);
-      sessionSet("rejoin_" + roomCode, null);
-      sessionSet("pending_" + roomCode, null);
+      if (soloTab && !keepIdentity) {
+        // Questa scheda era entrata come un altro giocatore perché il posto lo teneva un'altra. Non ha funzionato:
+        // al prossimo ingresso riprova con il posto di sempre (se nessun'altra scheda lo tiene), invece di restare un estraneo.
+        for (const key of ["solo_", "token_", "playerToken_", "rejoin_", "pending_", "game_", "sequence_"]) sessionStorage.removeItem(key + roomCode);
+        soloTab = false;
+      } else {
+        sessionSet("token_" + roomCode, null);
+        if (!keepIdentity) sessionSet("playerToken_" + roomCode, null);
+        sessionSet("rejoin_" + roomCode, null);
+        sessionSet("pending_" + roomCode, null);
+      }
     } catch { message(t("err_save_session"), true); }
   }
   whoStarts(null);
@@ -2680,6 +2687,8 @@ function receive(envelope) {
       ready = true; retryDelay = 1000; lastHostReply = Date.now();
       clearTimeout(handshakeTimer);
       send({ type: "attached" });
+      // Subito il mio join, con il gettone: quello vuoto del relay non basta a chi ospita per riconoscermi.
+      if (envelope.hostOnline) guestSend({ type: "join" });
       connection(envelope.hostOnline ? t("syncing") : t("waiting_host"));
       break;
     case "hostOnline": guestSend({ type: "join" }); break;
