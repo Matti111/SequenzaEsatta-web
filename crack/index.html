@@ -1964,6 +1964,8 @@ function portalGameFor(code) {
 let roomCode = (params.get("room") || params.get("video") || "").toUpperCase().slice(0, 5);
 let waitingApproval = false; // chi ospita deve approvare il mio rientro
 let playerName = "", token = "", playerToken = "", currentGameId = "", sequence = 0, pending = null;
+// Primo ingresso in questa stanza: il gettone del posto diventa quello del collegamento appena dato dal relay (vedi "ready").
+let freshIdentity = false;
 let socket = null, reconnectTimer = null, handshakeTimer = null, retryDelay = 1000, screenWakeLock = null;
 let active = false, ready = false, synchronized = false, lastHostReply = 0;
 let selectedTile = null, sortConfirm = null, compareMode = false, detailsOpen = false, waveStart = 0;
@@ -2651,6 +2653,7 @@ async function joinRoom(name, code, auto = false) {
   try {
     storageSet("playerName", playerName);
     token = sessionGet("token_" + roomCode) || "";
+    freshIdentity = !sessionGet("playerToken_" + roomCode) && !token;
     playerToken = sessionGet("playerToken_" + roomCode) || generatePlayerToken();
     if (playerToken !== known) holdSeat(playerToken);
     sessionSet("playerToken_" + roomCode, playerToken);
@@ -2685,6 +2688,13 @@ function receive(envelope) {
       if (envelope.role !== "guest" || envelope.room !== roomCode || typeof envelope.token !== "string") throw new Error("Invalid handshake");
       token = envelope.token;
       sessionSet("token_" + roomCode, token);
+      if (freshIdentity) {
+        // Chi ospita registra il nuovo arrivato con il gettone del collegamento (il "join" vuoto del relay arriva prima
+        // del mio): se il mio gettone fosse un altro, mi vedrebbe come due giocatori. Così siamo d'accordo da subito.
+        freshIdentity = false;
+        playerToken = token;
+        holdSeat(playerToken);
+      }
       if (playerToken) sessionSet("playerToken_" + roomCode, playerToken);
       sessionSet("rejoin_" + roomCode, "1");
       ready = true; retryDelay = 1000; lastHostReply = Date.now();
